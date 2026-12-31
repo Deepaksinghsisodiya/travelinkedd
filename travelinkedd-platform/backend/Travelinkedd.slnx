@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Travelinkedd.API/Travelinkedd.API.csproj" />
+    <Project Path="src/Travelinkedd.Application/Travelinkedd.Application.csproj" />
+    <Project Path="src/Travelinkedd.Domain/Travelinkedd.Domain.csproj" />
+    <Project Path="src/Travelinkedd.Infrastructure/Travelinkedd.Infrastructure.csproj" />
+    <Project Path="src/Travelinkedd.Persistence/Travelinkedd.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Travelinkedd.IntegrationTests/Travelinkedd.IntegrationTests.csproj" />
+    <Project Path="tests/Travelinkedd.UnitTests/Travelinkedd.UnitTests.csproj" />
+  </Folder>
+</Solution>

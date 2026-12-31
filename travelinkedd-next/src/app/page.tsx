@@ -1,0 +1,46 @@
+import React, { Suspense } from 'react';
+import { HeroSection } from '@/components/sections/home/HeroSection';
+import { HomeSectionsTop } from '@/components/sections/home/HomeSectionsTop';
+import { HomeSectionsBottom } from '@/components/sections/home/HomeSectionsBottom';
+import {
+  getLiveExpeditions,
+  getLiveSiteConfig,
+  getLiveTestimonials,
+} from '@/lib/live-catalog';
+
+async function LiveHero() {
+  const siteData = await getLiveSiteConfig();
+  return <HeroSection heroData={siteData.hero} />;
+}
+
+async function LiveHomeSectionsTop() {
+  const [liveExpeditions, liveSiteData] = await Promise.all([
+    getLiveExpeditions(),
+    getLiveSiteConfig(),
+  ]);
+  return <HomeSectionsTop liveExpeditions={liveExpeditions} liveSiteData={liveSiteData} />;
+}
+
+async function LiveHomeSectionsBottom() {
+  const [testimonials, siteData] = await Promise.all([
+    getLiveTestimonials(),
+    getLiveSiteConfig(),
+  ]);
+  return <HomeSectionsBottom liveTestimonials={testimonials} liveSiteData={siteData} />;
+}
+
+export default function HomePage() {
+  return (
+    <>
+      <Suspense fallback={<HeroSection />}>
+        <LiveHero />
+      </Suspense>
+      <Suspense fallback={<HomeSectionsTop />}>
+        <LiveHomeSectionsTop />
+      </Suspense>
+      <Suspense fallback={<HomeSectionsBottom />}>
+        <LiveHomeSectionsBottom />
+      </Suspense>
+    </>
+  );
+}

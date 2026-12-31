@@ -1,0 +1,26 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY Travelinkedd.slnx ./
+COPY src/Travelinkedd.Domain/Travelinkedd.Domain.csproj src/Travelinkedd.Domain/
+COPY src/Travelinkedd.Application/Travelinkedd.Application.csproj src/Travelinkedd.Application/
+COPY src/Travelinkedd.Infrastructure/Travelinkedd.Infrastructure.csproj src/Travelinkedd.Infrastructure/
+COPY src/Travelinkedd.Persistence/Travelinkedd.Persistence.csproj src/Travelinkedd.Persistence/
+COPY src/Travelinkedd.API/Travelinkedd.API.csproj src/Travelinkedd.API/
+RUN dotnet restore src/Travelinkedd.API/Travelinkedd.API.csproj
+
+COPY src/ src/
+RUN dotnet publish src/Travelinkedd.API/Travelinkedd.API.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
+RUN mkdir -p /app/storage-objects && chown -R appuser:appgroup /app
+USER appuser
+
+COPY --from=build /app/publish .
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS http://localhost:8080/health || exit 1
+ENTRYPOINT ["dotnet", "Travelinkedd.API.dll"]

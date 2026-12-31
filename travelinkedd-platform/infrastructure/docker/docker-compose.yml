@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-travelinkedd}
+      POSTGRES_USER: ${POSTGRES_USER:-travelinkedd_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-travelinkedd_app} -d ${POSTGRES_DB:-travelinkedd}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../../backend
+      dockerfile: ../infrastructure/docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-travelinkedd};Username=${POSTGRES_USER:-travelinkedd_app};Password=${POSTGRES_PASSWORD}
+      Database__AutoMigrateAndSeed: ${AUTO_MIGRATE_AND_SEED:-false}
+      Hangfire__Enabled: ${HANGFIRE_ENABLED:-true}
+      Jwt__Issuer: ${JWT_ISSUER:-Travelinkedd.Platform}
+      Jwt__Audience: ${JWT_AUDIENCE:-Travelinkedd.Admin}
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY (min 32 chars)}
+      Payments__ProviderName: ${PAYMENTS_PROVIDER:-ConfigurableGateway}
+      Payments__WebhookSecret: ${PAYMENTS_WEBHOOK_SECRET:-}
+      Storage__LocalRootPath: /app/storage-objects
+      Storage__SigningSecret: ${STORAGE_SIGNING_SECRET:-}
+      Cors__AllowedOrigins__0: ${ADMIN_PUBLIC_ORIGIN:-http://localhost:8080}
+      Cors__AllowedOrigins__1: ${WEB_PUBLIC_ORIGIN:-http://localhost:3000}
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:-}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:-}
+      SeedAdmin__FullName: ${SEED_ADMIN_NAME:-Travelinkedd Super Admin}
+    volumes:
+      - storage_objects:/app/storage-objects
+    ports:
+      - "5001:8080"
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.admin
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - admin
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_objects:

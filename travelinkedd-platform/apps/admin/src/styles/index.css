@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #245C45;
+  --color-primary-deep: #173D30;
+  --color-accent: #C77B45;
+  --color-ivory: #F6F7F4;
+  --color-surface: #FFFFFF;
+  --color-text: #141D18;
+  --color-muted: #5F6D65;
+  --color-border: #E3E8E3;
+  --color-success: #16865B;
+  --color-warning: #D99A2B;
+  --color-danger: #D94B4B;
+  --color-info: #3478C7;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.saas-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(16, 40, 31, 0.04), 0 4px 14px -6px rgba(16, 40, 31, 0.06);
+}
+
+.saas-card-hover {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.saas-card-hover:hover {
+  border-color: rgba(36, 92, 69, 0.35);
+  box-shadow: 0 6px 20px -8px rgba(16, 40, 31, 0.14);
+}
+
+/* FullCalendar Modern SaaS Theme Overrides */
+.fc {
+  --fc-border-color: #E3E8E3;
+  --fc-button-bg-color: #245C45;
+  --fc-button-border-color: #245C45;
+  --fc-button-hover-bg-color: #173D30;
+  --fc-button-hover-border-color: #173D30;
+  --fc-button-active-bg-color: #173D30;
+  --fc-today-bg-color: rgba(36, 92, 69, 0.06);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.8125rem;
+}
+
+.fc .fc-toolbar-title {
+  font-family: 'Sora', system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #141D18;
+}
+
+.fc .fc-button {
+  border-radius: 0.625rem;
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  text-transform: capitalize;
+  box-shadow: none !important;
+}
+
+.fc .fc-daygrid-event {
+  border-radius: 0.45rem;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Scrollbar Polish */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 61, 48, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 61, 48, 0.4);
+}
