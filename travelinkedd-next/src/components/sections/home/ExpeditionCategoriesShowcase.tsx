@@ -8,7 +8,6 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
-import { TextReveal } from '@/components/animations/TextReveal';
 import { cn } from '@/lib/utils';
 
 interface CategoryPanel {
@@ -68,18 +67,19 @@ export function ExpeditionCategoriesShowcase() {
   const [activeIdx, setActiveIdx] = useState(0);
 
   return (
-    <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white border-b border-[#E8E2D9] overflow-hidden">
+    <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white border-b border-[#E2DAD0] overflow-hidden">
       <Container>
-        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9] mb-5 sm:mb-7">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0] mb-5 sm:mb-7">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
               Expedition Formats
             </span>
-            <TextReveal
-              as="h2"
-              text="Choose How You Explore"
-              className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-            />
+            <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+              Choose How You{' '}
+              <span className="font-editorial italic font-normal text-[#BE5224]">
+                Explore
+              </span>
+            </h2>
           </div>
           <Button href="/expeditions" variant="outline" size="sm" className="w-full sm:w-auto">
             All Expeditions
@@ -95,10 +95,11 @@ export function ExpeditionCategoriesShowcase() {
               <Link
                 key={item.title}
                 href={item.href}
+                data-cursor="EXPLORE"
                 onMouseEnter={() => setActiveIdx(idx)}
                 onFocus={() => setActiveIdx(idx)}
                 className={cn(
-                  'relative rounded-2xl overflow-hidden bg-[#0E1C17] border border-white/10 shadow-[0_20px_50px_-20px_rgba(14,28,23,0.45)] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between p-6 min-w-0',
+                  'relative rounded-lg overflow-hidden bg-[#0C1512] border border-white/10 shadow-[0_20px_50px_-20px_rgba(12,21,18,0.45)] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between p-6 min-w-0',
                   isActive ? 'flex-[2.6]' : 'flex-[1]'
                 )}
               >

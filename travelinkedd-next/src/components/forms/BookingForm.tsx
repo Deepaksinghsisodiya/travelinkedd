@@ -62,9 +62,11 @@ function formatBatchDates(startIso: string, endIso: string): string {
 export function BookingForm({
   defaultSlug,
   defaultDepartureId,
+  defaultDate,
 }: {
   defaultSlug?: string;
   defaultDepartureId?: string;
+  defaultDate?: string;
 }) {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -95,7 +97,7 @@ export function BookingForm({
     defaultValues: {
       expeditionSlug: defaultSlug || initialExp.slug,
       departureId: defaultDepartureId || '',
-      departureDate: initialExp.departureDates[0] || 'On Request',
+      departureDate: defaultDate || initialExp.departureDates[0] || 'On Request',
       adults: 2,
       children: 0,
       roomPreference: 'Twin Sharing',

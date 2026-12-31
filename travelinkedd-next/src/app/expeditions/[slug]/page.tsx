@@ -3,26 +3,24 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  Calendar,
   Check,
   X as XIcon,
-  ArrowRight,
   BedDouble,
   Utensils,
 } from 'lucide-react';
 import { expeditions } from '@/data/expeditions';
 import { getLiveExpeditionBySlug, getLiveExpeditions, getLiveFaqs, getLiveSiteConfig } from '@/lib/live-catalog';
 import { Container } from '@/components/atoms/Container';
-import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
 import { ExpeditionDetailHero } from '@/components/expeditions/ExpeditionDetailHero';
 import { ExpeditionSectionNav } from '@/components/expeditions/ExpeditionSectionNav';
+import { ExpeditionElevationProfile } from '@/components/expeditions/ExpeditionElevationProfile';
 import { ItineraryAccordion } from '@/components/expeditions/ItineraryAccordion';
+import { StickyBookingCard } from '@/components/expeditions/StickyBookingCard';
 import { GalleryLightboxGrid } from '@/components/shared/GalleryLightboxGrid';
 import { FaqAccordion } from '@/components/shared/FaqAccordion';
 import { ExpeditionCard } from '@/components/molecules/ExpeditionCard';
 import { siteConfig } from '@/config/site';
-import { formatWhatsAppUrl } from '@/lib/utils';
 
 export function generateStaticParams() {
   return expeditions.map((e) => ({ slug: e.slug }));
@@ -77,11 +75,6 @@ async function ExpeditionDetailContent({
     .filter((e) => e.slug !== exp.slug && (e.region === exp.region || e.category === exp.category))
     .slice(0, 3);
 
-  const whatsappUrl = formatWhatsAppUrl(
-    siteData.brand.contact.whatsappIndia,
-    `Hi ${siteData.brand.name}, I would like the full itinerary and pricing for ${exp.title}.`
-  );
-
   const tripSchema = {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
@@ -112,7 +105,7 @@ async function ExpeditionDetailContent({
   }));
 
   return (
-    <div className="bg-[#FAF8F4] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16">
+    <div className="bg-[#F4F0E8] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(tripSchema) }}
@@ -170,13 +163,19 @@ async function ExpeditionDetailContent({
               </Reveal>
             </section>
 
-            {/* Day-by-Day Trail Timeline Itinerary */}
+            {/* Day-by-Day Trail Timeline Itinerary + Elevation Profile */}
             <section id="itinerary" className="scroll-mt-36 space-y-5">
               <Reveal>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
                   Day-by-Day Itinerary
                 </h2>
               </Reveal>
+              <ExpeditionElevationProfile
+                days={exp.itinerary}
+                maxAltitude={exp.maxAltitude}
+                duration={exp.duration}
+                distance={exp.distance}
+              />
               <ItineraryAccordion days={exp.itinerary} />
             </section>
 
@@ -257,50 +256,15 @@ async function ExpeditionDetailContent({
             </section>
           </div>
 
-          {/* Right Sticky Booking Panel */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
-            <div className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-7 border border-white/15 space-y-6">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
-                  Expedition Reservation
-                </p>
-                <h2 className="font-display text-2xl font-semibold mt-1">{exp.priceNote}</h2>
-                <p className="text-xs text-white/75 mt-2">
-                  Custom group &amp; private departure quotes are confirmed directly by our expedition desk.
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-white/15 text-sm">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E2A23B] flex items-center gap-2">
-                  <Calendar className="h-4 w-4" /> Departure Windows
-                </p>
-                <ul className="space-y-1.5 text-white/85">
-                  {exp.departureDates.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <Button href={`/booking/${exp.slug}`} variant="primary" size="lg" className="w-full">
-                  Book / Request Spot
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 border border-white/25 hover:border-[#E2A23B] text-white px-6 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
-                >
-                  WhatsApp for Itinerary
-                </a>
-              </div>
-
-              <p className="text-[11px] text-white/65 leading-relaxed">
-                30% deposit reserves your slot; 100% advance required prior to departure via bank transfer or check.
-              </p>
-            </div>
-          </aside>
+          {/* Right Sticky Booking Panel with Clickable Batch Chips */}
+          <StickyBookingCard
+            slug={exp.slug}
+            title={exp.title}
+            priceNote={exp.priceNote}
+            departureDates={exp.departureDates}
+            whatsappIndia={siteData.brand.contact.whatsappIndia}
+            brandName={siteData.brand.name}
+          />
         </div>
 
         {/* Related Expeditions */}

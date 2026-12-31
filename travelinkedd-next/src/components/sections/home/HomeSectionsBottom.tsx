@@ -8,6 +8,8 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  MessageCircle,
+  Phone,
   X,
 } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
@@ -15,11 +17,11 @@ import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { ParallaxImage } from '@/components/animations/ParallaxImage';
-import { StaggerGrid } from '@/components/animations/StaggerGrid';
 import { WhyTravelinkeddShowcase } from '@/components/sections/home/WhyTravelinkeddShowcase';
+import { HorizontalFilmstrip } from '@/components/sections/home/HorizontalFilmstrip';
 import { testimonials as defaultTestimonials } from '@/data/testimonials';
 import { getDefaultSiteConfig, type LiveSiteData } from '@/lib/site-defaults';
-import { isDynamicMediaUrl, sanitizeCmsHtml } from '@/lib/utils';
+import { formatWhatsAppUrl, isDynamicMediaUrl, sanitizeCmsHtml } from '@/lib/utils';
 import { InstagramIcon } from '@/components/shared/SocialIcons';
 import type { Testimonial } from '@/types';
 
@@ -78,22 +80,22 @@ export function HomeSectionsBottom({
   return (
     <>
       {/* Meet Arpan Dasgupta + Animated 01-04 Expedition Standards */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0E1C17] bg-topo-dark text-[#FAF8F4] overflow-hidden">
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0C1512] bg-topo-dark text-[#F4F0E8] overflow-hidden">
         <Container className="space-y-8 sm:space-y-10 lg:space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-5">
               <div className="relative max-w-md mx-auto lg:mx-0">
-                <div className="hidden sm:block absolute -inset-2.5 rounded-3xl border border-[#E2A23B]/25 pointer-events-none" />
+                <div className="hidden sm:block absolute -inset-2.5 rounded-xl border border-[#D6A24C]/25 pointer-events-none" />
                 <ParallaxImage
                   src={site.brand.founder.image}
                   alt={`${site.brand.founder.name} (${site.brand.founder.alias}) — ${site.brand.founder.title}`}
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   imgClassName="object-top"
                   strength={7}
-                  className="relative aspect-[4/4.4] rounded-2xl border border-white/15 bg-[#09130F] shadow-2xl"
+                  className="relative aspect-[4/4.4] rounded-lg border border-white/15 bg-[#08100D] shadow-2xl"
                 >
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 bg-gradient-to-t from-[#09130F]/90 via-[#09130F]/45 to-transparent">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E2A23B]">
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 bg-gradient-to-t from-[#08100D]/90 via-[#08100D]/45 to-transparent">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D6A24C]">
                       {site.brand.founder.alias} · Expedition Director
                     </p>
                   </div>
@@ -102,14 +104,16 @@ export function HomeSectionsBottom({
             </div>
 
             <Reveal direction="left" delay={0.08} className="lg:col-span-7 space-y-5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
                 {site.brand.founder.title}
               </span>
-              <TextReveal
-                as="h2"
-                text={`Meet ${site.brand.founder.name} (${site.brand.founder.alias})`}
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-white leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-white leading-tight">
+                Meet{' '}
+                <span className="font-editorial italic font-normal text-[#D6A24C]">
+                  {site.brand.founder.name}
+                </span>{' '}
+                ({site.brand.founder.alias})
+              </h2>
               {founderPage?.bodyHtml ? (
                 <div
                   className="text-base text-white/85 leading-relaxed [&_p]:mb-4"
@@ -128,11 +132,29 @@ export function HomeSectionsBottom({
                   </p>
                 </>
               )}
-              <div className="pt-2">
-                <Button href="/about/founder" variant="primary" className="group">
+
+              {/* Founder Human Trust Signature */}
+              <p className="font-editorial italic text-2xl sm:text-3xl text-[#D6A24C] pt-1">
+                — {site.brand.founder.name} ({site.brand.founder.alias})
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <Button href="/about/founder" variant="primary" className="group w-full sm:w-auto">
                   Discover More
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
+                <a
+                  href={formatWhatsAppUrl(
+                    site.brand.contact.whatsappIndia,
+                    `Hi ${site.brand.name}, I would like to speak with ${site.brand.founder.alias}'s expedition desk.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] px-6 py-2.5 border border-white/25 hover:border-[#D6A24C] text-white text-[11px] font-semibold uppercase tracking-[0.13em] transition-colors w-full sm:w-auto"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#D6A24C]" />
+                  Speak With {site.brand.founder.alias}&apos;s Desk
+                </a>
               </div>
             </Reveal>
           </div>
@@ -142,29 +164,30 @@ export function HomeSectionsBottom({
         </Container>
       </section>
 
-      {/* Travel Memories Editorial Bento Gallery */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4]">
+      {/* Travel Memories Scroll-Driven Horizontal Filmstrip */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] overflow-hidden">
         <Container>
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9] mb-5 sm:mb-7">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0] mb-6 sm:mb-8">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 {site.gallerySection.eyebrow}
               </span>
-              <TextReveal
-                as="h2"
-                text={site.gallerySection.title}
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+                <span className="font-editorial italic font-normal text-[#BE5224]">
+                  Travel
+                </span>{' '}
+                Memories
+              </h2>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button href="/travel-memories" variant="outline" size="sm">
-                Travel Memories
+                Full Archive
               </Button>
               <a
                 href={site.brand.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full min-h-[40px] bg-white border border-[#E8E2D9] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#121A17] hover:border-[#D45526] hover:text-[#D45526] hover:-translate-y-0.5 transition-all shadow-xs"
+                className="inline-flex items-center gap-2 rounded-full min-h-[40px] bg-white border border-[#E2DAD0] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#121A17] hover:border-[#BE5224] hover:text-[#BE5224] hover:-translate-y-0.5 transition-all shadow-xs"
               >
                 <InstagramIcon className="h-3.5 w-3.5" />
                 @travelinkedd
@@ -172,40 +195,10 @@ export function HomeSectionsBottom({
             </div>
           </Reveal>
 
-          <StaggerGrid className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
-            {galleryImages.map((img, i) => (
-              <button
-                key={img.src}
-                data-stagger-item
-                type="button"
-                onClick={() => setLightboxIdx(i)}
-                className={
-                  i === 0 || i === 5
-                    ? 'relative col-span-2 aspect-[16/10] md:aspect-[16/9] rounded-2xl overflow-hidden bg-[#0E1C17] group cursor-pointer shadow-[0_10px_28px_-14px_rgba(14,28,23,0.22)]'
-                    : 'relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#0E1C17] group cursor-pointer shadow-[0_10px_28px_-14px_rgba(14,28,23,0.22)]'
-                }
-              >
-                <Image
-                  src={img.src}
-                  alt={img.caption}
-                  fill
-                  unoptimized={isDynamicMediaUrl(img.src)}
-                  sizes={
-                    i === 0 || i === 5
-                      ? '(max-width: 768px) 100vw, 50vw'
-                      : '(max-width: 768px) 50vw, 25vw'
-                  }
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                />
-                <span className="sr-only">Open {img.caption}</span>
-                <div className="hidden sm:flex items-end p-4 absolute inset-0 bg-gradient-to-t from-[#09130F]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <p className="text-xs font-medium text-white text-left line-clamp-1 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                    {img.caption}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </StaggerGrid>
+          <HorizontalFilmstrip
+            images={galleryImages}
+            onSelect={(idx) => setLightboxIdx(idx)}
+          />
         </Container>
       </section>
 
@@ -412,89 +405,93 @@ export function HomeSectionsBottom({
         </Container>
       </section>
 
-      {/* Our International Associates Directory */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4]">
+      {/* Our International Associates — Refined Global Concierge Directory */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9]">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 Global Network
               </span>
-              <TextReveal
-                as="h2"
-                text="Our International Associates"
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+                Our{' '}
+                <span className="font-editorial italic font-normal text-[#BE5224]">
+                  International
+                </span>{' '}
+                Associates
+              </h2>
             </div>
             <Link
               href="/contact"
-              className="group text-xs font-semibold uppercase tracking-[0.14em] text-[#D45526] hover:text-[#121A17] inline-flex items-center gap-1.5 transition-colors"
+              className="group text-xs font-semibold uppercase tracking-[0.14em] text-[#BE5224] hover:text-[#121A17] inline-flex items-center gap-1.5 transition-colors"
             >
               Contact Regional Desk
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </Reveal>
 
-          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-b border-[#E2DAD0]">
             {associates.map((person) => (
               <div
                 key={person.id}
-                data-stagger-item
-                className="bg-white rounded-2xl p-4 sm:p-5 flex items-center gap-4 border border-[#E8E2D9] shadow-[0_8px_24px_-14px_rgba(14,28,23,0.14)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:border-[#D45526]/50 hover:-translate-y-1 transition-all duration-300"
+                className="group py-4 sm:py-5 border-t border-[#E2DAD0] flex items-center justify-between gap-4"
               >
-                <div className="relative w-14 h-14 rounded-full shrink-0 overflow-hidden bg-[#0E1C17] border-2 border-[#FAF8F4] shadow-sm">
-                  {person.image ? (
-                    <Image
-                      src={person.image}
-                      alt={person.name}
-                      fill
-                      unoptimized={isDynamicMediaUrl(person.image)}
-                      sizes="56px"
-                      className="object-cover object-top"
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-xs font-semibold text-white">
-                      {person.name.slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="relative w-12 h-12 rounded-full shrink-0 overflow-hidden bg-[#0C1512] border border-[#E2DAD0]">
+                    {person.image ? (
+                      <Image
+                        src={person.image}
+                        alt={person.name}
+                        fill
+                        unoptimized={isDynamicMediaUrl(person.image)}
+                        sizes="48px"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-108"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-xs font-semibold text-white">
+                        {person.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base font-semibold text-[#121A17] truncate leading-tight">
+                      {person.name}
+                    </h3>
+                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#BE5224] font-semibold mt-0.5 truncate">
+                      {person.city}, {person.country}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <h3 className="font-display text-base font-semibold text-[#121A17] truncate leading-tight">
-                    {person.name}
-                  </h3>
-                  <p className="text-[11px] uppercase tracking-wider text-[#D45526] font-semibold mt-0.5 truncate">
-                    {person.city}, {person.country}
-                  </p>
-                  {person.phone && (
-                    <a
-                      href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}
-                      className="inline-block text-xs text-[#525E58] hover:text-[#D45526] mt-1 transition-colors"
-                    >
-                      {person.phone}
-                    </a>
-                  )}
-                </div>
+                {person.phone && (
+                  <a
+                    href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}
+                    aria-label={`Call ${person.name}`}
+                    className="shrink-0 h-9 w-9 rounded-full border border-[#E2DAD0] bg-white hover:bg-[#BE5224] hover:border-[#BE5224] text-[#121A17] hover:text-white flex items-center justify-center transition-all"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </div>
             ))}
-          </StaggerGrid>
+          </div>
         </Container>
       </section>
 
       {/* Closing Pre-Footer Conversion Band */}
-      <section className="relative py-9 sm:py-12 lg:py-16 bg-[#0E1C17] text-white overflow-hidden">
+      <section className="relative py-9 sm:py-12 lg:py-16 bg-[#0C1512] text-white overflow-hidden">
         <ParallaxImage
           src={site.hero.slides[0]?.src || '/images/hero/ladakh-hero.jpg'}
           alt="Himalayan expedition route"
           sizes="100vw"
           imgClassName="opacity-25"
           strength={9}
-          className="absolute inset-0 w-full h-full bg-[#0E1C17]"
+          className="absolute inset-0 w-full h-full bg-[#0C1512]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09130F]/92 via-[#0E1C17]/80 to-[#09130F]/92 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#08100D]/92 via-[#0C1512]/80 to-[#08100D]/92 pointer-events-none" />
 
         <Container className="relative z-10 text-center max-w-3xl mx-auto">
           <Reveal className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
               Begin Your Journey
             </span>
             <TextReveal

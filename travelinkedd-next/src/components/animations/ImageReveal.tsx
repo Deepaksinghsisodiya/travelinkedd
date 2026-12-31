@@ -13,10 +13,10 @@ interface ImageRevealProps {
 export function ImageReveal({ children, className, delay = 0 }: ImageRevealProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 1.07 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ clipPath: 'inset(10% 0% 0% 0%)', opacity: 0.25, scale: 1.08 }}
+      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
       className={cn('relative overflow-hidden', className)}
     >
       {children}

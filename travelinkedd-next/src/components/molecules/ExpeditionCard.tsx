@@ -19,14 +19,15 @@ export function ExpeditionCard({
   return (
     <article
       className={cn(
-        'relative group bg-white border border-[#E8E2D9] rounded-2xl flex flex-col overflow-hidden shadow-[0_10px_30px_-14px_rgba(14,28,23,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D45526]/45 hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.22)]',
+        'relative group bg-white border border-[#E2DAD0] rounded-lg flex flex-col overflow-hidden shadow-[0_10px_30px_-14px_rgba(12,21,18,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#BE5224]/45 hover:shadow-[0_24px_48px_-16px_rgba(12,21,18,0.22)]',
         className
       )}
     >
       <Link
         href={`/expeditions/${expedition.slug}`}
+        data-cursor="VIEW ROUTE"
         className={cn(
-          'relative block overflow-hidden bg-[#0E1C17]',
+          'relative block overflow-hidden bg-[#0C1512]',
           featuredLayout ? 'aspect-[16/10]' : 'aspect-[4/3]'
         )}
       >

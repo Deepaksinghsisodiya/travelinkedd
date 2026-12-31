@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Compass, MapPin, Search } from 'lucide-react';
 import { Expedition } from '@/types';
+import { cn } from '@/lib/utils';
 
 const FORMAT_OPTIONS = ['All', 'Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'];
 const REGION_OPTIONS = [
@@ -16,7 +17,13 @@ const REGION_OPTIONS = [
   'Southeast Asia',
 ];
 
-export function QuickExpeditionFinder({ expeditions }: { expeditions: Expedition[] }) {
+export function QuickExpeditionFinder({
+  expeditions,
+  variant = 'card',
+}: {
+  expeditions: Expedition[];
+  variant?: 'card' | 'hero-dock';
+}) {
   const router = useRouter();
   const [category, setCategory] = useState('All');
   const [region, setRegion] = useState('All');
@@ -49,31 +56,55 @@ export function QuickExpeditionFinder({ expeditions }: { expeditions: Expedition
     router.push(qs ? `/expeditions?${qs}` : '/expeditions');
   };
 
+  const isDock = variant === 'hero-dock';
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-[#E8E2D9] rounded-2xl p-4 sm:p-5 shadow-[0_18px_44px_-22px_rgba(14,28,23,0.18)] space-y-3.5"
+      className={cn(
+        'rounded-lg space-y-3',
+        isDock
+          ? 'bg-[#0C1512]/80 backdrop-blur-xl border border-white/15 p-3 sm:p-4 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]'
+          : 'bg-white border border-[#E2DAD0] p-4 sm:p-5 shadow-[0_18px_44px_-22px_rgba(12,21,18,0.18)]'
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D45526]">
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em]',
+            isDock ? 'text-[#D6A24C]' : 'text-[#BE5224]'
+          )}
+        >
           <Compass className="h-3.5 w-3.5" />
           Quick Expedition Finder
         </span>
-        <span className="rounded-full bg-[#FAF8F4] border border-[#E8E2D9] px-3 py-1 text-[11px] font-semibold text-[#0E1C17]">
+        <span
+          className={cn(
+            'rounded-full px-3 py-0.5 text-[10px] sm:text-[11px] font-semibold border',
+            isDock
+              ? 'bg-white/10 border-white/15 text-white/90'
+              : 'bg-[#F4F0E8] border-[#E2DAD0] text-[#0C1512]'
+          )}
+        >
           {matchCount} {matchCount === 1 ? 'Expedition' : 'Expeditions'} Available
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
         <div className="lg:col-span-3 relative">
-          <label htmlFor="finder-format" className="sr-only">
+          <label htmlFor={`finder-format-${variant}`} className="sr-only">
             Expedition format
           </label>
           <select
-            id="finder-format"
+            id={`finder-format-${variant}`}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-3.5 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526] focus:bg-white transition-colors"
+            className={cn(
+              'w-full min-h-[44px] rounded-md border px-3.5 py-2.5 text-base sm:text-sm focus:outline-none transition-colors',
+              isDock
+                ? 'bg-white/10 border-white/15 text-white focus:border-[#D6A24C] [&>option]:bg-[#0C1512] [&>option]:text-white'
+                : 'border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] focus:border-[#BE5224] focus:bg-white'
+            )}
           >
             {FORMAT_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -84,15 +115,25 @@ export function QuickExpeditionFinder({ expeditions }: { expeditions: Expedition
         </div>
 
         <div className="lg:col-span-3 relative">
-          <label htmlFor="finder-region" className="sr-only">
+          <label htmlFor={`finder-region-${variant}`} className="sr-only">
             Destination region
           </label>
-          <MapPin className="h-4 w-4 text-[#D45526] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <MapPin
+            className={cn(
+              'h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none',
+              isDock ? 'text-[#D6A24C]' : 'text-[#BE5224]'
+            )}
+          />
           <select
-            id="finder-region"
+            id={`finder-region-${variant}`}
             value={region}
             onChange={(e) => setRegion(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526] focus:bg-white transition-colors"
+            className={cn(
+              'w-full min-h-[44px] rounded-md border pl-10 pr-3.5 py-2.5 text-base sm:text-sm focus:outline-none transition-colors',
+              isDock
+                ? 'bg-white/10 border-white/15 text-white focus:border-[#D6A24C] [&>option]:bg-[#0C1512] [&>option]:text-white'
+                : 'border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] focus:border-[#BE5224] focus:bg-white'
+            )}
           >
             {REGION_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -103,24 +144,34 @@ export function QuickExpeditionFinder({ expeditions }: { expeditions: Expedition
         </div>
 
         <div className="lg:col-span-4 relative">
-          <label htmlFor="finder-search" className="sr-only">
+          <label htmlFor={`finder-search-${variant}`} className="sr-only">
             Search pass or destination
           </label>
-          <Search className="h-4 w-4 text-[#525E58] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search
+            className={cn(
+              'h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none',
+              isDock ? 'text-white/60' : 'text-[#525E58]'
+            )}
+          />
           <input
-            id="finder-search"
+            id={`finder-search-${variant}`}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="e.g. Ladakh, Bhutan, Spiti..."
-            className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] pl-10 pr-3.5 py-2.5 text-base sm:text-sm text-[#121A17] placeholder:text-[#525E58]/70 focus:outline-none focus:border-[#D45526] focus:bg-white transition-colors"
+            className={cn(
+              'w-full min-h-[44px] rounded-md border pl-10 pr-3.5 py-2.5 text-base sm:text-sm focus:outline-none transition-colors',
+              isDock
+                ? 'bg-white/10 border-white/15 text-white placeholder:text-white/60 focus:border-[#D6A24C]'
+                : 'border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] placeholder:text-[#525E58]/70 focus:border-[#BE5224] focus:bg-white'
+            )}
           />
         </div>
 
         <div className="lg:col-span-2">
           <button
             type="submit"
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#D45526] hover:bg-[#B84319] text-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] shadow-md shadow-[#D45526]/20 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md bg-[#BE5224] hover:bg-[#9E421B] text-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] shadow-md shadow-[#BE5224]/25 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
           >
             Find Trips
             <ArrowRight className="h-3.5 w-3.5" />

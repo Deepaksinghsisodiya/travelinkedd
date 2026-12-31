@@ -8,12 +8,11 @@ import { ArrowRight, ArrowUpRight, Play, Calendar, MapPin, Clock, Gauge } from '
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
-import { TextReveal } from '@/components/animations/TextReveal';
 import { ImageReveal } from '@/components/animations/ImageReveal';
 import { StaggerGrid } from '@/components/animations/StaggerGrid';
 import { AnimatedCounter } from '@/components/animations/AnimatedCounter';
 import { ExpeditionCarousel } from '@/components/shared/ExpeditionCarousel';
-import { QuickExpeditionFinder } from '@/components/sections/home/QuickExpeditionFinder';
+import { RouteMarquee } from '@/components/shared/RouteMarquee';
 import { ExpeditionCategoriesShowcase } from '@/components/sections/home/ExpeditionCategoriesShowcase';
 import { ExpeditionRouteMap } from '@/components/sections/home/ExpeditionRouteMap';
 import { GlimpseDeckModal } from '@/components/sections/home/GlimpseDeckModal';
@@ -65,16 +64,17 @@ export function HomeSectionsTop({
   return (
     <>
       {/* Quick Destination Showcase Rail */}
-      <section className="bg-white border-b border-[#E8E2D9] py-3.5 sm:py-5">
+      <section className="bg-[#F4F0E8] border-b border-[#E2DAD0] py-3.5 sm:py-4.5">
         <Container>
-          <div className="flex items-stretch gap-2.5 sm:gap-4 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
+          <div className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory">
             {site.storyStrip.map((dest) => (
               <Link
                 key={`${dest.name}-${dest.href}`}
                 href={dest.href}
-                className="group shrink-0 w-[102px] min-[375px]:w-[116px] sm:w-[136px] snap-start flex flex-col bg-[#FAF8F4] border border-[#E8E2D9] hover:border-[#D45526] rounded-2xl overflow-hidden shadow-[0_6px_18px_-12px_rgba(14,28,23,0.18)] hover:shadow-[0_18px_32px_-12px_rgba(212,85,38,0.3)] hover:-translate-y-1.5 active:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                data-cursor="EXPLORE"
+                className="group shrink-0 w-[102px] min-[375px]:w-[116px] sm:w-[136px] snap-start flex flex-col bg-white border border-[#E2DAD0] hover:border-[#BE5224] rounded-lg overflow-hidden shadow-[0_6px_18px_-14px_rgba(12,21,18,0.16)] hover:shadow-[0_16px_30px_-14px_rgba(190,82,36,0.28)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E1C17]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0C1512]">
                   <Image
                     src={dest.img}
                     alt={dest.name}
@@ -84,7 +84,7 @@ export function HomeSectionsTop({
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                 </div>
-                <span className="px-2.5 py-2.5 text-[11px] font-semibold tracking-wide text-[#121A17] group-hover:text-[#D45526] transition-colors truncate text-center">
+                <span className="px-2.5 py-2 text-[11px] font-semibold tracking-wide text-[#121A17] group-hover:text-[#BE5224] transition-colors truncate text-center">
                   {dest.name}
                 </span>
               </Link>
@@ -94,19 +94,20 @@ export function HomeSectionsTop({
       </section>
 
       {/* Upcoming 2027 Expeditions Interactive Showcase */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4]">
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
-          <QuickExpeditionFinder expeditions={allExpeditions} />
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9]">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 2027 Departures
               </span>
-              <TextReveal
-                as="h2"
-                text="Check Out Our Upcoming Trips"
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+                Check Out Our{' '}
+                <span className="font-editorial italic font-normal text-[#BE5224]">
+                  Upcoming
+                </span>{' '}
+                Trips
+              </h2>
             </div>
             <Button href="/upcoming-tours" variant="outline" size="sm" className="w-full sm:w-auto">
               Full Schedule
@@ -125,20 +126,20 @@ export function HomeSectionsTop({
                     type="button"
                     onClick={() => setSelectedUpcomingIdx(idx)}
                     className={cn(
-                      'relative shrink-0 w-[82vw] max-w-[290px] lg:w-full snap-start text-left p-3 sm:p-4 rounded-2xl transition-all duration-200 flex items-center gap-3 cursor-pointer border',
+                      'relative shrink-0 w-[82vw] max-w-[290px] lg:w-full snap-start text-left p-3 sm:p-4 rounded-lg transition-all duration-200 flex items-center gap-3 cursor-pointer border',
                       isSelected
-                        ? 'border-[#0E1C17] text-white'
-                        : 'bg-white text-[#121A17] border-[#E8E2D9] hover:border-[#D45526]/60 hover:translate-x-1 shadow-[0_6px_18px_-14px_rgba(14,28,23,0.18)]'
+                        ? 'border-[#0C1512] text-white'
+                        : 'bg-white text-[#121A17] border-[#E2DAD0] hover:border-[#BE5224]/60 hover:translate-x-1 shadow-[0_6px_18px_-14px_rgba(12,21,18,0.16)]'
                     )}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="upcoming-active-bg"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-2xl bg-[#0E1C17] shadow-lg shadow-[#0E1C17]/20"
+                        className="absolute inset-0 rounded-lg bg-[#0C1512] shadow-lg shadow-[#0C1512]/20"
                       />
                     )}
-                    <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 bg-[#0E1C17]">
+                    <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-md overflow-hidden shrink-0 bg-[#0C1512]">
                       <Image
                         src={exp.heroImage}
                         alt={exp.title}
@@ -150,7 +151,7 @@ export function HomeSectionsTop({
                     </div>
                     <div className="relative z-10 min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                        <span className={isSelected ? 'text-[#E2A23B]' : 'text-[#D45526]'}>
+                        <span className={isSelected ? 'text-[#D6A24C]' : 'text-[#BE5224]'}>
                           {exp.country}
                         </span>
                         <span className="opacity-40">/</span>
@@ -167,7 +168,7 @@ export function HomeSectionsTop({
                           isSelected ? 'text-white/75' : 'text-[#525E58]'
                         )}
                       >
-                        <Calendar className="h-3 w-3 text-[#E2A23B] shrink-0" />
+                        <Calendar className="h-3 w-3 text-[#D6A24C] shrink-0" />
                         <span className="truncate">{exp.departureDates[0]} • {exp.duration}</span>
                       </p>
                     </div>
@@ -177,7 +178,10 @@ export function HomeSectionsTop({
             </div>
 
             {/* Spotlight Card with Cross-Zoom Animation */}
-            <div className="lg:col-span-7 relative min-h-[310px] sm:min-h-[400px] lg:min-h-[420px] rounded-2xl overflow-hidden bg-[#0E1C17] text-white flex flex-col justify-end shadow-[0_24px_56px_-20px_rgba(14,28,23,0.42)]">
+            <div
+              data-cursor="VIEW ROUTE"
+              className="lg:col-span-7 relative min-h-[310px] sm:min-h-[400px] lg:min-h-[420px] rounded-lg overflow-hidden bg-[#0C1512] text-white flex flex-col justify-end shadow-[0_24px_56px_-20px_rgba(12,21,18,0.42)]"
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeUpcoming.slug}
@@ -195,7 +199,7 @@ export function HomeSectionsTop({
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/55 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/52 to-transparent" />
                 </motion.div>
               </AnimatePresence>
 
@@ -209,7 +213,7 @@ export function HomeSectionsTop({
                   className="relative z-10 p-4 min-[375px]:p-5 sm:p-9 space-y-3 sm:space-y-4"
                 >
                   {activeUpcoming.availabilityNote && (
-                    <span className="inline-block rounded-full bg-[#D45526] text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase shadow-sm">
+                    <span className="inline-block rounded-full bg-[#BE5224] text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase shadow-sm">
                       {activeUpcoming.availabilityNote}
                     </span>
                   )}
@@ -238,11 +242,11 @@ export function HomeSectionsTop({
       <ExpeditionCategoriesShowcase />
 
       {/* About Travelinkedd + Interactive Expedition Film */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4] border-b border-[#E8E2D9]">
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] border-b border-[#E2DAD0]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <Reveal direction="right" className="lg:col-span-6 space-y-6">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 {aboutPage?.subtitle || 'About Travelinkedd'}
               </span>
               <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight leading-[1.08] text-[#121A17]">
@@ -251,7 +255,7 @@ export function HomeSectionsTop({
                 ) : (
                   <>
                     We Are Best In Curating{' '}
-                    <span className="font-editorial italic font-normal text-[#D45526]">
+                    <span className="font-editorial italic font-normal text-[#BE5224]">
                       “Premium Travel Experiences”
                     </span>
                   </>
@@ -274,19 +278,19 @@ export function HomeSectionsTop({
               )}
 
               <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-1">
-                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
-                  <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#D45526]">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
+                  <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#BE5224]">
                     <AnimatedCounter target={site.brand.experienceYears} suffix="+" />
                   </p>
                   <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Years Experience</p>
                 </div>
-                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
                   <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={allExpeditions.length} suffix="+" />
                   </p>
                   <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Expedition Routes</p>
                 </div>
-                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
                   <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={site.associates.length} />
                   </p>
@@ -305,8 +309,8 @@ export function HomeSectionsTop({
               </div>
             </Reveal>
 
-            <div className="lg:col-span-6">
-              <ImageReveal className="rounded-2xl border border-[#E8E2D9] aspect-[4/3] sm:aspect-[16/10] bg-[#0E1C17] shadow-[0_24px_56px_-20px_rgba(14,28,23,0.3)] group">
+            <div className="lg:col-span-6" data-cursor={!videoOpen ? 'PLAY FILM' : undefined}>
+              <ImageReveal className="rounded-lg border border-[#E2DAD0] aspect-[4/3] sm:aspect-[16/10] bg-[#0C1512] shadow-[0_24px_56px_-20px_rgba(12,21,18,0.3)] group">
                 {videoOpen ? (
                   <iframe
                     src={`https://www.youtube.com/embed/${site.brand.founder.youtubeVideoId}?autoplay=1`}
@@ -325,15 +329,15 @@ export function HomeSectionsTop({
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/85 via-black/20 to-transparent flex flex-col justify-between p-3.5 sm:p-6">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/85 via-black/20 to-transparent flex flex-col justify-between p-3.5 sm:p-6">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="hidden sm:flex items-center gap-2 bg-[#09130F]/75 backdrop-blur-md border border-white/20 text-white px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full truncate">
+                        <span className="hidden sm:flex items-center gap-2 bg-[#08100D]/75 backdrop-blur-md border border-white/20 text-white px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full truncate">
                           Tailor-Made Experiences
                         </span>
-                        <span className="sm:hidden border border-white/25 bg-[#09130F]/65 backdrop-blur-xs text-white px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] uppercase rounded-full truncate">
+                        <span className="sm:hidden border border-white/25 bg-[#08100D]/65 backdrop-blur-xs text-white px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] uppercase rounded-full truncate">
                           Tailor-Made
                         </span>
-                        <div className="relative h-6 w-20 sm:h-7 sm:w-24 bg-white rounded-lg px-2 shadow-sm shrink-0">
+                        <div className="relative h-6 w-20 sm:h-7 sm:w-24 bg-white rounded-md px-2 shadow-sm shrink-0">
                           <Image
                             src="/images/trust/google-review.png"
                             alt="Google Reviews"
@@ -355,9 +359,9 @@ export function HomeSectionsTop({
                           whileTap={{ scale: 0.94 }}
                           transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                           aria-label="Play Travelinkedd video"
-                          className="relative h-11 w-11 sm:h-16 sm:w-16 rounded-full bg-[#D45526] hover:bg-[#B84319] text-white flex items-center justify-center shadow-xl transition-colors shrink-0 cursor-pointer"
+                          className="relative h-11 w-11 sm:h-16 sm:w-16 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white flex items-center justify-center shadow-xl transition-colors shrink-0 cursor-pointer"
                         >
-                          <span className="absolute inset-0 rounded-full bg-[#D45526] animate-pulse-ring -z-0" />
+                          <span className="absolute inset-0 rounded-full bg-[#BE5224] animate-pulse-ring -z-0" />
                           <Play className="relative z-10 h-4 w-4 sm:h-6 sm:w-6 ml-0.5" />
                         </motion.button>
                       </div>
@@ -376,19 +380,21 @@ export function HomeSectionsTop({
         subtitle={site.glimpseDeck.title}
       />
 
-      {/* Our Motorcycle Expeditions */}
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F2EDE4] bg-topo-light">
+      {/* Our Motorcycle Expeditions — Asymmetric Editorial Magazine Grid */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#EAE3D6] bg-topo-light">
         <Container>
-          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9] mb-5 sm:mb-7">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#D8CEC0] mb-5 sm:mb-7">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 {site.brand.partnerBadge}
               </span>
-              <TextReveal
-                as="h2"
-                text="Our Motorcycle Expeditions"
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+                Our{' '}
+                <span className="font-editorial italic font-normal text-[#BE5224]">
+                  Motorcycle
+                </span>{' '}
+                Expeditions
+              </h2>
             </div>
             <Button href="/expeditions/motorcycle" variant="outline" size="sm" className="w-full sm:w-auto">
               Discover More
@@ -396,56 +402,98 @@ export function HomeSectionsTop({
             </Button>
           </Reveal>
 
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-            {motoHighlights.map((exp) => (
+          {motoHighlights.length > 0 && (
+            <StaggerGrid className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
+              {/* Featured Wide Magazine Spotlight Card */}
               <Link
-                key={exp.id}
                 data-stagger-item
-                href={`/expeditions/${exp.slug}`}
-                className="relative group bg-white rounded-2xl overflow-hidden border border-[#E8E2D9] shadow-[0_10px_30px_-14px_rgba(14,28,23,0.14)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.22)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
+                data-cursor="VIEW ROUTE"
+                href={`/expeditions/${motoHighlights[0].slug}`}
+                className="lg:col-span-7 relative group min-h-[340px] sm:min-h-[420px] lg:min-h-[520px] rounded-lg overflow-hidden bg-[#0C1512] border border-[#E2DAD0] shadow-[0_22px_50px_-20px_rgba(12,21,18,0.38)] flex flex-col justify-end p-5 sm:p-8 text-white"
               >
-                <div className="relative aspect-[16/10] overflow-hidden bg-[#0E1C17]">
-                  <Image
-                    src={exp.heroImage}
-                    alt={exp.title}
-                    fill
-                    unoptimized={isDynamicMediaUrl(exp.heroImage)}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/55 via-transparent to-transparent" />
-                  <span className="absolute top-3.5 left-3.5 bg-[#0E1C17]/88 backdrop-blur-xs text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full">
-                    {exp.country}
-                  </span>
-                </div>
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <h3 className="font-display text-xl sm:text-[22px] font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors leading-snug">
-                      {exp.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
-                      {exp.summary}
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-[#E8E2D9] flex items-center justify-between text-xs text-[#525E58]">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A17]">
-                      <Clock className="h-3.5 w-3.5 text-[#D45526]" />
-                      {exp.duration}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A17]">
-                      <Gauge className="h-3.5 w-3.5 text-[#D45526]" />
-                      {exp.difficulty}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[11px] text-[#D45526]">
-                      View <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <Image
+                  src={motoHighlights[0].heroImage}
+                  alt={motoHighlights[0].title}
+                  fill
+                  unoptimized={isDynamicMediaUrl(motoHighlights[0].heroImage)}
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/38 to-transparent" />
+                <span className="absolute top-4 left-4 bg-[#0C1512]/85 backdrop-blur-xs text-[#D6A24C] border border-white/15 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase rounded-md">
+                  {motoHighlights[0].country} • Flagship Route
+                </span>
+                <div className="relative z-10 space-y-3">
+                  <h3 className="font-display text-2xl sm:text-4xl font-semibold text-white group-hover:text-[#D6A24C] transition-colors leading-tight">
+                    {motoHighlights[0].title}
+                  </h3>
+                  <p className="text-sm text-white/84 line-clamp-2 max-w-xl leading-relaxed">
+                    {motoHighlights[0].summary}
+                  </p>
+                  <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs text-white/85">
+                    <div className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <Clock className="h-3.5 w-3.5 text-[#D6A24C]" />
+                        {motoHighlights[0].duration}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <Gauge className="h-3.5 w-3.5 text-[#D6A24C]" />
+                        {motoHighlights[0].difficulty}
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.14em] text-[11px] text-[#D6A24C]">
+                      View Route <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
                 </div>
               </Link>
-            ))}
-          </StaggerGrid>
+
+              {/* Two Stacked Tall Editorial Cards */}
+              <div className="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
+                {motoHighlights.slice(1, 3).map((exp) => (
+                  <Link
+                    key={exp.id}
+                    data-stagger-item
+                    data-cursor="VIEW ROUTE"
+                    href={`/expeditions/${exp.slug}`}
+                    className="flex-1 relative group min-h-[248px] rounded-lg overflow-hidden bg-[#0C1512] border border-[#E2DAD0] shadow-[0_16px_38px_-18px_rgba(12,21,18,0.34)] flex flex-col justify-end p-5 sm:p-6 text-white"
+                  >
+                    <Image
+                      src={exp.heroImage}
+                      alt={exp.title}
+                      fill
+                      unoptimized={isDynamicMediaUrl(exp.heroImage)}
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/38 to-transparent" />
+                    <span className="absolute top-3.5 left-3.5 bg-[#0C1512]/85 backdrop-blur-xs text-[#D6A24C] border border-white/15 px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-md">
+                      {exp.country}
+                    </span>
+                    <div className="relative z-10 space-y-2">
+                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-white group-hover:text-[#D6A24C] transition-colors leading-snug">
+                        {exp.title}
+                      </h3>
+                      <div className="pt-2.5 border-t border-white/15 flex items-center justify-between gap-3 text-xs text-white/82">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <Clock className="h-3.5 w-3.5 text-[#D6A24C]" />
+                          {exp.duration}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.12em] text-[10px] text-[#D6A24C]">
+                          Explore <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </StaggerGrid>
+          )}
         </Container>
       </section>
+
+      {/* Mid-Page Clickable Route Marquee Divider */}
+      <RouteMarquee />
 
       {/* Interactive Topographic Expedition Route Map */}
       <ExpeditionRouteMap />
@@ -455,14 +503,12 @@ export function HomeSectionsTop({
         <Container>
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#BE5224]">
                 {site.inboundSection.eyebrow}
               </span>
-              <TextReveal
-                as="h2"
-                text={site.inboundSection.title}
-                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
-              />
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight">
+                {site.inboundSection.title}
+              </h2>
               <p className="text-sm sm:text-base text-[#525E58] mt-2 max-w-2xl">
                 {site.inboundSection.summary}
               </p>
@@ -478,15 +524,15 @@ export function HomeSectionsTop({
                     className={cn(
                       'relative shrink-0 px-4 sm:px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-full transition-colors cursor-pointer min-h-[38px] border',
                       active
-                        ? 'text-white border-[#0E1C17]'
-                        : 'bg-white text-[#121A17] border-[#E8E2D9] hover:border-[#D45526]'
+                        ? 'text-white border-[#0C1512]'
+                        : 'bg-white text-[#121A17] border-[#E2DAD0] hover:border-[#BE5224]'
                     )}
                   >
                     {active && (
                       <motion.span
                         layoutId="inbound-tab-pill"
                         transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-[#0E1C17] -z-0"
+                        className="absolute inset-0 rounded-full bg-[#0C1512] -z-0"
                       />
                     )}
                     <span className="relative z-10">{tab}</span>
@@ -502,7 +548,8 @@ export function HomeSectionsTop({
                 <Link
                   key={`${item.title}-${item.country}`}
                   href={item.href}
-                  className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#0E1C17] block shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.45)] transition-shadow duration-300"
+                  data-cursor="EXPLORE"
+                  className="group relative aspect-[3/4] rounded-lg overflow-hidden bg-[#0C1512] block shadow-[0_14px_34px_-16px_rgba(12,21,18,0.3)] hover:shadow-[0_24px_48px_-16px_rgba(12,21,18,0.45)] transition-shadow duration-300"
                 >
                   <Image
                     src={item.image}
@@ -512,16 +559,16 @@ export function HomeSectionsTop({
                     sizes="(max-width: 640px) 84vw, (max-width: 1024px) 45vw, 25vw"
                     className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-108"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/25 to-transparent" />
-                  <span className="absolute top-4 right-4 h-9 w-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-[#D45526] group-hover:border-[#D45526] transition-all duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/25 to-transparent" />
+                  <span className="absolute top-4 right-4 h-9 w-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-[#BE5224] group-hover:border-[#BE5224] transition-all duration-300">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                   <div className="absolute bottom-5 left-5 right-5 text-white transition-transform duration-300 group-hover:-translate-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B] flex items-center gap-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C] flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {item.country}
                     </p>
-                    <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[#E2A23B] transition-colors">
+                    <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[#D6A24C] transition-colors">
                       {item.title}
                     </h3>
                     <p className="text-xs text-white/80 mt-1 leading-snug">{item.subtitle}</p>

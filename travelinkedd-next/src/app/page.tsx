@@ -1,6 +1,5 @@
 import React, { Suspense } from 'react';
 import { HeroSection } from '@/components/sections/home/HeroSection';
-import { RouteMarquee } from '@/components/shared/RouteMarquee';
 import { TrustCredentialsBar } from '@/components/shared/TrustCredentialsBar';
 import { HomeSectionsTop } from '@/components/sections/home/HomeSectionsTop';
 import { HomeSectionsBottom } from '@/components/sections/home/HomeSectionsBottom';
@@ -11,11 +10,15 @@ import {
 } from '@/lib/live-catalog';
 
 async function LiveHero() {
-  const siteData = await getLiveSiteConfig();
+  const [siteData, expeditions] = await Promise.all([
+    getLiveSiteConfig(),
+    getLiveExpeditions(),
+  ]);
   return (
     <HeroSection
       heroData={siteData.hero}
       youtubeVideoId={siteData.brand.founder.youtubeVideoId}
+      expeditions={expeditions}
     />
   );
 }
@@ -53,7 +56,6 @@ export default function HomePage() {
       <Suspense fallback={<HeroSection />}>
         <LiveHero />
       </Suspense>
-      <RouteMarquee />
       <Suspense fallback={<TrustCredentialsBar />}>
         <LiveTrustBar />
       </Suspense>

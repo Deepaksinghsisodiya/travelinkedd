@@ -6,6 +6,8 @@ import './globals.css';
 import { siteConfig } from '@/config/site';
 import { SmoothScroll } from '@/components/animations/SmoothScroll';
 import { ScrollProgress } from '@/components/animations/ScrollProgress';
+import { CursorPill } from '@/components/animations/CursorPill';
+import { IntroCurtain } from '@/components/animations/IntroCurtain';
 import { Navbar } from '@/components/organisms/Navbar';
 import { Footer } from '@/components/organisms/Footer';
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton';
@@ -101,13 +103,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FAF8F4] text-[#121A17] selection:bg-[#D45526]/20 selection:text-[#121A17]"
+        className="min-h-full flex flex-col bg-[#F4F0E8] text-[#121A17] selection:bg-[#BE5224]/20 selection:text-[#121A17]"
       >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
         <SmoothScroll>
+          <IntroCurtain />
+          <CursorPill />
           <ScrollProgress />
           <Suspense fallback={<Navbar />}>
             <LiveNavbar />

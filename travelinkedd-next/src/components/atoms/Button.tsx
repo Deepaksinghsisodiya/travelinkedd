@@ -12,15 +12,15 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    'bg-[#D45526] text-white hover:bg-[#B84319] border border-[#D45526] hover:border-[#B84319] shadow-md shadow-[#D45526]/25 hover:shadow-lg hover:shadow-[#D45526]/35',
+    'bg-[#BE5224] text-white hover:bg-[#9E421B] border border-[#BE5224] hover:border-[#9E421B] shadow-md shadow-[#BE5224]/25 hover:shadow-lg hover:shadow-[#BE5224]/35',
   secondary:
-    'bg-[#0E1C17] text-white hover:bg-[#192E26] border border-[#0E1C17] shadow-md shadow-[#0E1C17]/15 hover:shadow-lg',
+    'bg-[#0C1512] text-white hover:bg-[#16241F] border border-[#0C1512] shadow-md shadow-[#0C1512]/15 hover:shadow-lg',
   outline:
-    'bg-white/70 text-[#121A17] border border-[#121A17]/20 hover:border-[#D45526] hover:text-[#D45526] hover:bg-white',
+    'bg-white/70 text-[#121A17] border border-[#121A17]/20 hover:border-[#BE5224] hover:text-[#BE5224] hover:bg-white',
   ghost:
     'bg-transparent text-[#121A17] hover:bg-[#121A17]/6 border border-transparent',
   light:
-    'bg-white text-[#121A17] hover:bg-[#FAF8F4] border border-white shadow-sm hover:shadow-md',
+    'bg-white text-[#121A17] hover:bg-[#F4F0E8] border border-white shadow-sm hover:shadow-md',
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {

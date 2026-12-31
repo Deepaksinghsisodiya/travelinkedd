@@ -23,12 +23,12 @@ async function BookingBody({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ departureId?: string }>;
+  searchParams: Promise<{ departureId?: string; date?: string }>;
 }) {
   const { slug } = await params;
-  const { departureId } = await searchParams;
+  const { departureId, date } = await searchParams;
 
-  return <BookingForm defaultSlug={slug} defaultDepartureId={departureId} />;
+  return <BookingForm defaultSlug={slug} defaultDepartureId={departureId} defaultDate={date} />;
 }
 
 async function BookingAssuranceCard() {
@@ -120,10 +120,10 @@ export default function BookingPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ departureId?: string }>;
+  searchParams: Promise<{ departureId?: string; date?: string }>;
 }) {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/banner-1.webp"
         imageAlt="Travelinkedd expedition booking"
