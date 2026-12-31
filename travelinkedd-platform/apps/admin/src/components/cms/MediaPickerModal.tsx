@@ -3,6 +3,7 @@ import { Check, Film, Image as ImageIcon, UploadCloud } from 'lucide-react';
 import { toast } from 'sonner';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMInput } from '@/components/atoms/ATMInput';
+import { CardGridSkeleton } from '@/components/atoms/ATMSkeleton';
 import {
   useGetMediaFilesQuery,
   useUploadMediaFileMutation,
@@ -30,7 +31,11 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
 }) => {
   const [tab, setTab] = useState<'uploaded' | 'curated'>('uploaded');
   const [search, setSearch] = useState('');
-  const { data: mediaRes } = useGetMediaFilesQuery({}, { skip: !open });
+  const {
+    data: mediaRes,
+    isLoading: mediaLoading,
+    isFetching: mediaFetching,
+  } = useGetMediaFilesQuery({}, { skip: !open });
   const [uploadMedia, { isLoading: uploading }] = useUploadMediaFileMutation();
 
   useEffect(() => {
@@ -158,7 +163,14 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
         </div>
 
         {tab === 'uploaded' ? (
-          uploadedMedia.length === 0 ? (
+          mediaLoading || (mediaFetching && uploadedMedia.length === 0) ? (
+            <CardGridSkeleton
+              count={8}
+              columnsClass="grid sm:grid-cols-3 md:grid-cols-4 gap-3"
+              showMedia
+              compact
+            />
+          ) : uploadedMedia.length === 0 ? (
             <div className="p-10 text-center border border-dashed border-line rounded-lg space-y-2 bg-ivory/40">
               {acceptMode === 'video' ? (
                 <Film className="h-8 w-8 text-muted mx-auto" />

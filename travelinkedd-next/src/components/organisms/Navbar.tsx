@@ -69,10 +69,10 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
             <p className="truncate pr-4 text-[#D6A24C] font-medium">
               {activeBrand.announcementBanner || activeBrand.partnerBadge}
             </p>
-            <div className="flex items-center gap-5 shrink-0">
+            <div className="flex items-center gap-3.5 lg:gap-5 shrink-0">
               <a
                 href={`tel:${activeBrand.contact.phone}`}
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
               >
                 <Phone className="h-3 w-3 text-[#D6A24C]" />
                 {activeBrand.contact.phone}
@@ -81,14 +81,14 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="h-3 w-3 text-[#4ADE80]" />
                 WhatsApp Desk
               </a>
               <a
                 href={`mailto:${activeBrand.contact.email}`}
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                className="hidden lg:inline-flex items-center gap-1.5 hover:text-white transition-colors whitespace-nowrap"
               >
                 <Mail className="h-3 w-3 text-[#D6A24C]" />
                 {activeBrand.contact.email}
@@ -110,7 +110,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
       >
         <Container className="flex items-center justify-between h-15 sm:h-16 md:h-[72px] gap-3 sm:gap-4">
           <Link href="/" className="flex items-center shrink-0 group" aria-label={`${activeBrand.name} Home`}>
-            <div className="relative h-7 w-28 min-[375px]:h-8 min-[375px]:w-32 sm:h-9 sm:w-40 transition-transform duration-200 group-hover:scale-[1.02]">
+            <div className="relative h-7 w-28 min-[375px]:h-8 min-[375px]:w-32 sm:h-9 sm:w-36 lg:w-32 xl:w-40 transition-transform duration-200 group-hover:scale-[1.02]">
               <Image
                 src={activeBrand.logoUrl || '/images/logo/logo-travelinkedd.svg'}
                 alt={`${activeBrand.name} Expeditions`}
@@ -122,7 +122,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
             </div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
             {activeNav.map((item) => {
               const hasChildren = Boolean(item.children?.length);
               const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
@@ -147,7 +147,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                   <Link
                     href={item.href}
                     className={cn(
-                      'relative inline-flex items-center gap-1 py-2 text-[12.5px] font-medium tracking-[0.03em] transition-colors whitespace-nowrap',
+                      'relative inline-flex items-center gap-1 py-2 text-[11.5px] xl:text-[12.5px] font-medium tracking-[0.025em] transition-colors whitespace-nowrap',
                       isActive
                         ? 'text-[#BE5224]'
                         : solidHeader
@@ -313,7 +313,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href={activeBrand.headerCta.href}
-              className="group hidden sm:inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-[11px] font-semibold tracking-[0.11em] uppercase shadow-md shadow-[#BE5224]/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
+              className="group hidden sm:inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-4 xl:px-5 py-2.5 text-[11px] font-semibold tracking-[0.1em] xl:tracking-[0.11em] uppercase shadow-md shadow-[#BE5224]/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
               {activeBrand.headerCta.label}
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -353,7 +353,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-              className="fixed top-0 right-0 bottom-0 w-[88%] max-w-sm bg-[#F4F0E8] text-[#121A17] shadow-2xl border-l border-[#E2DAD0] flex flex-col overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-[90%] max-w-sm sm:max-w-md bg-[#F4F0E8] text-[#121A17] shadow-2xl border-l border-[#E2DAD0] flex flex-col overflow-y-auto"
             >
               <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#E2DAD0]">
                 <div className="relative h-8 w-36">
@@ -414,7 +414,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                             className="overflow-hidden"
                           >
-                            <div className="pb-3 pt-1 grid grid-cols-1 gap-2">
+                            <div className="pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {item.children!.map((sub) => (
                                 <Link
                                   key={sub.href}

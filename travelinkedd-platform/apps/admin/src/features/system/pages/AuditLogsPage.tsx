@@ -23,7 +23,7 @@ export const AuditLogsPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [moduleFilter, setModuleFilter] = useState('');
   const [inspecting, setInspecting] = useState<AuditLogDto | null>(null);
-  const { data, isLoading } = useGetAuditLogsQuery({ page, pageSize: 30, module: moduleFilter || undefined });
+  const { data, isLoading, isFetching } = useGetAuditLogsQuery({ page, pageSize: 30, module: moduleFilter || undefined });
 
   const columns = useMemo<ColumnDef<AuditLogDto, unknown>[]>(
     () => [
@@ -97,7 +97,7 @@ export const AuditLogsPage: React.FC = () => {
       <DataTable
         data={data?.data ?? []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && (data?.data?.length ?? 0) === 0)}
         page={data?.meta?.page ?? 1}
         totalPages={data?.meta?.totalPages ?? 1}
         totalCount={data?.meta?.totalCount}

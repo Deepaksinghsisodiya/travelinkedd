@@ -8,7 +8,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMModal } from '@/components/atoms/ATMModal';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { ListRowsSkeleton, SettingsPanelSkeleton, TableSkeleton } from '@/components/atoms/ATMSkeleton';
 import { extractApiError } from '@/utils/apiError';
 import {
   useGetNotificationHistoryQuery,
@@ -39,8 +39,8 @@ function parseBool(raw: string | undefined, fallback: boolean): boolean {
 
 export const EmailNotificationsPanel: React.FC = () => {
   const { data: settingsData, isLoading: settingsLoading } = useGetSettingsQuery({});
-  const { data: templatesData } = useGetNotificationTemplatesQuery();
-  const { data: historyData } = useGetNotificationHistoryQuery();
+  const { data: templatesData, isLoading: templatesLoading } = useGetNotificationTemplatesQuery();
+  const { data: historyData, isLoading: historyLoading } = useGetNotificationHistoryQuery();
   const [upsertSetting] = useUpsertSettingMutation();
   const [updateTemplate] = useUpdateNotificationTemplateMutation();
   const [sendTest] = useSendTestNotificationMutation();
@@ -176,7 +176,7 @@ export const EmailNotificationsPanel: React.FC = () => {
   };
 
   if (settingsLoading) {
-    return <ATMSkeleton className="h-96 w-full" />;
+    return <SettingsPanelSkeleton cards={3} />;
   }
 
   const templates = templatesData?.data ?? [];
@@ -282,7 +282,9 @@ export const EmailNotificationsPanel: React.FC = () => {
       {/* Notification Templates */}
       <div className="saas-card p-5 space-y-4">
         <h4 className="text-sm font-semibold text-ink">Notification Templates ({templates.length})</h4>
-        {templates.length === 0 ? (
+        {templatesLoading ? (
+          <ListRowsSkeleton rows={4} compact framed={false} />
+        ) : templates.length === 0 ? (
           <p className="text-xs text-muted">No templates loaded yet.</p>
         ) : (
           <div className="space-y-3">
@@ -335,7 +337,12 @@ export const EmailNotificationsPanel: React.FC = () => {
       </div>
 
       {/* Recent Dispatch History */}
-      {history.length > 0 && (
+      {historyLoading ? (
+        <div className="saas-card p-5 space-y-3">
+          <h4 className="text-sm font-semibold text-ink">Recent Dispatch History</h4>
+          <TableSkeleton columns={4} rows={4} showFooter={false} />
+        </div>
+      ) : history.length > 0 && (
         <div className="saas-card p-5 space-y-3">
           <h4 className="text-sm font-semibold text-ink">Recent Dispatch History</h4>
           <div className="overflow-x-auto">

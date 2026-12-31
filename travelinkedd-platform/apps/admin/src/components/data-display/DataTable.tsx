@@ -5,7 +5,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { TableSkeleton } from '@/components/atoms/ATMSkeleton';
 import { EmptyState } from '@/components/feedback/EmptyState';
 
 interface DataTableProps<TData> {
@@ -43,11 +43,10 @@ export function DataTable<TData>({
 
   if (isLoading) {
     return (
-      <div className="saas-card p-5 space-y-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <ATMSkeleton key={i} className="h-10 w-full rounded-md" />
-        ))}
-      </div>
+      <TableSkeleton
+        columns={Math.min(Math.max(columns.length, 3), 7)}
+        rows={6}
+      />
     );
   }
 

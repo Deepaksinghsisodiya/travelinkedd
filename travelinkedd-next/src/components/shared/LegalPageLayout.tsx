@@ -49,7 +49,7 @@ export function LegalPageLayout({
         ]}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <article className="lg:col-span-8 bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)] space-y-5">

@@ -13,6 +13,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMModal } from '@/components/atoms/ATMModal';
+import { KpiCardsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useAppSelector } from '@/redux/hooks';
@@ -41,7 +42,7 @@ export const PaymentsPage: React.FC = () => {
 
   const { data: payRes, isLoading: payLoading } = useGetPaymentsQuery({});
   const { data: invRes, isLoading: invLoading } = useGetInvoicesQuery({});
-  const { data: sumRes } = useGetFinanceSummaryQuery();
+  const { data: sumRes, isLoading: sumLoading } = useGetFinanceSummaryQuery();
   const { data: bookingsRes } = useGetBookingsQuery({ page: 1, pageSize: 100 });
   const [recordManual] = useRecordManualPaymentMutation();
 
@@ -202,7 +203,9 @@ export const PaymentsPage: React.FC = () => {
         }
       />
 
-      {(sumRes?.data ?? []).length > 0 && (
+      {sumLoading ? (
+        <KpiCardsSkeleton count={2} columnsClass="grid sm:grid-cols-2 lg:grid-cols-4" />
+      ) : (sumRes?.data ?? []).length > 0 && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {sumRes!.data.map((s) => {
             const pct =

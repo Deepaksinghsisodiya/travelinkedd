@@ -10,6 +10,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { PaymentMethodsPanel } from '@/components/settings/PaymentMethodsPanel';
 import { EmailNotificationsPanel } from '@/components/settings/EmailNotificationsPanel';
 import { extractApiError } from '@/utils/apiError';
@@ -37,7 +38,7 @@ export const SettingsPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<SystemSettingDto | null>(null);
 
-  const { data, isLoading } = useGetSettingsQuery({ section });
+  const { data, isLoading, isFetching } = useGetSettingsQuery({ section });
   const [upsertSetting] = useUpsertSettingMutation();
 
   return (
@@ -101,7 +102,9 @@ export const SettingsPage: React.FC = () => {
         <EmailNotificationsPanel />
       ) : (
         <div className="space-y-3">
-          {!isLoading &&
+          {isLoading || isFetching ? (
+            <ListRowsSkeleton rows={6} />
+          ) : (
             (data?.data ?? []).map((s) => (
               <div
                 key={s.id}
@@ -134,7 +137,8 @@ export const SettingsPage: React.FC = () => {
                   </ATMButton>
                 </div>
               </div>
-            ))}
+            ))
+          )}
         </div>
       )}
 

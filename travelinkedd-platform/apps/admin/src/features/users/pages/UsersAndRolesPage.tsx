@@ -12,6 +12,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -41,9 +42,9 @@ export const UsersAndRolesPage: React.FC = () => {
   const [editingRole, setEditingRole] = useState<RoleDto | null>(null);
   const [deletingRole, setDeletingRole] = useState<RoleDto | null>(null);
 
-  const { data: usersRes, isLoading: usersLoading } = useGetUsersQuery({ page, pageSize: 20, search });
-  const { data: rolesRes } = useGetRolesQuery();
-  const { data: permsRes } = useGetPermissionsQuery();
+  const { data: usersRes, isLoading: usersLoading, isFetching: usersFetching } = useGetUsersQuery({ page, pageSize: 20, search });
+  const { data: rolesRes, isLoading: rolesLoading } = useGetRolesQuery();
+  const { data: permsRes, isLoading: permsLoading } = useGetPermissionsQuery();
 
   const [createUser] = useCreateUserMutation();
   const [updateUser] = useUpdateUserMutation();
@@ -252,13 +253,13 @@ export const UsersAndRolesPage: React.FC = () => {
         <DataTable
           data={usersRes?.data ?? []}
           columns={userColumns}
-          isLoading={usersLoading}
+          isLoading={usersLoading || (usersFetching && (usersRes?.data?.length ?? 0) === 0)}
           page={usersRes?.meta?.page ?? 1}
           totalPages={usersRes?.meta?.totalPages ?? 1}
           onPageChange={setPage}
         />
       ) : (
-        <DataTable data={roles} columns={roleColumns} />
+        <DataTable data={roles} columns={roleColumns} isLoading={rolesLoading} />
       )}
 
       <ATMModal
@@ -467,7 +468,9 @@ export const UsersAndRolesPage: React.FC = () => {
               </div>
 
               <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-                {permissionsByModule.map(([mod, list]) => (
+                {permsLoading ? (
+                  <ListRowsSkeleton rows={4} compact framed={false} />
+                ) : permissionsByModule.map(([mod, list]) => (
                   <div key={mod} className="border border-line rounded-xl p-3 bg-ivory/40">
                     <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">{mod}</p>
                     <div className="grid sm:grid-cols-2 gap-2">

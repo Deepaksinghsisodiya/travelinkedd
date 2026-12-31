@@ -55,7 +55,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
     <div className="pt-8 sm:pt-10 border-t border-white/15">
       {/* Mobile & Tablet Compact Photo Stage + Tappable Chapters */}
       <div className="lg:hidden space-y-4">
-        <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-[#08100D] shadow-xl">
+        <div className="relative aspect-[16/10] sm:aspect-[16/8] max-h-[340px] rounded-2xl overflow-hidden border border-white/15 bg-[#08100D] shadow-xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeImage}

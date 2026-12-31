@@ -29,7 +29,7 @@ export default function FAQsPage() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'FAQs' }]}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container className="max-w-4xl space-y-8 sm:space-y-10">
           <Suspense
             fallback={

@@ -33,7 +33,7 @@ async function LiveGalleryContent() {
         }
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <GalleryLightboxGrid photos={photos} aspectClass="aspect-[4/3]" />
         </Container>

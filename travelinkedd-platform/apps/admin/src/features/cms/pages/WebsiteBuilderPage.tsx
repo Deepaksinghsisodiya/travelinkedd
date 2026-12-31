@@ -24,7 +24,7 @@ import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMInput } from '@/components/atoms/ATMInput';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { SettingsPanelSkeleton } from '@/components/atoms/ATMSkeleton';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
 import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { WebsiteTogglesTab } from '@/components/cms/WebsiteTogglesTab';
@@ -305,12 +305,7 @@ export const WebsiteBuilderPage: React.FC = () => {
   };
 
   if (settingsLoading || cmsLoading) {
-    return (
-      <div className="space-y-4">
-        <ATMSkeleton className="h-14 w-72" />
-        <ATMSkeleton className="h-96 w-full" />
-      </div>
-    );
+    return <SettingsPanelSkeleton cards={3} />;
   }
 
   return (

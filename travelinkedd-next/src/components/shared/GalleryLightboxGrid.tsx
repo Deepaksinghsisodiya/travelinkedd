@@ -50,9 +50,13 @@ export function GalleryLightboxGrid({
     <>
       <div className={`grid ${columnsClass} gap-4 sm:gap-5`}>
         {photos.map((photo, idx) => (
-          <figure
+          <motion.figure
             key={`${photo.src}-${idx}`}
-            className="bg-white border border-[#E2DAD0] hover:border-[#BE5224]/45 rounded-2xl overflow-hidden group shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, delay: Math.min((idx % 3) * 0.06, 0.18), ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white border border-[#E2DAD0] hover:border-[#BE5224]/45 rounded-2xl overflow-hidden group shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_22px_42px_-16px_rgba(12,21,18,0.26)] hover:-translate-y-1 transition-all duration-300"
           >
             <button
               type="button"
@@ -65,17 +69,19 @@ export function GalleryLightboxGrid({
                 fill
                 unoptimized={isDynamicMediaUrl(photo.src)}
                 sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/65 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <span className="sr-only">Open {photo.caption}</span>
-              <span className="absolute top-3 right-3 h-8 w-8 rounded-full bg-[#08100D]/65 border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <Expand className="h-3.5 w-3.5" />
+              <span className="absolute top-3 right-3 h-8 px-2.5 rounded-full bg-[#08100D]/75 backdrop-blur-md border border-white/25 text-white inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                <Expand className="h-3 w-3 text-[#D6A24C]" />
+                Inspect
               </span>
             </button>
             <figcaption className="px-4 py-3 text-xs font-semibold tracking-[0.06em] text-[#121A17] truncate">
               {photo.caption}
             </figcaption>
-          </figure>
+          </motion.figure>
         ))}
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -36,6 +36,7 @@ import {
   useGetNotificationHistoryQuery,
 } from '@/redux/services/cmsOperationsSystemApi';
 import { CommandPalette } from '@/components/shared/CommandPalette';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { cn } from '@/utils/cn';
 import { getPublicWebsiteUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 
@@ -57,7 +58,11 @@ export const AdminLayout: React.FC = () => {
   const rightActionsRef = useRef<HTMLDivElement>(null);
 
   const { data: dashRes } = useGetDashboardSummaryQuery({});
-  const { data: notifRes } = useGetNotificationHistoryQuery(undefined, { skip: !notifOpen });
+  const {
+    data: notifRes,
+    isLoading: notifLoading,
+    isFetching: notifFetching,
+  } = useGetNotificationHistoryQuery(undefined, { skip: !notifOpen });
 
   const badgeCounts: Record<string, number> = {
     pendingBookings: dashRes?.data?.pendingBookings ?? 0,
@@ -524,7 +529,11 @@ export const AdminLayout: React.FC = () => {
                       </Link>
                     </div>
                     <div className="max-h-64 overflow-y-auto divide-y divide-line">
-                      {(notifRes?.data ?? []).length === 0 ? (
+                      {notifLoading || (notifFetching && !(notifRes?.data ?? []).length) ? (
+                        <div className="p-3">
+                          <ListRowsSkeleton rows={3} compact framed={false} />
+                        </div>
+                      ) : (notifRes?.data ?? []).length === 0 ? (
                         <p className="px-4 py-5 text-xs text-muted text-center">No recent notifications queued.</p>
                       ) : (
                         (notifRes?.data ?? []).slice(0, 6).map((n) => (
@@ -615,7 +624,9 @@ export const AdminLayout: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Outlet />
+            <Suspense fallback={null}>
+              <Outlet />
+            </Suspense>
           </motion.div>
         </main>
       </div>

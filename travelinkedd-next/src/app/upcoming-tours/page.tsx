@@ -28,7 +28,7 @@ export default function UpcomingToursPage() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Upcoming Tours' }]}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <Suspense
             fallback={

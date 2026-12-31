@@ -53,7 +53,7 @@ export default function FourWDExpeditionsPage() {
         </Container>
       </div>
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <Suspense
             fallback={

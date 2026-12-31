@@ -11,16 +11,11 @@ import {
 } from '@/lib/live-catalog';
 
 async function LiveHero() {
-  const [siteData, expeditions] = await Promise.all([
-    getLiveSiteConfig(),
-    getLiveExpeditions(),
-  ]);
+  const siteData = await getLiveSiteConfig();
   return (
     <HeroSection
       heroData={siteData.hero}
       youtubeVideoId={siteData.brand.founder.youtubeVideoId}
-      expeditions={expeditions}
-      showQuickFinder={siteData.features.showQuickFinder}
     />
   );
 }

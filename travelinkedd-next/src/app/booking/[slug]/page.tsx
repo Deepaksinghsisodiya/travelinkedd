@@ -217,7 +217,7 @@ export default function BookingPage({
         ]}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-8">

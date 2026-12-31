@@ -12,6 +12,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMModal } from '@/components/atoms/ATMModal';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
@@ -75,14 +76,18 @@ export const CmsPage: React.FC = () => {
   const [editingTpl, setEditingTpl] = useState<NotificationTemplateDto | null>(null);
   const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
-  const { data: cmsRes, isLoading } = useGetCmsEntriesQuery({ contentType: typeFilter || undefined });
+  const { data: cmsRes, isLoading, isFetching } = useGetCmsEntriesQuery({ contentType: typeFilter || undefined });
   const editorialEntries = useMemo(
     () => (cmsRes?.data ?? []).filter((e) => (typeFilter ? true : EDITORIAL_TYPES.has(e.contentType))),
     [cmsRes, typeFilter]
   );
-  const { data: versionsRes } = useGetCmsVersionsQuery(versionsTarget?.id ?? '', { skip: !versionsTarget });
-  const { data: tplsRes } = useGetNotificationTemplatesQuery();
-  const { data: notifHistoryRes } = useGetNotificationHistoryQuery();
+  const {
+    data: versionsRes,
+    isLoading: versionsLoading,
+    isFetching: versionsFetching,
+  } = useGetCmsVersionsQuery(versionsTarget?.id ?? '', { skip: !versionsTarget });
+  const { data: tplsRes, isLoading: tplsLoading } = useGetNotificationTemplatesQuery();
+  const { data: notifHistoryRes, isLoading: histLoading } = useGetNotificationHistoryQuery();
 
   const [createCms] = useCreateCmsEntryMutation();
   const [updateCms] = useUpdateCmsEntryMutation();
@@ -243,12 +248,18 @@ export const CmsPage: React.FC = () => {
       </div>
 
       {tab === 'content' ? (
-        <DataTable data={editorialEntries} columns={columns} isLoading={isLoading} />
+        <DataTable
+          data={editorialEntries}
+          columns={columns}
+          isLoading={isLoading || (isFetching && editorialEntries.length === 0)}
+        />
       ) : (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="saas-card p-5 space-y-3">
             <h3 className="text-sm font-semibold text-ink">Notification Templates</h3>
-            {(tplsRes?.data ?? []).map((t) => (
+            {tplsLoading ? (
+              <ListRowsSkeleton rows={4} compact framed={false} />
+            ) : (tplsRes?.data ?? []).map((t) => (
               <div key={t.id} className="p-3.5 rounded-xl border border-line bg-ivory/40 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -276,7 +287,9 @@ export const CmsPage: React.FC = () => {
 
           <div className="bg-surface border border-line rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-semibold text-ink">Dispatch History</h3>
-            {(notifHistoryRes?.data ?? []).length === 0 ? (
+            {histLoading ? (
+              <ListRowsSkeleton rows={4} compact framed={false} />
+            ) : (notifHistoryRes?.data ?? []).length === 0 ? (
               <p className="text-xs text-muted">No notifications queued yet.</p>
             ) : (
               (notifHistoryRes?.data ?? []).map((n) => (
@@ -428,7 +441,9 @@ export const CmsPage: React.FC = () => {
 
       <ATMModal open={Boolean(versionsTarget)} onClose={() => setVersionsTarget(null)} title={`Revisions — ${versionsTarget?.title ?? ''}`}>
         <div className="space-y-3 max-h-80 overflow-y-auto">
-          {(versionsRes?.data ?? []).map((v) => (
+          {versionsLoading || versionsFetching ? (
+            <ListRowsSkeleton rows={4} compact framed={false} />
+          ) : (versionsRes?.data ?? []).map((v) => (
             <div key={v.id} className="p-3 rounded-xl border border-line bg-ivory/40 flex items-center justify-between gap-2">
               <div className="text-xs">
                 <p className="font-semibold text-ink">

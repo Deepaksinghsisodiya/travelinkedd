@@ -7,33 +7,25 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-re
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { TextReveal } from '@/components/animations/TextReveal';
-import { QuickExpeditionFinder } from '@/components/sections/home/QuickExpeditionFinder';
-import { expeditions as staticExpeditions } from '@/data/expeditions';
 import { getDefaultSiteConfig, type HeroSectionData } from '@/lib/site-defaults';
 import { cn, isDynamicMediaUrl } from '@/lib/utils';
-import type { Expedition } from '@/types';
 
 const SLIDE_DURATION_MS = 6500;
 
 export function HeroSection({
   heroData,
   youtubeVideoId,
-  expeditions,
-  showQuickFinder = true,
 }: {
   heroData?: HeroSectionData;
   youtubeVideoId?: string;
-  expeditions?: Expedition[];
-  showQuickFinder?: boolean;
 }) {
   const defaults = getDefaultSiteConfig();
   const resolved = heroData ?? defaults.hero;
   const videoId = youtubeVideoId || defaults.brand.founder.youtubeVideoId;
-  const resolvedExpeditions =
-    expeditions && expeditions.length > 0 ? expeditions : staticExpeditions;
   const heroSlides = resolved.slides.length > 0 ? resolved.slides : defaults.hero.slides;
 
   const [slideIdx, setSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [filmOpen, setFilmOpen] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [videoPaused, setVideoPaused] = useState(false);
@@ -51,12 +43,12 @@ export function HeroSection({
   const contentOpacity = useTransform(scrollYProgress, [0, 0.95], [1, 0.85]);
 
   useEffect(() => {
-    if (filmOpen || showAmbientVideo) return;
+    if (filmOpen || showAmbientVideo || heroPaused) return;
     const timer = setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
-  }, [slideIdx, heroSlides.length, filmOpen, showAmbientVideo]);
+  }, [slideIdx, heroSlides.length, filmOpen, showAmbientVideo, heroPaused]);
 
   const toggleAmbientVideo = () => {
     const el = videoRef.current;
@@ -92,10 +84,10 @@ export function HeroSection({
 
   return (
     <section className="relative flex flex-col bg-[#08100D] text-white overflow-hidden">
-      {/* Taller Full-Viewport Cinematic Stage with Docked Glass Finder */}
+      {/* Full-Viewport Cinematic Hero Stage */}
       <div
         ref={stageRef}
-        className="relative min-h-[78svh] sm:min-h-[86svh] lg:min-h-[92svh] flex flex-col justify-end pt-20 sm:pt-28 md:pt-32 pb-5 sm:pb-8 lg:pb-10 overflow-hidden"
+        className="relative min-h-[72svh] sm:min-h-[82svh] lg:min-h-[88svh] flex flex-col justify-end pt-20 sm:pt-24 md:pt-32 pb-8 sm:pb-12 lg:pb-14 overflow-hidden"
       >
         <motion.div style={{ y: bgY }} className="absolute inset-0 will-change-transform">
           {showAmbientVideo ? (
@@ -149,6 +141,30 @@ export function HeroSection({
               className="will-change-transform flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 lg:gap-12"
             >
               <div className="max-w-3xl">
+                {!showAmbientVideo && (
+                  <div className="mb-3 sm:mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/18 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90">
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span className="absolute inset-0 rounded-full bg-[#BE5224] animate-pulse-ring" />
+                      <span className="relative rounded-full h-2 w-2 bg-[#D6A24C]" />
+                    </span>
+                    <span className="font-mono text-[#D6A24C]">
+                      {String(currentIdx + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}
+                    </span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={currentSlide.label}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.25 }}
+                        className="truncate max-w-[180px] sm:max-w-[260px]"
+                      >
+                        {currentSlide.label}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                )}
+
                 <motion.p
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -179,9 +195,9 @@ export function HeroSection({
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-5 sm:mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
+                  className="mt-5 sm:mt-8 grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
                 >
-                  <Button href={resolved.primaryCtaHref} variant="primary" size="lg" className="group col-span-2 sm:w-auto">
+                  <Button href={resolved.primaryCtaHref} variant="primary" size="lg" className="group min-[380px]:col-span-2 sm:w-auto">
                     {resolved.primaryCtaLabel}
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </Button>
@@ -190,8 +206,8 @@ export function HeroSection({
                     variant="light"
                     size="lg"
                     className={cn(
-                      'sm:w-auto px-3 sm:px-6 text-[11px] sm:text-xs',
-                      videoId ? 'col-span-1' : 'col-span-2'
+                      'sm:w-auto px-2.5 min-[400px]:px-4 sm:px-6 text-[10.5px] min-[400px]:text-[11px] sm:text-xs whitespace-nowrap',
+                      videoId ? 'col-span-1' : 'min-[380px]:col-span-2'
                     )}
                   >
                     {resolved.secondaryCtaLabel}
@@ -201,7 +217,7 @@ export function HeroSection({
                       type="button"
                       onClick={() => setFilmOpen(true)}
                       data-cursor="PLAY FILM"
-                      className="col-span-1 inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-full min-h-[48px] px-3 sm:px-5 py-2.5 border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/18 hover:border-[#D6A24C] text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-all cursor-pointer sm:w-auto whitespace-nowrap"
+                      className="col-span-1 inline-flex items-center justify-center gap-1.5 min-[400px]:gap-2 sm:gap-2.5 rounded-full min-h-[48px] px-2.5 min-[400px]:px-4 sm:px-5 py-2.5 border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/18 hover:border-[#D6A24C] text-white text-[10.5px] min-[400px]:text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] transition-all cursor-pointer sm:w-auto whitespace-nowrap"
                     >
                       <span className="h-6 w-6 rounded-full bg-[#BE5224] flex items-center justify-center shrink-0">
                         <Play className="h-3 w-3 ml-0.5 text-white" />
@@ -226,7 +242,11 @@ export function HeroSection({
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:items-end lg:min-w-[300px]">
+                <div
+                  className="flex flex-col gap-3 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:items-end lg:min-w-[300px]"
+                  onMouseEnter={() => setHeroPaused(true)}
+                  onMouseLeave={() => setHeroPaused(false)}
+                >
                   <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 max-w-full">
                     {heroSlides.map((slide, idx) => {
                       const isActive = idx === currentIdx;
@@ -296,28 +316,30 @@ export function HeroSection({
 
                   <div className="w-full lg:w-64 h-[2px] bg-white/20 overflow-hidden">
                     <motion.div
-                      key={currentIdx}
+                      key={`${currentIdx}-${heroPaused ? 'paused' : 'run'}`}
                       initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
+                      animate={{ scaleX: heroPaused ? 0 : 1 }}
+                      transition={{ duration: heroPaused ? 0.2 : SLIDE_DURATION_MS / 1000, ease: 'linear' }}
                       className="h-full w-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] origin-left"
                     />
                   </div>
                 </div>
               )}
             </motion.div>
-
-            {/* Translucent Glass Quick Expedition Finder Dock — Outside Scroll Fade */}
-            {showQuickFinder && (
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <QuickExpeditionFinder expeditions={resolvedExpeditions} variant="hero-dock" />
-              </motion.div>
-            )}
           </Container>
+        </div>
+
+        {/* Desktop Subtle Animated Scroll-Down Trail Indicator */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:flex flex-col items-center gap-2 absolute bottom-5 right-6 z-10 pointer-events-none select-none"
+        >
+          <span className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#D6A24C]/80 [writing-mode:vertical-rl]">
+            Scroll
+          </span>
+          <span className="relative w-px h-10 bg-white/20 overflow-hidden">
+            <span className="absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-[#D6A24C] to-transparent animate-scroll-drop" />
+          </span>
         </div>
       </div>
 

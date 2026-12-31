@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { GuestRoute, ProtectedRoute } from '@/app/guards/RouteGuards';
 import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
 import { AdminLayout } from '@/layouts/AdminLayout/AdminLayout';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
@@ -34,16 +33,9 @@ const AuditLogsPage = lazy(() => import('@/features/system/pages/AuditLogsPage')
 const SettingsPage = lazy(() => import('@/features/system/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const PlatformConfigPage = lazy(() => import('@/features/system/pages/PlatformConfigPage').then((m) => ({ default: m.PlatformConfigPage })));
 
-const RouteFallback = () => (
-  <div className="space-y-4">
-    <ATMSkeleton className="h-12 w-64" />
-    <ATMSkeleton className="h-64 w-full" />
-  </div>
-);
-
 export const AppRouter: React.FC = () => (
   <BrowserRouter>
-    <Suspense fallback={<RouteFallback />}>
+    <Suspense fallback={null}>
       <Routes>
         <Route element={<GuestRoute />}>
           <Route element={<AuthLayout />}>

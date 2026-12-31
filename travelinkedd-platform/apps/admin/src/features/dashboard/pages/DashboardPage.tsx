@@ -27,7 +27,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { DashboardSkeleton, ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -49,11 +49,11 @@ export const DashboardPage: React.FC = () => {
   const canManageSettings = permissions.includes(PERMISSIONS.SETTINGS_MANAGE);
 
   const { data: expRes } = useGetExpeditionsQuery({ page: 1, pageSize: 100 });
-  const { data: depRes } = useGetDeparturesQuery({ page: 1, pageSize: 6 });
-  const { data: bookingsRes } = useGetBookingsQuery({ page: 1, pageSize: 5 }, { skip: !canViewBookings });
-  const { data: enquiriesRes } = useGetEnquiriesQuery({ page: 1, pageSize: 5 }, { skip: !canViewEnquiries });
+  const { data: depRes, isLoading: depLoading } = useGetDeparturesQuery({ page: 1, pageSize: 6 });
+  const { data: bookingsRes, isLoading: bookingsLoading } = useGetBookingsQuery({ page: 1, pageSize: 5 }, { skip: !canViewBookings });
+  const { data: enquiriesRes, isLoading: enquiriesLoading } = useGetEnquiriesQuery({ page: 1, pageSize: 5 }, { skip: !canViewEnquiries });
   const { data: settingsRes } = useGetSettingsQuery({}, { skip: !canManageSettings });
-  const { data, isLoading } = useGetDashboardSummaryQuery({
+  const { data, isLoading, isFetching: summaryFetching } = useGetDashboardSummaryQuery({
     expeditionId: expeditionId || undefined,
     currency: currency || undefined,
   });
@@ -135,11 +135,8 @@ export const DashboardPage: React.FC = () => {
         }
       />
 
-      {isLoading || !summary ? (
-        <div className="space-y-5">
-          <ATMSkeleton className="h-28 w-full rounded-lg" />
-          <ATMSkeleton className="h-72 w-full rounded-lg" />
-        </div>
+      {isLoading || !summary || (summaryFetching && !summary) ? (
+        <DashboardSkeleton />
       ) : (
         <>
           {/* 4 Vibrant Color-Coded Animated KPI Cards */}
@@ -471,7 +468,9 @@ export const DashboardPage: React.FC = () => {
                   All Batches
                 </Link>
               </div>
-              {(depRes?.data ?? []).length === 0 ? (
+              {depLoading ? (
+                <ListRowsSkeleton rows={4} compact framed={false} />
+              ) : (depRes?.data ?? []).length === 0 ? (
                 <p className="text-xs text-muted py-6 text-center">No scheduled departures yet.</p>
               ) : (
                 <div className="space-y-2.5">
@@ -512,7 +511,9 @@ export const DashboardPage: React.FC = () => {
                   Manage All
                 </Link>
               </div>
-              {(bookingsRes?.data ?? []).length === 0 ? (
+              {bookingsLoading ? (
+                <ListRowsSkeleton rows={4} compact framed={false} />
+              ) : (bookingsRes?.data ?? []).length === 0 ? (
                 <p className="text-xs text-muted py-6 text-center">No recent bookings recorded.</p>
               ) : (
                 <div className="space-y-2">
@@ -546,7 +547,9 @@ export const DashboardPage: React.FC = () => {
                   Open CRM
                 </Link>
               </div>
-              {(enquiriesRes?.data ?? []).length === 0 ? (
+              {enquiriesLoading ? (
+                <ListRowsSkeleton rows={4} compact framed={false} />
+              ) : (enquiriesRes?.data ?? []).length === 0 ? (
                 <p className="text-xs text-muted py-6 text-center">No incoming enquiries logged yet.</p>
               ) : (
                 <div className="space-y-2">

@@ -448,7 +448,7 @@ export function BookingForm({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">
                 Room Preference *
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {ROOM_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
                   const active = values.roomPreference === opt.value;
@@ -594,23 +594,23 @@ export function BookingForm({
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Expedition</dt>
-                <dd className="font-medium text-[#121A17] mt-0.5">{selectedOption.title}</dd>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-words">{selectedOption.title}</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Departure</dt>
-                <dd className="font-medium text-[#121A17] mt-0.5">{values.departureDate}</dd>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-words">{values.departureDate}</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Travellers</dt>
-                <dd className="font-medium text-[#121A17] mt-0.5">{values.adults} Adults, {values.children} Children</dd>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-words">{values.adults} Adults, {values.children} Children</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Preferences</dt>
-                <dd className="font-medium text-[#121A17] mt-0.5">{values.roomPreference} • {values.vehiclePreference}</dd>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-words">{values.roomPreference} • {values.vehiclePreference}</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Contact</dt>
-                <dd className="font-medium text-[#121A17] mt-0.5">{values.fullName} ({values.phone})</dd>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-words">{values.fullName} ({values.phone})</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Email / Country</dt>

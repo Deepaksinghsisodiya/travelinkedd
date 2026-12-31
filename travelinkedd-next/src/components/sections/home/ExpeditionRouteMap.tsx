@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calendar, Check, MapPin } from 'lucide-react';
@@ -80,14 +80,28 @@ export function ExpeditionRouteMap({
   liveDestinations?: Destination[];
 }) {
   const [activeSlug, setActiveSlug] = useState('india');
+  const [isPaused, setIsPaused] = useState(false);
   const destinationList =
     liveDestinations && liveDestinations.length > 0 ? liveDestinations : staticDestinations;
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlug((prev) => {
+        const curIdx = MAP_PINS.findIndex((p) => p.slug === prev);
+        const nextIdx = (curIdx + 1) % MAP_PINS.length;
+        return MAP_PINS[nextIdx].slug;
+      });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [isPaused, activeSlug]);
 
   const activeDest =
     destinationList.find((d) => d.slug === activeSlug) ?? destinationList[0];
 
   return (
-    <section className="relative py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0B1713] text-white overflow-hidden">
+    <section className="relative section-py bg-[#0B1713] bg-film-grain text-white overflow-hidden">
       {/* Subtle Topographic Contour Pattern Backdrop */}
       <svg
         aria-hidden="true"
@@ -147,9 +161,19 @@ export function ExpeditionRouteMap({
           })}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsPaused(false);
+            }
+          }}
+        >
           {/* Interactive Overland Route Corridor SVG Canvas */}
-          <div className="lg:col-span-7 relative rounded-lg border border-white/12 bg-[#0C1512]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[16/9] lg:aspect-[920/420]">
+          <div className="lg:col-span-7 relative rounded-lg border border-white/12 bg-[#0C1512]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[4/3] sm:aspect-[16/9] lg:aspect-[920/420]">
             {/* Mobile Active Corridor Pill Badge */}
             <div className="sm:hidden absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#0C1512]/90 backdrop-blur-xs border border-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D6A24C] pointer-events-none">
               <span className="h-1.5 w-1.5 rounded-full bg-[#BE5224]" />
@@ -199,6 +223,16 @@ export function ExpeditionRouteMap({
                         opacity: { duration: 0.4, delay: 0.1 + idx * 0.08 },
                       }}
                     />
+                    {isActive && (
+                      <>
+                        <circle r="10" fill="rgba(214,162,76,0.28)">
+                          <animateMotion dur="3.4s" repeatCount="indefinite" path={pin.routePath} />
+                        </circle>
+                        <circle r="4.5" fill="#D6A24C" stroke="#BE5224" strokeWidth="1.5">
+                          <animateMotion dur="3.4s" repeatCount="indefinite" path={pin.routePath} />
+                        </circle>
+                      </>
+                    )}
                   </g>
                 );
               })}
@@ -250,7 +284,7 @@ export function ExpeditionRouteMap({
 
             <div className="absolute bottom-3 left-3.5 right-3.5 z-20 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-white/50 pointer-events-none">
               <span>7 Active Regions</span>
-              <span>Stylized Corridor Map</span>
+              <span className="hidden sm:inline">Stylized Corridor Map</span>
             </div>
           </div>
 
@@ -263,9 +297,9 @@ export function ExpeditionRouteMap({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="bg-[#0C1512] border border-white/15 rounded-lg overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col"
+                className="bg-[#0C1512] border border-white/15 rounded-lg overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col md:grid md:grid-cols-12 lg:flex lg:flex-col"
               >
-                <div className="relative aspect-[16/10] bg-[#08100D] overflow-hidden">
+                <div className="relative aspect-[16/10] md:col-span-5 md:aspect-auto md:min-h-[240px] lg:aspect-[16/10] bg-[#08100D] overflow-hidden">
                   <motion.div
                     initial={{ scale: 1.07 }}
                     animate={{ scale: 1 }}
@@ -288,7 +322,7 @@ export function ExpeditionRouteMap({
                   </span>
                 </div>
 
-                <div className="p-5 sm:p-6 space-y-4">
+                <div className="p-5 sm:p-6 md:col-span-7 space-y-4">
                   <div>
                     <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-snug">
                       {activeDest.name}

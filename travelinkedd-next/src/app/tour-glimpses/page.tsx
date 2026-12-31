@@ -33,7 +33,7 @@ async function LiveGlimpsesContent() {
         }
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <GalleryLightboxGrid photos={glimpses} aspectClass="aspect-[16/10]" />
         </Container>

@@ -15,6 +15,7 @@ import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMDrawer } from '@/components/atoms/ATMDrawer';
+import { CalendarSkeleton, ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -61,14 +62,18 @@ export const DeparturesPage: React.FC = () => {
     }
   };
 
-  const { data: depRes, isLoading } = useGetDeparturesQuery({
+  const { data: depRes, isLoading, isFetching } = useGetDeparturesQuery({
     page,
     pageSize: 50,
     expeditionId: expeditionFilter || undefined,
     status: statusFilter !== '' ? (Number(statusFilter) as DepartureStatus) : undefined,
   });
   const { data: expRes } = useGetExpeditionsQuery({ page: 1, pageSize: 100 });
-  const { data: historyRes } = useGetDepartureAvailabilityHistoryQuery(historyDep?.id ?? '', { skip: !historyDep });
+  const {
+    data: historyRes,
+    isLoading: historyLoading,
+    isFetching: historyFetching,
+  } = useGetDepartureAvailabilityHistoryQuery(historyDep?.id ?? '', { skip: !historyDep });
 
   const [createDep] = useCreateDepartureMutation();
   const [updateDep] = useUpdateDepartureMutation();
@@ -262,12 +267,14 @@ export const DeparturesPage: React.FC = () => {
         <DataTable
           data={departures}
           columns={columns}
-          isLoading={isLoading}
+          isLoading={isLoading || (isFetching && departures.length === 0)}
           page={depRes?.meta?.page ?? 1}
           totalPages={depRes?.meta?.totalPages ?? 1}
           totalCount={depRes?.meta?.totalCount}
           onPageChange={setPage}
         />
+      ) : isLoading ? (
+        <CalendarSkeleton />
       ) : (
         <div className="saas-card p-5">
           <p className="text-xs text-muted mb-3">
@@ -448,7 +455,9 @@ export const DeparturesPage: React.FC = () => {
         onClose={() => setHistoryDep(null)}
         title={`Availability History — ${historyDep?.departureName ?? ''}`}
       >
-        {(historyRes?.data ?? []).length === 0 ? (
+        {historyLoading || historyFetching ? (
+          <ListRowsSkeleton rows={4} compact framed={false} />
+        ) : (historyRes?.data ?? []).length === 0 ? (
           <p className="text-sm text-muted">No seat reservation or confirmation mutations recorded yet.</p>
         ) : (
           <div className="space-y-3">

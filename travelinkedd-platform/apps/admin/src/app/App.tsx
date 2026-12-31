@@ -44,7 +44,19 @@ export function App() {
     <Provider store={store}>
       <SessionInitializer>
         <AppRouter />
-        <Toaster position="bottom-right" richColors />
+        <Toaster
+          position="top-center"
+          richColors
+          closeButton
+          duration={4000}
+          toastOptions={{
+            classNames: {
+              toast: 'font-sans rounded-xl border border-[#E2DAD0] shadow-lg',
+              title: 'text-[13px] font-semibold leading-snug',
+              description: 'text-xs leading-relaxed opacity-90',
+            },
+          }}
+        />
       </SessionInitializer>
     </Provider>
   );

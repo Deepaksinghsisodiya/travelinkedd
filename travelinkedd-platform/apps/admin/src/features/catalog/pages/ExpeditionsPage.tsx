@@ -15,6 +15,7 @@ import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMDrawer } from '@/components/atoms/ATMDrawer';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
@@ -76,7 +77,7 @@ export const ExpeditionsPage: React.FC = () => {
   const [versionsExp, setVersionsExp] = useState<ExpeditionDto | null>(null);
   const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
-  const { data: expRes, isLoading } = useGetExpeditionsQuery({
+  const { data: expRes, isLoading, isFetching } = useGetExpeditionsQuery({
     page,
     pageSize: 20,
     search,
@@ -85,8 +86,16 @@ export const ExpeditionsPage: React.FC = () => {
   });
   const { data: catsRes } = useGetCategoriesQuery();
   const { data: destsRes } = useGetDestinationsQuery({ page: 1, pageSize: 100 });
-  const { data: itineraryRes } = useGetItinerariesQuery(itineraryExp?.id ?? '', { skip: !itineraryExp });
-  const { data: versionsRes } = useGetExpeditionVersionsQuery(versionsExp?.id ?? '', { skip: !versionsExp });
+  const {
+    data: itineraryRes,
+    isLoading: itineraryLoading,
+    isFetching: itineraryFetching,
+  } = useGetItinerariesQuery(itineraryExp?.id ?? '', { skip: !itineraryExp });
+  const {
+    data: versionsRes,
+    isLoading: versionsLoading,
+    isFetching: versionsFetching,
+  } = useGetExpeditionVersionsQuery(versionsExp?.id ?? '', { skip: !versionsExp });
 
   const [createExp] = useCreateExpeditionMutation();
   const [updateExp] = useUpdateExpeditionMutation();
@@ -343,7 +352,7 @@ export const ExpeditionsPage: React.FC = () => {
       <DataTable
         data={expRes?.data ?? []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && (expRes?.data?.length ?? 0) === 0)}
         page={expRes?.meta?.page ?? 1}
         totalPages={expRes?.meta?.totalPages ?? 1}
         totalCount={expRes?.meta?.totalCount}
@@ -690,7 +699,9 @@ export const ExpeditionsPage: React.FC = () => {
             Tip: Fill the <strong>Elevation</strong> field (e.g. <code>5,359 m</code>) on days to automatically plot the live interactive SVG Elevation Profile on the website.
           </div>
           <div className="space-y-2.5">
-            {days.map((d, idx) => (
+            {itineraryLoading || itineraryFetching ? (
+              <ListRowsSkeleton rows={5} compact framed={false} />
+            ) : days.map((d, idx) => (
               <div key={d.id} className="p-3.5 rounded-xl border border-line bg-ivory/40 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold text-primary uppercase">Day {d.dayNumber}</p>
@@ -862,7 +873,9 @@ export const ExpeditionsPage: React.FC = () => {
         title={`Version History — ${versionsExp?.name ?? ''}`}
       >
         <div className="space-y-3 max-h-80 overflow-y-auto">
-          {(versionsRes?.data ?? []).length === 0 ? (
+          {versionsLoading || versionsFetching ? (
+            <ListRowsSkeleton rows={4} compact framed={false} />
+          ) : (versionsRes?.data ?? []).length === 0 ? (
             <p className="text-sm text-muted">No prior archived versions yet. Edits automatically snapshot previous revisions.</p>
           ) : (
             (versionsRes?.data ?? []).map((v) => (

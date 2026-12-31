@@ -54,7 +54,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
         </Container>
       </div>
 
-      <Container className="py-8 sm:py-12 lg:py-14">
+      <Container className="section-py">
         <Reveal y={18}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12">
           {/* Brand Column */}

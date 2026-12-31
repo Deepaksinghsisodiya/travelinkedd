@@ -17,8 +17,7 @@ export function StaggerGrid({
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !ref.current) return;
+    if (!ref.current) return;
 
     const ctx = gsap.context(() => {
       const items = ref.current?.querySelectorAll('[data-stagger-item]');

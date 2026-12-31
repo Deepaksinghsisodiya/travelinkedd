@@ -80,7 +80,7 @@ async function LiveSiteShell({ children }: { children: React.ReactNode }) {
         <CursorPill />
         <ScrollProgress />
         <Navbar siteData={siteData} />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 w-full min-w-0 overflow-x-clip">{children}</main>
         <Footer siteData={siteData} />
         {features.enableWhatsAppButton && <WhatsAppButton phone={brand.contact.whatsappIndia} />}
       </CompareProvider>
@@ -194,7 +194,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <CompareProvider>
                 <ScrollProgress />
                 <Navbar />
-                <main className="flex-1">{children}</main>
+                <main className="flex-1 w-full min-w-0 overflow-x-clip">{children}</main>
                 <Footer />
                 <WhatsAppButton />
               </CompareProvider>
@@ -203,7 +203,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           <LiveSiteShell>{children}</LiveSiteShell>
         </Suspense>
-        <Toaster position="bottom-right" richColors />
+        <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
   );

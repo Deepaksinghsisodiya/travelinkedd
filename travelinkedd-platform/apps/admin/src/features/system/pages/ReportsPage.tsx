@@ -22,7 +22,7 @@ export const ReportsPage: React.FC = () => {
   const [previewRows, setPreviewRows] = useState<CustomerImportPreviewRow[]>([]);
 
   const accessToken = useAppSelector((s) => s.auth.accessToken);
-  const { data, isLoading } = useGetReportQuery(reportType);
+  const { data, isLoading, isFetching } = useGetReportQuery(reportType);
   const [previewImport, { isLoading: previewing }] = usePreviewCustomerImportMutation();
   const [commitImport, { isLoading: committing }] = useCommitCustomerImportMutation();
 
@@ -97,7 +97,7 @@ export const ReportsPage: React.FC = () => {
           ))}
         </div>
 
-        <DataTable data={data?.data ?? []} columns={columns} isLoading={isLoading} />
+        <DataTable data={data?.data ?? []} columns={columns} isLoading={isLoading || isFetching} />
       </div>
 
       <div className="saas-card p-6 space-y-4">

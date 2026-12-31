@@ -158,7 +158,11 @@ async function ExpeditionDetailContent({
 
       {/* Sticky Section Jump Navigation */}
       <div data-no-print="true">
-        <ExpeditionSectionNav sections={jumpSections} />
+        <ExpeditionSectionNav
+          sections={jumpSections}
+          bookingHref={`/booking/${exp.slug}`}
+          expeditionTitle={exp.title}
+        />
       </div>
 
       {/* Main Content + Sticky Desktop Booking Panel */}
@@ -167,7 +171,7 @@ async function ExpeditionDetailContent({
           {/* Left Content */}
           <div className="lg:col-span-8 space-y-8 sm:space-y-10">
             {/* Overview & Highlights */}
-            <section id="overview" className="scroll-mt-36 space-y-5">
+            <section id="overview" className="scroll-mt-32 sm:scroll-mt-36 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Reveal>
                   <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
@@ -206,7 +210,7 @@ async function ExpeditionDetailContent({
             </section>
 
             {/* Day-by-Day Trail Timeline Itinerary + Elevation Profile */}
-            <section id="itinerary" className="scroll-mt-36 space-y-5">
+            <section id="itinerary" className="scroll-mt-32 sm:scroll-mt-36 space-y-5">
               <Reveal>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
                   Day-by-Day Itinerary
@@ -250,7 +254,7 @@ async function ExpeditionDetailContent({
             </section>
 
             {/* Accommodation & Meals */}
-            <section id="stays" className="scroll-mt-36 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+            <section id="stays" className="scroll-mt-32 sm:scroll-mt-36 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
                 <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
                   <BedDouble className="h-4 w-4" /> Accommodation
@@ -266,7 +270,7 @@ async function ExpeditionDetailContent({
             </section>
 
             {/* Inclusions & Exclusions */}
-            <section id="inclusions" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            <section id="inclusions" className="scroll-mt-32 sm:scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
                 <h3 className="font-display text-xl font-semibold mb-4 text-[#0C1512]">
                   Included Services
@@ -298,7 +302,7 @@ async function ExpeditionDetailContent({
 
             {/* Photo Gallery with Lightbox */}
             {exp.gallery.length > 0 && (
-              <section id="gallery" className="scroll-mt-36 space-y-5">
+              <section id="gallery" className="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <Reveal>
                   <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
                     Expedition Gallery
@@ -316,7 +320,7 @@ async function ExpeditionDetailContent({
             )}
 
             {/* Interactive FAQs Accordion */}
-            <section id="faqs" className="scroll-mt-36 space-y-5">
+            <section id="faqs" className="scroll-mt-32 sm:scroll-mt-36 space-y-5">
               <Reveal>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
                   Frequently Asked Questions
@@ -346,7 +350,7 @@ async function ExpeditionDetailContent({
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17] mb-8">
               Related Expeditions
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
               {related.map((item) => (
                 <ExpeditionCard key={item.id} expedition={item} />
               ))}
@@ -358,7 +362,7 @@ async function ExpeditionDetailContent({
       {/* Mobile & Tablet Bottom Sticky Bar */}
       <div
         data-no-print="true"
-        className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#0C1512] text-white border-t border-white/15 px-3.5 sm:px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3"
+        className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#0C1512] text-white border-t border-white/15 px-3.5 sm:px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-[0_-8px_24px_-8px_rgba(0,0,0,0.35)]"
       >
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6A24C] truncate">{exp.duration}</p>

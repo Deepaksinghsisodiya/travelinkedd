@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
+import { ExpeditionCarousel } from '@/components/shared/ExpeditionCarousel';
 import { DEFAULT_FORMAT_PANELS, type FormatPanelItemData } from '@/lib/site-defaults';
 import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
@@ -17,10 +18,20 @@ export function ExpeditionCategoriesShowcase({
   panels?: FormatPanelItemData[];
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const items = panels && panels.length > 0 ? panels : DEFAULT_FORMAT_PANELS;
 
+  useEffect(() => {
+    if (isPaused || items.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % items.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [isPaused, items.length, activeIdx]);
+
   return (
-    <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white border-b border-[#E2DAD0] overflow-hidden">
+    <section className="section-py bg-white border-b border-[#E2DAD0] overflow-hidden">
       <Container>
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0] mb-5 sm:mb-7">
           <div>
@@ -41,7 +52,17 @@ export function ExpeditionCategoriesShowcase({
         </Reveal>
 
         {/* Desktop Interactive Expanding Flex Photo Panels */}
-        <div className="hidden lg:flex h-[450px] gap-3.5">
+        <div
+          className="hidden lg:flex h-[450px] gap-3.5"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocusCapture={() => setIsPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsPaused(false);
+            }
+          }}
+        >
           {items.map((item, idx) => {
             const isActive = idx === activeIdx;
             return (
@@ -136,50 +157,55 @@ export function ExpeditionCategoriesShowcase({
           })}
         </div>
 
-        {/* Mobile & Tablet Swipeable Snap Photo Cards */}
-        <div className="flex lg:hidden gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
-          {items.map((item) => (
-            <Link
-              key={item.title}
-              href={item.href}
-              className="group relative shrink-0 w-[82vw] max-w-[320px] sm:w-[46%] aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C1512] border border-[#E2DAD0] snap-start shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] flex flex-col justify-between p-5"
-            >
-              <Image
-                src={item.image}
-                alt={item.title}
-                fill
-                unoptimized={isDynamicMediaUrl(item.image)}
-                sizes="(max-width: 640px) 82vw, 46vw"
-                className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/32 to-black/15 pointer-events-none" />
+        {/* Mobile & Tablet Auto-Sliding Photo Cards */}
+        <div className="lg:hidden">
+          <ExpeditionCarousel
+            autoPlayInterval={4200}
+            slideClassName="flex-[0_0_84%] min-[400px]:flex-[0_0_78%] sm:flex-[0_0_48%]"
+          >
+            {items.map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C1512] border border-[#E2DAD0] shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] flex flex-col justify-between p-5"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  unoptimized={isDynamicMediaUrl(item.image)}
+                  sizes="(max-width: 640px) 84vw, 48vw"
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/32 to-black/15 pointer-events-none" />
 
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
-                  {item.num}
-                </span>
-                <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
-                  {item.tag}
-                </span>
-              </div>
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
+                    {item.num}
+                  </span>
+                  <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                    {item.tag}
+                  </span>
+                </div>
 
-              <div className="relative z-10 space-y-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
-                  {item.eyebrow}
-                </p>
-                <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-2">
-                  {item.subtitle}
-                </p>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
-                  Explore
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="relative z-10 space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
+                    {item.eyebrow}
+                  </p>
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-2">
+                    {item.subtitle}
+                  </p>
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                    Explore
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </ExpeditionCarousel>
         </div>
       </Container>
     </section>

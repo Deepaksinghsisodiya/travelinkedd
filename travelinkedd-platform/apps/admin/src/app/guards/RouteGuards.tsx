@@ -1,21 +1,13 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector, useHasPermission } from '@/redux/hooks';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
 
 export const ProtectedRoute: React.FC = () => {
   const { user, accessToken, initialized } = useAppSelector((s) => s.auth);
   const location = useLocation();
 
   if (!initialized) {
-    return (
-      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-3">
-          <ATMSkeleton className="h-10 w-2/3 mx-auto" />
-          <ATMSkeleton className="h-32 w-full" />
-        </div>
-      </div>
-    );
+    return null;
   }
 
   if (!accessToken || !user) {

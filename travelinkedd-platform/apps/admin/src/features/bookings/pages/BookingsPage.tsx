@@ -14,6 +14,7 @@ import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMDrawer } from '@/components/atoms/ATMDrawer';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useAppSelector } from '@/redux/hooks';
@@ -52,7 +53,7 @@ export const BookingsPage: React.FC = () => {
   const openParamId = searchParams.get('open');
   const effectiveCreateOpen = createOpen || isCreateRoute;
 
-  const { data, isLoading } = useGetBookingsQuery({
+  const { data, isLoading, isFetching } = useGetBookingsQuery({
     page,
     pageSize: 20,
     status: statusFilter !== '' ? (Number(statusFilter) as BookingStatus) : undefined,
@@ -67,8 +68,16 @@ export const BookingsPage: React.FC = () => {
   const accessToken = useAppSelector((s) => s.auth.accessToken);
   const { data: depRes } = useGetDeparturesQuery({ page: 1, pageSize: 100 });
   const { data: custRes } = useGetCustomersQuery({ page: 1, pageSize: 100 }, { skip: !effectiveCreateOpen });
-  const { data: timelineRes } = useGetBookingTimelineQuery(activeBooking?.id ?? '', { skip: !activeBooking });
-  const { data: bookingInvoicesRes } = useGetInvoicesQuery(
+  const {
+    data: timelineRes,
+    isLoading: timelineLoading,
+    isFetching: timelineFetching,
+  } = useGetBookingTimelineQuery(activeBooking?.id ?? '', { skip: !activeBooking });
+  const {
+    data: bookingInvoicesRes,
+    isLoading: invoicesLoading,
+    isFetching: invoicesFetching,
+  } = useGetInvoicesQuery(
     { bookingId: activeBooking?.id },
     { skip: !activeBooking }
   );
@@ -227,7 +236,7 @@ export const BookingsPage: React.FC = () => {
       <DataTable
         data={data?.data ?? []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && (data?.data?.length ?? 0) === 0)}
         page={data?.meta?.page ?? 1}
         totalPages={data?.meta?.totalPages ?? 1}
         totalCount={data?.meta?.totalCount}
@@ -558,7 +567,9 @@ export const BookingsPage: React.FC = () => {
 
             {drawerTab === 'invoices' && (
               <div className="space-y-2.5">
-                {bookingInvoicesRes?.data?.length ? (
+                {invoicesLoading || invoicesFetching ? (
+                  <ListRowsSkeleton rows={2} compact framed={false} />
+                ) : bookingInvoicesRes?.data?.length ? (
                   bookingInvoicesRes.data.map((inv) => (
                     <div key={inv.id} className="flex items-center justify-between gap-2 p-3 rounded-xl border border-line text-xs">
                       <div>
@@ -594,7 +605,9 @@ export const BookingsPage: React.FC = () => {
 
             {drawerTab === 'timeline' && (
               <div className="space-y-2">
-                {(timelineRes?.data ?? []).length === 0 ? (
+                {timelineLoading || timelineFetching ? (
+                  <ListRowsSkeleton rows={3} compact framed={false} />
+                ) : (timelineRes?.data ?? []).length === 0 ? (
                   <p className="text-xs text-muted">No status transitions recorded yet.</p>
                 ) : (
                   (timelineRes?.data ?? []).map((h) => (

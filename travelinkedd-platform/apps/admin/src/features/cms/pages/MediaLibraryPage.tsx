@@ -10,6 +10,7 @@ import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { CardGridSkeleton } from '@/components/atoms/ATMSkeleton';
 import { extractApiError } from '@/utils/apiError';
 import { resolvePublicAssetPreviewUrl } from '@/utils/websiteSync';
 import { resolveSignedAssetUrl } from '@/utils/fileDownload';
@@ -34,7 +35,7 @@ export const MediaLibraryPage: React.FC = () => {
     expiresAtUtc: string;
   } | null>(null);
 
-  const { data, isLoading } = useGetMediaFilesQuery({ category: categoryFilter || undefined });
+  const { data, isLoading, isFetching } = useGetMediaFilesQuery({ category: categoryFilter || undefined });
   const [uploadMedia, { isLoading: uploading }] = useUploadMediaFileMutation();
   const [getSignedUrl] = useGetMediaSignedUrlMutation();
   const [deleteMedia, { isLoading: isDeleting }] = useDeleteMediaFileMutation();
@@ -119,15 +120,16 @@ export const MediaLibraryPage: React.FC = () => {
         </div>
       </div>
 
-      {!isLoading && files.length === 0 ? (
+      {isLoading || (isFetching && files.length === 0) ? (
+        <CardGridSkeleton count={6} showMedia />
+      ) : files.length === 0 ? (
         <EmptyState
           title="No media assets yet"
           description="Drop expedition photographs, PDF itineraries, or hero banners above to store them with SHA-256 deduplication."
         />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {!isLoading &&
-            files.map((m) => (
+          {files.map((m) => (
               <div key={m.id} className="saas-card saas-card-hover p-4 space-y-2.5">
                 {m.contentType.startsWith('image/') && m.publicUrl && (
                   <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-ivory border border-line">

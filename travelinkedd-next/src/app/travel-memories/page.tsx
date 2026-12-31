@@ -83,7 +83,7 @@ export default function TravelMemoriesPage() {
         }
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <Suspense
             fallback={
@@ -97,7 +97,7 @@ export default function TravelMemoriesPage() {
         </Container>
       </section>
 
-      <section className="bg-[#0C1512] text-white py-9 sm:py-12 lg:py-14">
+      <section className="bg-[#0C1512] text-white section-py">
         <Container className="space-y-6 sm:space-y-8">
           <SectionHeading
             light

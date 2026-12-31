@@ -83,7 +83,7 @@ export function StickyBookingCard({
 
   return (
     <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
-      <div className="bg-[#0C1512] text-white rounded-lg p-6 sm:p-7 border border-white/15 space-y-6 shadow-[0_24px_56px_-22px_rgba(12,21,18,0.45)]">
+      <div className="bg-[#0C1512] text-white rounded-lg p-4 sm:p-6 lg:p-7 border border-white/15 space-y-6 shadow-[0_24px_56px_-22px_rgba(12,21,18,0.45)] min-w-0">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
             Expedition Reservation

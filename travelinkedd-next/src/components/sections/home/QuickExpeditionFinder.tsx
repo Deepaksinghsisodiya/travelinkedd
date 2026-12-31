@@ -90,8 +90,8 @@ export function QuickExpeditionFinder({
         </span>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
-        <div className="col-span-1 lg:col-span-3 relative">
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-3">
+        <div className="col-span-1 md:col-span-3 relative">
           <label htmlFor={`finder-format-${variant}`} className="sr-only">
             Expedition format
           </label>
@@ -114,7 +114,7 @@ export function QuickExpeditionFinder({
           </select>
         </div>
 
-        <div className="col-span-1 lg:col-span-3 relative">
+        <div className="col-span-1 md:col-span-3 relative">
           <label htmlFor={`finder-region-${variant}`} className="sr-only">
             Destination region
           </label>
@@ -143,7 +143,7 @@ export function QuickExpeditionFinder({
           </select>
         </div>
 
-        <div className="col-span-2 lg:col-span-4 relative">
+        <div className="min-[380px]:col-span-2 md:col-span-4 relative">
           <label htmlFor={`finder-search-${variant}`} className="sr-only">
             Search pass or destination
           </label>
@@ -168,7 +168,7 @@ export function QuickExpeditionFinder({
           />
         </div>
 
-        <div className="col-span-2 lg:col-span-2">
+        <div className="min-[380px]:col-span-2 md:col-span-2">
           <button
             type="submit"
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md bg-[#BE5224] hover:bg-[#9E421B] text-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] shadow-md shadow-[#BE5224]/25 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"

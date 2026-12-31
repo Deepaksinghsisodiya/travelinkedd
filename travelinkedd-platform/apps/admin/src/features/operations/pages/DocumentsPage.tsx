@@ -7,6 +7,7 @@ import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMButton } from '@/components/atoms/ATMButton';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMInput } from '@/components/atoms/ATMInput';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { extractApiError } from '@/utils/apiError';
@@ -23,7 +24,7 @@ const VERIFY_LABELS = ['Pending', 'Verified', 'Rejected', 'Expired'] as const;
 
 export const DocumentsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { data: bookingsRes } = useGetBookingsQuery({ page: 1, pageSize: 100 });
+  const { data: bookingsRes, isLoading: bookingsLoading } = useGetBookingsQuery({ page: 1, pageSize: 100 });
   const bookings = bookingsRes?.data ?? [];
   const [selectedBookingId, setSelectedBookingId] = useState('');
   const activeBookingId = selectedBookingId || searchParams.get('bookingId') || bookings[0]?.id || '';
@@ -31,7 +32,11 @@ export const DocumentsPage: React.FC = () => {
   const [docType, setDocType] = useState('Passport');
   const [remarksMap, setRemarksMap] = useState<Record<string, string>>({});
 
-  const { data: docsRes } = useGetBookingDocumentsQuery(activeBookingId, { skip: !activeBookingId });
+  const {
+    data: docsRes,
+    isLoading: docsLoading,
+    isFetching: docsFetching,
+  } = useGetBookingDocumentsQuery(activeBookingId, { skip: !activeBookingId });
   const [uploadDoc, { isLoading: uploading }] = useUploadBookingDocumentMutation();
   const [verifyDoc] = useVerifyBookingDocumentMutation();
   const [getSignedUrl] = useGetDocumentSignedUrlMutation();
@@ -94,7 +99,9 @@ export const DocumentsPage: React.FC = () => {
       </div>
 
       <div className="space-y-3">
-        {docs.length === 0 ? (
+        {bookingsLoading || (activeBookingId && (docsLoading || docsFetching)) ? (
+          <ListRowsSkeleton rows={4} />
+        ) : docs.length === 0 ? (
           <div className="saas-card p-8 text-center space-y-2">
             <FileCheck2 className="h-7 w-7 text-primary mx-auto" />
             <p className="text-sm font-medium text-ink">No documents uploaded yet for this booking.</p>

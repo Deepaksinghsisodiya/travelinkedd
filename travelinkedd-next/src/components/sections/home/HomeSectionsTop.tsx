@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Play, Calendar, MapPin, Clock, Gauge } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
@@ -35,7 +35,7 @@ export function HomeSectionsTop({
   const [activeInboundFilter, setActiveInboundFilter] = useState<string>('All');
   const [deckOpen, setDeckOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
-  const [selectedUpcomingIdx, setSelectedUpcomingIdx] = useState(0);
+  const [storyTouchPaused, setStoryTouchPaused] = useState(false);
 
   const site = liveSiteData ?? getDefaultSiteConfig();
   const allExpeditions = liveExpeditions && liveExpeditions.length > 0 ? liveExpeditions : staticExpeditions;
@@ -61,22 +61,38 @@ export function HomeSectionsTop({
       ? inboundItems
       : inboundItems.filter((t) => t.country === activeInboundFilter);
 
-  const safeUpcomingIdx = selectedUpcomingIdx % upcomingHighlights.length;
-  const activeUpcoming = upcomingHighlights[safeUpcomingIdx] || upcomingHighlights[0];
+  const shouldLoopStories = site.storyStrip.length > 1;
+  const storyItems = shouldLoopStories ? [...site.storyStrip, ...site.storyStrip] : site.storyStrip;
 
   return (
     <>
       {/* Quick Destination Showcase Rail */}
       {site.features.showStoryStrip && (
-      <section className="bg-[#F4F0E8] border-b border-[#E2DAD0] py-3.5 sm:py-4.5">
-        <Container>
-          <div className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory">
-            {site.storyStrip.map((dest) => (
+      <section className="bg-[#F4F0E8] border-b border-[#E2DAD0] py-3.5 sm:py-4.5 overflow-hidden">
+        <div
+          className="relative overflow-hidden"
+          onTouchStart={() => setStoryTouchPaused(true)}
+          onTouchEnd={() => setStoryTouchPaused(false)}
+          onTouchCancel={() => setStoryTouchPaused(false)}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F4F0E8] to-transparent z-10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#F4F0E8] to-transparent z-10"
+          />
+          <div
+            className={shouldLoopStories ? 'animate-rail-slow py-1' : 'flex items-stretch justify-center gap-3 py-1'}
+            style={storyTouchPaused ? { animationPlayState: 'paused' } : undefined}
+          >
+            {storyItems.map((dest, idx) => (
               <Link
-                key={`${dest.name}-${dest.href}`}
+                key={`${dest.name}-${dest.href}-${idx}`}
                 href={dest.href}
                 data-cursor="EXPLORE"
-                className="group shrink-0 w-[102px] min-[375px]:w-[116px] sm:w-[136px] snap-start flex flex-col bg-white border border-[#E2DAD0] hover:border-[#BE5224] rounded-lg overflow-hidden shadow-[0_6px_18px_-14px_rgba(12,21,18,0.16)] hover:shadow-[0_16px_30px_-14px_rgba(190,82,36,0.28)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="group shrink-0 mr-2.5 sm:mr-3.5 w-[108px] min-[375px]:w-[122px] sm:w-[140px] flex flex-col bg-white border border-[#E2DAD0] hover:border-[#BE5224] rounded-lg overflow-hidden shadow-[0_6px_18px_-14px_rgba(12,21,18,0.16)] hover:shadow-[0_16px_30px_-14px_rgba(190,82,36,0.28)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0C1512]">
                   <Image
@@ -84,7 +100,7 @@ export function HomeSectionsTop({
                     alt={dest.name}
                     fill
                     unoptimized={isDynamicMediaUrl(dest.img)}
-                    sizes="136px"
+                    sizes="140px"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                 </div>
@@ -94,13 +110,13 @@ export function HomeSectionsTop({
               </Link>
             ))}
           </div>
-        </Container>
+        </div>
       </section>
       )}
 
       {/* Upcoming 2027 Expeditions Interactive Showcase */}
       {site.features.showUpcomingTrips && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
+      <section className="section-py bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
             <div>
@@ -121,126 +137,76 @@ export function HomeSectionsTop({
             </Button>
           </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            {/* Selector Rail with layoutId Active Pill */}
-            <div className="lg:col-span-5 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 no-scrollbar snap-x snap-mandatory">
-              {upcomingHighlights.map((exp, idx) => {
-                const isSelected = idx === safeUpcomingIdx;
-                return (
-                  <button
-                    key={exp.id}
-                    type="button"
-                    onClick={() => setSelectedUpcomingIdx(idx)}
-                    className={cn(
-                      'relative shrink-0 w-[82vw] max-w-[290px] lg:w-full snap-start text-left p-3 sm:p-4 rounded-lg transition-all duration-200 flex items-center gap-3 cursor-pointer border',
-                      isSelected
-                        ? 'border-[#0C1512] text-white'
-                        : 'bg-white text-[#121A17] border-[#E2DAD0] hover:border-[#BE5224]/60 hover:translate-x-1 shadow-[0_6px_18px_-14px_rgba(12,21,18,0.16)]'
-                    )}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="upcoming-active-bg"
-                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-[#0C1512] shadow-lg shadow-[#0C1512]/20"
-                      />
-                    )}
-                    <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-md overflow-hidden shrink-0 bg-[#0C1512]">
-                      <Image
-                        src={exp.heroImage}
-                        alt={exp.title}
-                        fill
-                        unoptimized={isDynamicMediaUrl(exp.heroImage)}
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="relative z-10 min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                        <span className={isSelected ? 'text-[#D6A24C]' : 'text-[#BE5224]'}>
-                          {exp.country}
-                        </span>
-                        <span className="opacity-40">/</span>
-                        <span className={isSelected ? 'text-white/70' : 'text-[#525E58]'}>
-                          {exp.category}
-                        </span>
-                      </div>
-                      <h3 className="font-sans text-sm sm:text-[15px] font-semibold truncate mt-0.5">
-                        {exp.title}
-                      </h3>
-                      <p
-                        className={cn(
-                          'text-[11px] mt-1 flex items-center gap-1.5 truncate',
-                          isSelected ? 'text-white/75' : 'text-[#525E58]'
-                        )}
-                      >
-                        <Calendar className="h-3 w-3 text-[#D6A24C] shrink-0" />
-                        <span className="truncate">{exp.departureDates[0]} • {exp.duration}</span>
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Spotlight Card with Cross-Zoom Animation */}
-            <div
-              data-cursor="VIEW ROUTE"
-              className="lg:col-span-7 relative min-h-[310px] sm:min-h-[400px] lg:min-h-[420px] rounded-lg overflow-hidden bg-[#0C1512] text-white flex flex-col justify-end shadow-[0_24px_56px_-20px_rgba(12,21,18,0.42)]"
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeUpcoming.slug}
-                  initial={{ opacity: 0, scale: 1.06 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0"
+          <ExpeditionCarousel
+            autoPlayInterval={3600}
+            fadeColorClass="from-[#F4F0E8]/90"
+            slideClassName="flex-[0_0_88%] min-[420px]:flex-[0_0_82%] sm:flex-[0_0_66%] md:flex-[0_0_50%] lg:flex-[0_0_44%] xl:flex-[0_0_38%]"
+          >
+            {upcomingHighlights.map((exp) => (
+              <article
+                key={exp.id}
+                data-cursor="VIEW ROUTE"
+                className="group h-full bg-white border border-[#E2DAD0] hover:border-[#BE5224]/55 rounded-lg overflow-hidden flex flex-col shadow-[0_12px_32px_-16px_rgba(12,21,18,0.18)] hover:shadow-[0_24px_48px_-16px_rgba(12,21,18,0.28)] transition-all duration-300"
+              >
+                <Link
+                  href={`/expeditions/${exp.slug}`}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-[#0C1512] block shrink-0"
                 >
                   <Image
-                    src={activeUpcoming.heroImage}
-                    alt={activeUpcoming.title}
+                    src={exp.heroImage}
+                    alt={exp.title}
                     fill
-                    unoptimized={isDynamicMediaUrl(activeUpcoming.heroImage)}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover"
+                    unoptimized={isDynamicMediaUrl(exp.heroImage)}
+                    sizes="(max-width: 640px) 88vw, (max-width: 1024px) 60vw, 40vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-106"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/52 to-transparent" />
-                </motion.div>
-              </AnimatePresence>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`copy-${activeUpcoming.slug}`}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative z-10 p-4 min-[375px]:p-5 sm:p-9 space-y-3 sm:space-y-4"
-                >
-                  {activeUpcoming.availabilityNote && (
-                    <span className="inline-block rounded-full bg-[#BE5224] text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase shadow-sm">
-                      {activeUpcoming.availabilityNote}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/72 via-[#08100D]/15 to-transparent" />
+                  <span className="absolute top-3.5 left-3.5 bg-[#0C1512]/85 backdrop-blur-xs text-[#D6A24C] border border-white/15 px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-md">
+                    {exp.country} • {exp.category}
+                  </span>
+                  {exp.availabilityNote && (
+                    <span className="absolute top-3.5 right-3.5 bg-[#BE5224] text-white px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase rounded-full shadow-sm">
+                      {exp.availabilityNote}
                     </span>
                   )}
-                  <h3 className="font-display text-xl min-[375px]:text-2xl sm:text-4xl font-semibold leading-tight tracking-tight">
-                    {activeUpcoming.title}
-                  </h3>
-                  <p className="text-sm text-white/85 max-w-xl leading-relaxed line-clamp-3 sm:line-clamp-none">
-                    {activeUpcoming.summary}
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                    <Button href={`/booking/${activeUpcoming.slug}`} variant="primary" size="sm" className="w-full sm:w-auto">
-                      Book / Enquire Now
+                </Link>
+
+                <div className="p-4 sm:p-5 lg:p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-[#525E58]">
+                      <span className="inline-flex items-center gap-1.5 text-[#0C1512] font-semibold">
+                        <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
+                        {exp.departureDates[0]}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-[#D6A24C] shrink-0" />
+                        {exp.duration}
+                      </span>
+                    </div>
+
+                    <Link href={`/expeditions/${exp.slug}`} className="block">
+                      <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug line-clamp-2">
+                        {exp.title}
+                      </h3>
+                    </Link>
+
+                    <p className="text-xs sm:text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+                      {exp.summary}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-3.5 border-t border-[#E2DAD0]">
+                    <Button href={`/booking/${exp.slug}`} variant="primary" size="sm" className="w-full px-2 sm:px-3 text-[10px] min-[375px]:text-[11px] tracking-[0.06em] sm:tracking-[0.11em] whitespace-nowrap">
+                      Book / Enquire
                     </Button>
-                    <Button href={`/expeditions/${activeUpcoming.slug}`} variant="light" size="sm" className="w-full sm:w-auto">
-                      View Full Itinerary
+                    <Button href={`/expeditions/${exp.slug}`} variant="outline" size="sm" className="w-full px-2 sm:px-3 text-[10px] min-[375px]:text-[11px] tracking-[0.06em] sm:tracking-[0.11em] whitespace-nowrap">
+                      Itinerary
                     </Button>
                   </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
+                </div>
+              </article>
+            ))}
+          </ExpeditionCarousel>
         </Container>
       </section>
       )}
@@ -253,7 +219,7 @@ export function HomeSectionsTop({
       {/* About Travelinkedd + Interactive Expedition Film */}
       {site.features.showAboutSection && (
       <>
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] border-b border-[#E2DAD0]">
+      <section className="section-py bg-[#F4F0E8] border-b border-[#E2DAD0]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <Reveal direction="right" className="lg:col-span-6 space-y-6">
@@ -289,23 +255,23 @@ export function HomeSectionsTop({
               )}
 
               <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-1">
-                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2 min-[375px]:p-3 sm:p-4 text-center sm:text-left">
                   <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#BE5224]">
                     <AnimatedCounter target={site.brand.experienceYears} suffix="+" />
                   </p>
-                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Years Experience</p>
+                  <p className="text-[9.5px] min-[375px]:text-[11px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Years Experience</p>
                 </div>
-                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2 min-[375px]:p-3 sm:p-4 text-center sm:text-left">
                   <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={allExpeditions.length} suffix="+" />
                   </p>
-                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Expedition Routes</p>
+                  <p className="text-[9.5px] min-[375px]:text-[11px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Expedition Routes</p>
                 </div>
-                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2.5 sm:p-4 text-center sm:text-left">
+                <div className="rounded-lg bg-white border border-[#E2DAD0] p-2 min-[375px]:p-3 sm:p-4 text-center sm:text-left">
                   <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={site.associates.length} />
                   </p>
-                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Global Associates</p>
+                  <p className="text-[9.5px] min-[375px]:text-[11px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Global Associates</p>
                 </div>
               </div>
 
@@ -395,7 +361,7 @@ export function HomeSectionsTop({
 
       {/* Our Motorcycle Expeditions — Asymmetric Editorial Magazine Grid */}
       {site.features.showMotorcycleGrid && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#EAE3D6] bg-topo-light">
+      <section className="section-py bg-[#EAE3D6] bg-topo-light">
         <Container>
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#D8CEC0] mb-5 sm:mb-7">
             <div>
@@ -462,8 +428,8 @@ export function HomeSectionsTop({
                 </div>
               </Link>
 
-              {/* Two Stacked Tall Editorial Cards */}
-              <div className="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
+              {/* Two Stacked Tall Editorial Cards (2-col side-by-side on Tablets!) */}
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5 lg:gap-6">
                 {motoHighlights.slice(1, 3).map((exp) => (
                   <Link
                     key={exp.id}
@@ -517,7 +483,7 @@ export function HomeSectionsTop({
 
       {/* Travelinkedd INBOUND Magazine Carousel */}
       {site.features.showInboundSection && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white">
+      <section className="section-py bg-white">
         <Container>
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
@@ -561,7 +527,11 @@ export function HomeSectionsTop({
           </Reveal>
 
           <div className="mt-8">
-            <ExpeditionCarousel>
+            <ExpeditionCarousel
+              resetKey={activeInboundFilter}
+              autoPlayInterval={3400}
+              slideClassName="flex-[0_0_80%] min-[400px]:flex-[0_0_72%] sm:flex-[0_0_48%] md:flex-[0_0_34%] lg:flex-[0_0_24%]"
+            >
               {filteredInbound.map((item) => (
                 <Link
                   key={`${item.title}-${item.country}`}

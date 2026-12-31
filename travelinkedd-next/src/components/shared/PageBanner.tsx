@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { TextReveal } from '@/components/animations/TextReveal';
@@ -35,9 +35,20 @@ export function PageBanner({
   badge,
   actions,
 }: PageBannerProps) {
+  const bannerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ['start start', 'end start'],
+  });
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+
   return (
-    <section className="relative overflow-hidden bg-[#0B1713] text-white pt-20 sm:pt-24 md:pt-30 pb-7 sm:pb-10 lg:pb-12">
+    <section
+      ref={bannerRef}
+      className="relative overflow-hidden bg-[#0B1713] bg-film-grain text-white pt-20 sm:pt-24 md:pt-30 pb-7 sm:pb-10 lg:pb-12"
+    >
       <motion.div
+        style={{ y: imgY }}
         initial={{ scale: 1.07 }}
         animate={{ scale: 1 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}

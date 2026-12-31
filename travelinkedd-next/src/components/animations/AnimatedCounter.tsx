@@ -20,11 +20,6 @@ export function AnimatedCounter({
 
   useEffect(() => {
     if (!inView) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      const id = requestAnimationFrame(() => setValue(target));
-      return () => cancelAnimationFrame(id);
-    }
 
     let start: number | null = null;
     let rafId = 0;

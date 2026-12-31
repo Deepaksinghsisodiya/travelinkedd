@@ -21,7 +21,7 @@ import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMSwitch } from '@/components/atoms/ATMSwitch';
 import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { SettingsPanelSkeleton } from '@/components/atoms/ATMSkeleton';
 import { WebsiteTogglesTab } from '@/components/cms/WebsiteTogglesTab';
 import { PaymentMethodsPanel } from '@/components/settings/PaymentMethodsPanel';
 import { EmailNotificationsPanel } from '@/components/settings/EmailNotificationsPanel';
@@ -164,13 +164,7 @@ export const PlatformConfigPage: React.FC = () => {
   const readyPct = Math.round((readyCount / readinessItems.length) * 100);
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <ATMSkeleton className="h-14 w-72" />
-        <ATMSkeleton className="h-32 w-full" />
-        <ATMSkeleton className="h-72 w-full" />
-      </div>
-    );
+    return <SettingsPanelSkeleton cards={3} />;
   }
 
   return (

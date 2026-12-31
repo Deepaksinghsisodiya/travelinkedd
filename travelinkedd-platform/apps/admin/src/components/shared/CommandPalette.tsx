@@ -18,6 +18,7 @@ import { adminNavGroups } from '@/config/navigation';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useAppSelector } from '@/redux/hooks';
 import { useGlobalSearchQuery } from '@/redux/services/cmsOperationsSystemApi';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { cn } from '@/utils/cn';
 
 interface PaletteEntry {
@@ -107,7 +108,7 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
   const inputRef = useRef<HTMLInputElement>(null);
 
   const trimmed = query.trim();
-  const { data: searchRes } = useGlobalSearchQuery(trimmed, {
+  const { data: searchRes, isFetching: searchFetching } = useGlobalSearchQuery(trimmed, {
     skip: !open || trimmed.length < 2,
   });
 
@@ -253,6 +254,17 @@ export const CommandPalette: React.FC<{ open: boolean; onClose: () => void }> = 
             </div>
 
             <div className="max-h-[58vh] overflow-y-auto p-2 space-y-3">
+              {trimmed.length >= 2 && searchFetching && !(searchRes?.data?.length) && (
+                <div className="space-y-1">
+                  <p className="px-2.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                    Live Matches
+                  </p>
+                  <div className="px-2 py-1">
+                    <ListRowsSkeleton rows={3} compact framed={false} />
+                  </div>
+                </div>
+              )}
+
               {entries.length === 0 ? (
                 <p className="py-10 text-center text-xs text-muted">
                   No matching actions, pages, or records for &ldquo;{trimmed}&rdquo;.

@@ -50,7 +50,7 @@ async function LiveAboutContent() {
         legalName={site.brand.legalName}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5 text-sm sm:text-base text-[#525E58] leading-relaxed">
@@ -98,7 +98,7 @@ async function LiveAboutContent() {
         </Container>
       </section>
 
-      <section className="bg-[#0C1512] text-white py-9 sm:py-12 lg:py-14">
+      <section className="bg-[#0C1512] text-white section-py">
         <Container className="space-y-6 sm:space-y-8">
           <SectionHeading
             light
@@ -151,7 +151,7 @@ async function LiveAboutContent() {
         </Container>
       </section>
 
-      <section className="py-8 sm:py-12">
+      <section className="section-py">
         <Container>
           <div className="bg-white border border-[#E2DAD0] rounded-2xl p-6 sm:p-10 text-center space-y-4 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
             <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#BE5224]">

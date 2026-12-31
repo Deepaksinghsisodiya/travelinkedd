@@ -15,6 +15,7 @@ import {
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
+import { AnimatedRule } from '@/components/animations/AnimatedRule';
 import { TextReveal } from '@/components/animations/TextReveal';
 import { ParallaxImage } from '@/components/animations/ParallaxImage';
 import { WhyTravelinkeddShowcase } from '@/components/sections/home/WhyTravelinkeddShowcase';
@@ -81,7 +82,7 @@ export function HomeSectionsBottom({
     <>
       {/* Meet Arpan Dasgupta + Animated 01-04 Expedition Standards */}
       {site.features.showFounderAndStandards && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0C1512] bg-topo-dark text-[#F4F0E8] overflow-hidden">
+      <section className="section-py bg-[#0C1512] bg-topo-dark bg-film-grain text-[#F4F0E8] overflow-hidden">
         <Container className="space-y-8 sm:space-y-10 lg:space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-5">
@@ -168,7 +169,7 @@ export function HomeSectionsBottom({
 
       {/* Travel Memories Scroll-Driven Horizontal Filmstrip */}
       {site.features.showTravelMemories && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] overflow-hidden">
+      <section className="section-py bg-[#F4F0E8] overflow-hidden">
         <Container>
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0] mb-6 sm:mb-8">
             <div>
@@ -296,7 +297,7 @@ export function HomeSectionsBottom({
       {/* Full-Bleed Animated Testimonials Spotlight */}
       {site.features.showTestimonials && (
       <section
-        className="relative py-9 sm:py-12 lg:py-16 bg-[#08100D] text-white overflow-hidden"
+        className="relative section-py bg-[#08100D] bg-film-grain text-white overflow-hidden"
         onMouseEnter={() => setTestimonialsPaused(true)}
         onMouseLeave={() => setTestimonialsPaused(false)}
       >
@@ -413,7 +414,7 @@ export function HomeSectionsBottom({
 
       {/* Our International Associates — Refined Global Concierge Directory */}
       {site.features.showAssociates && (
-      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
+      <section className="section-py bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
             <div>
@@ -437,11 +438,17 @@ export function HomeSectionsBottom({
             </Link>
           </Reveal>
 
+          <AnimatedRule />
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 border-b border-[#E2DAD0]">
-            {associates.map((person) => (
-              <div
+            {associates.map((person, idx) => (
+              <motion.div
                 key={person.id}
-                className="group py-4 sm:py-5 border-t border-[#E2DAD0] flex items-center justify-between gap-4"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+                className="group py-4 sm:py-5 px-2 sm:-mx-2 border-t border-[#E2DAD0] hover:bg-white/75 rounded-lg flex items-center justify-between gap-4 transition-colors duration-200"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div className="relative w-12 h-12 rounded-full shrink-0 overflow-hidden bg-[#0C1512] border border-[#E2DAD0]">
@@ -478,7 +485,7 @@ export function HomeSectionsBottom({
                     <Phone className="h-3.5 w-3.5" />
                   </a>
                 )}
-              </div>
+              </motion.div>
             ))}
           </div>
         </Container>
@@ -487,7 +494,7 @@ export function HomeSectionsBottom({
 
       {/* Closing Pre-Footer Conversion Band */}
       {site.features.showClosingCta && (
-      <section className="relative py-9 sm:py-12 lg:py-16 bg-[#0C1512] text-white overflow-hidden">
+      <section className="relative section-py bg-[#0C1512] bg-film-grain text-white overflow-hidden">
         <ParallaxImage
           src={site.hero.slides[0]?.src || '/images/hero/ladakh-hero.jpg'}
           alt="Himalayan expedition route"
@@ -499,7 +506,7 @@ export function HomeSectionsBottom({
         <div className="absolute inset-0 bg-gradient-to-r from-[#08100D]/92 via-[#0C1512]/80 to-[#08100D]/92 pointer-events-none" />
 
         <Container className="relative z-10 text-center max-w-3xl mx-auto">
-          <Reveal className="space-y-6">
+          <Reveal className="space-y-4 sm:space-y-5">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
               {site.closingCta.eyebrow}
             </span>

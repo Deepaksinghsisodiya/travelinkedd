@@ -14,6 +14,7 @@ import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMDrawer } from '@/components/atoms/ATMDrawer';
+import { ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { extractApiError } from '@/utils/apiError';
@@ -44,7 +45,7 @@ export const EnquiriesPage: React.FC = () => {
   const openParamId = searchParams.get('open');
   const effectiveCreateOpen = createOpen || isCreateRoute || Boolean(editingEnq);
 
-  const { data, isLoading } = useGetEnquiriesQuery({
+  const { data, isLoading, isFetching } = useGetEnquiriesQuery({
     page,
     pageSize: 20,
     stage: stageFilter !== '' ? (Number(stageFilter) as EnquiryStage) : undefined,
@@ -57,7 +58,11 @@ export const EnquiriesPage: React.FC = () => {
 
   const { data: expRes } = useGetExpeditionsQuery({ page: 1, pageSize: 100 });
   const { data: depRes } = useGetDeparturesQuery({ page: 1, pageSize: 100 });
-  const { data: actRes } = useGetEnquiryActivitiesQuery(drawerEnq?.id ?? '', { skip: !drawerEnq });
+  const {
+    data: actRes,
+    isLoading: actLoading,
+    isFetching: actFetching,
+  } = useGetEnquiryActivitiesQuery(drawerEnq?.id ?? '', { skip: !drawerEnq });
 
   const [createEnquiry] = useCreateEnquiryMutation();
   const [updateEnquiry] = useUpdateEnquiryMutation();
@@ -213,7 +218,7 @@ export const EnquiriesPage: React.FC = () => {
       <DataTable
         data={data?.data ?? []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && (data?.data?.length ?? 0) === 0)}
         page={data?.meta?.page ?? 1}
         totalPages={data?.meta?.totalPages ?? 1}
         totalCount={data?.meta?.totalCount}
@@ -398,7 +403,9 @@ export const EnquiriesPage: React.FC = () => {
 
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Activity History</p>
-              {(actRes?.data ?? []).length === 0 ? (
+              {actLoading || actFetching ? (
+                <ListRowsSkeleton rows={3} compact framed={false} />
+              ) : (actRes?.data ?? []).length === 0 ? (
                 <p className="text-xs text-muted">No follow-ups logged yet.</p>
               ) : (
                 (actRes?.data ?? []).map((a) => (

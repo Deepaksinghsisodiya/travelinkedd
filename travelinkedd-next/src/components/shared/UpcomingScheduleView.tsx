@@ -121,11 +121,16 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
                     href={`/expeditions/${tour.expeditionSlug}`}
                     variant="outline"
                     size="sm"
-                    className="w-full sm:w-auto px-3 sm:px-3.5"
+                    className="w-full sm:w-auto px-2.5 sm:px-3.5 text-[10px] min-[375px]:text-[11px] whitespace-nowrap"
                   >
                     Itinerary
                   </Button>
-                  <Button href={reserveHref} variant="primary" size="sm" className="w-full sm:w-auto px-3 sm:px-3.5">
+                  <Button
+                    href={reserveHref}
+                    variant="primary"
+                    size="sm"
+                    className="w-full sm:w-auto px-2.5 sm:px-3.5 text-[10px] min-[375px]:text-[11px] whitespace-nowrap"
+                  >
                     Reserve
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
@@ -135,7 +140,7 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
           })}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 lg:gap-7">
           {tours.map((tour) => (
             <article
               key={tour.id}

@@ -69,7 +69,7 @@ async function LiveJournalList() {
 
       {/* Remaining Dispatches */}
       {rest.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {rest.map((post) => (
             <article
               key={post.id}
@@ -124,7 +124,7 @@ export default function JournalPage() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Journal' }]}
       />
 
-      <section className="py-8 sm:py-12 lg:py-14">
+      <section className="section-py">
         <Container>
           <Suspense
             fallback={

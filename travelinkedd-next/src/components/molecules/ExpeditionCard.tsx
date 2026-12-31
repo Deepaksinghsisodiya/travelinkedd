@@ -88,10 +88,14 @@ export function ExpeditionCard({
           </button>
           )}
         </div>
-        <div className="absolute bottom-3.5 left-4 right-4 text-white">
+        <div className="absolute bottom-3.5 left-4 right-4 text-white flex items-center justify-between gap-2">
           <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
             {expedition.country}
           </p>
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            Explore Route
+            <ArrowUpRight className="h-3 w-3" />
+          </span>
         </div>
       </Link>
 
@@ -111,8 +115,17 @@ export function ExpeditionCard({
               <Clock className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
               <span className="truncate">{expedition.duration}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 min-w-0">
-              <Gauge className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 min-w-0 font-semibold',
+                expedition.difficulty === 'Extreme'
+                  ? 'text-[#BE5224]'
+                  : expedition.difficulty === 'Challenging'
+                    ? 'text-[#8A5D14]'
+                    : 'text-[#174233]'
+              )}
+            >
+              <Gauge className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{expedition.difficulty}</span>
             </span>
             {expedition.distance && (

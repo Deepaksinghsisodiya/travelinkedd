@@ -33,8 +33,7 @@ export function ParallaxImage({
   const imgRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !containerRef.current || !imgRef.current) return;
+    if (!containerRef.current || !imgRef.current) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(

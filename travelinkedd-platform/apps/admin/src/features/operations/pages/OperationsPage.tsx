@@ -8,6 +8,7 @@ import { ATMButton } from '@/components/atoms/ATMButton';
 import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMInput } from '@/components/atoms/ATMInput';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
+import { ATMSkeleton, ListRowsSkeleton } from '@/components/atoms/ATMSkeleton';
 import { extractApiError } from '@/utils/apiError';
 import { useGetDeparturesQuery } from '@/redux/services/catalogApi';
 import {
@@ -21,7 +22,7 @@ import { BOOKING_STATUS_LABELS, type BookingStatus } from '@/types/bookingFinanc
 
 export const OperationsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { data: depRes } = useGetDeparturesQuery({ page: 1, pageSize: 100 });
+  const { data: depRes, isLoading: depLoading } = useGetDeparturesQuery({ page: 1, pageSize: 100 });
   const { data: teamRes } = useGetTeamQuery();
   const departures = depRes?.data ?? [];
   const team = teamRes?.data ?? [];
@@ -29,7 +30,11 @@ export const OperationsPage: React.FC = () => {
   const [selectedDepId, setSelectedDepId] = useState<string>('');
   const activeDepId = selectedDepId || searchParams.get('departureId') || departures[0]?.id || '';
 
-  const { data: manifestRes } = useGetDepartureManifestQuery(activeDepId, { skip: !activeDepId });
+  const {
+    data: manifestRes,
+    isLoading: manifestLoading,
+    isFetching: manifestFetching,
+  } = useGetDepartureManifestQuery(activeDepId, { skip: !activeDepId });
   const [assignLeader] = useAssignToDepartureMutation();
   const [addChecklist] = useAddChecklistItemMutation();
   const [toggleChecklist] = useToggleChecklistItemMutation();
@@ -49,41 +54,87 @@ export const OperationsPage: React.FC = () => {
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="w-full max-w-md">
-          <ATMSelectField
-            label="Active Departure Batch"
-            value={activeDepId}
-            onChange={(e) => setSelectedDepId(e.target.value)}
-            options={departures.map((d) => ({
-              value: d.id,
-              label: `${d.departureName} (${d.startDateUtc.slice(0, 10)})`,
-            }))}
-          />
+          {depLoading ? (
+            <div className="space-y-1.5">
+              <ATMSkeleton className="h-3 w-36 rounded" />
+              <ATMSkeleton className="h-10 w-full rounded-lg" />
+            </div>
+          ) : (
+            <ATMSelectField
+              label="Active Departure Batch"
+              value={activeDepId}
+              onChange={(e) => setSelectedDepId(e.target.value)}
+              options={departures.map((d) => ({
+                value: d.id,
+                label: `${d.departureName} (${d.startDateUtc.slice(0, 10)})`,
+              }))}
+            />
+          )}
         </div>
 
-        {manifest && (
-          <div className="flex flex-wrap gap-3">
-            <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
-              <Users className="h-4 w-4 text-primary" />
-              <span className="text-muted">Roster:</span>
-              <strong className="text-ink tabular-nums">{totalSeatsManifested} seats</strong>
-            </div>
-            <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
-              <Truck className="h-4 w-4 text-accent" />
-              <span className="text-muted">Crew:</span>
-              <strong className="text-ink tabular-nums">{manifest.assignments.length} assigned</strong>
-            </div>
-            <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
-              <ClipboardList className="h-4 w-4 text-success" />
-              <span className="text-muted">Checklist:</span>
-              <strong className="text-ink tabular-nums">
-                {completedChecks}/{totalChecks}
-              </strong>
-            </div>
+        {depLoading || (activeDepId && (manifestLoading || manifestFetching)) ? (
+          <div className="flex flex-wrap gap-3" aria-hidden="true">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <ATMSkeleton key={i} className="h-10 w-32 rounded-xl" />
+            ))}
           </div>
+        ) : (
+          manifest && (
+            <div className="flex flex-wrap gap-3">
+              <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
+                <Users className="h-4 w-4 text-primary" />
+                <span className="text-muted">Roster:</span>
+                <strong className="text-ink tabular-nums">{totalSeatsManifested} seats</strong>
+              </div>
+              <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
+                <Truck className="h-4 w-4 text-accent" />
+                <span className="text-muted">Crew:</span>
+                <strong className="text-ink tabular-nums">{manifest.assignments.length} assigned</strong>
+              </div>
+              <div className="saas-card px-4 py-2.5 flex items-center gap-2 text-xs">
+                <ClipboardList className="h-4 w-4 text-success" />
+                <span className="text-muted">Checklist:</span>
+                <strong className="text-ink tabular-nums">
+                  {completedChecks}/{totalChecks}
+                </strong>
+              </div>
+            </div>
+          )
         )}
       </div>
 
-      {manifest && (
+      {(depLoading || (activeDepId && (manifestLoading || manifestFetching))) && (
+        <div className="grid lg:grid-cols-2 gap-6" aria-hidden="true">
+          <div className="saas-card p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <ATMSkeleton className="h-4 w-48 rounded" />
+              <ATMSkeleton className="h-3.5 w-20 rounded" />
+            </div>
+            <ListRowsSkeleton rows={5} framed={false} />
+          </div>
+          <div className="space-y-6">
+            <div className="saas-card p-5 space-y-4">
+              <ATMSkeleton className="h-4 w-56 rounded" />
+              <ListRowsSkeleton rows={3} compact framed={false} />
+              <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-line">
+                <ATMSkeleton className="h-10 w-full rounded-lg" />
+                <ATMSkeleton className="h-10 w-full rounded-lg" />
+                <ATMSkeleton className="h-10 w-full rounded-lg" />
+                <ATMSkeleton className="h-10 w-full rounded-lg" />
+              </div>
+            </div>
+            <div className="saas-card p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <ATMSkeleton className="h-4 w-52 rounded" />
+                <ATMSkeleton className="h-4 w-10 rounded" />
+              </div>
+              <ListRowsSkeleton rows={4} compact framed={false} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!depLoading && !manifestLoading && !manifestFetching && manifest && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="saas-card p-5 space-y-4">
             <div className="flex items-center justify-between">

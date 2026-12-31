@@ -7,7 +7,7 @@ import { ATMSwitch } from '@/components/atoms/ATMSwitch';
 import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
-import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
+import { SettingsPanelSkeleton } from '@/components/atoms/ATMSkeleton';
 import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { extractApiError } from '@/utils/apiError';
 import { resolvePublicAssetPreviewUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
@@ -138,7 +138,7 @@ export const PaymentMethodsPanel: React.FC = () => {
   };
 
   if (isLoading) {
-    return <ATMSkeleton className="h-96 w-full" />;
+    return <SettingsPanelSkeleton cards={3} />;
   }
 
   const qrUrl = getVal('PaymentUpiQrUrl', '');

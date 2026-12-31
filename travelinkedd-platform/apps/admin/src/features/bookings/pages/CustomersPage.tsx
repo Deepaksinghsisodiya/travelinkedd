@@ -34,7 +34,7 @@ export const CustomersPage: React.FC = () => {
   const [inspecting, setInspecting] = useState<CustomerDto | null>(null);
 
   const accessToken = useAppSelector((s) => s.auth.accessToken);
-  const { data, isLoading } = useGetCustomersQuery({
+  const { data, isLoading, isFetching } = useGetCustomersQuery({
     page,
     pageSize: 20,
     search,
@@ -210,7 +210,7 @@ export const CustomersPage: React.FC = () => {
       <DataTable
         data={data?.data ?? []}
         columns={columns}
-        isLoading={isLoading}
+        isLoading={isLoading || (isFetching && (data?.data?.length ?? 0) === 0)}
         page={data?.meta?.page ?? 1}
         totalPages={data?.meta?.totalPages ?? 1}
         totalCount={data?.meta?.totalCount}
