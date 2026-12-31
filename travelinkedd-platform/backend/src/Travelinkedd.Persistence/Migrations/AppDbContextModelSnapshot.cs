@@ -763,6 +763,9 @@ namespace Travelinkedd.Persistence.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CategoryTagsJson")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -819,8 +822,14 @@ namespace Travelinkedd.Persistence.Migrations
                     b.Property<bool>("IsPriceOnRequest")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("MaxAltitude")
+                        .HasColumnType("text");
+
                     b.Property<int>("MaxParticipants")
                         .HasColumnType("integer");
+
+                    b.Property<string>("MealsInfo")
+                        .HasColumnType("text");
 
                     b.Property<int>("MinParticipants")
                         .HasColumnType("integer");
@@ -856,6 +865,9 @@ namespace Travelinkedd.Persistence.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Terrain")
+                        .HasColumnType("text");
+
                     b.Property<string>("TransportationInfo")
                         .HasColumnType("text");
 
@@ -866,6 +878,9 @@ namespace Travelinkedd.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("VideosJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Weather")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
@@ -2418,6 +2433,9 @@ namespace Travelinkedd.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");

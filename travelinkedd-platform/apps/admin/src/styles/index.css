@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #245C45;
-  --color-primary-deep: #173D30;
-  --color-accent: #C77B45;
-  --color-ivory: #F6F7F4;
+  --color-primary: #1B4D3E;
+  --color-primary-deep: #12362B;
+  --color-accent: #C06332;
+  --color-ivory: #F7F7F5;
   --color-surface: #FFFFFF;
-  --color-text: #141D18;
-  --color-muted: #5F6D65;
-  --color-border: #E3E8E3;
-  --color-success: #16865B;
-  --color-warning: #D99A2B;
-  --color-danger: #D94B4B;
-  --color-info: #3478C7;
+  --color-text: #141917;
+  --color-muted: #606763;
+  --color-border: #E4E4E0;
+  --color-success: #16794F;
+  --color-warning: #B8801C;
+  --color-danger: #C93E3E;
+  --color-info: #2C6CB0;
 }
 
 @layer base {
@@ -28,7 +28,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Sora', system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 }
 
@@ -39,41 +39,40 @@
 .saas-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(16, 40, 31, 0.04), 0 4px 14px -6px rgba(16, 40, 31, 0.06);
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 2px rgba(20, 25, 23, 0.03);
 }
 
 .saas-card-hover {
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .saas-card-hover:hover {
-  border-color: rgba(36, 92, 69, 0.35);
-  box-shadow: 0 6px 20px -8px rgba(16, 40, 31, 0.14);
+  border-color: rgba(27, 77, 62, 0.42);
 }
 
-/* FullCalendar Modern SaaS Theme Overrides */
+/* FullCalendar Precision Workspace Overrides */
 .fc {
-  --fc-border-color: #E3E8E3;
-  --fc-button-bg-color: #245C45;
-  --fc-button-border-color: #245C45;
-  --fc-button-hover-bg-color: #173D30;
-  --fc-button-hover-border-color: #173D30;
-  --fc-button-active-bg-color: #173D30;
-  --fc-today-bg-color: rgba(36, 92, 69, 0.06);
+  --fc-border-color: #E4E4E0;
+  --fc-button-bg-color: #1B4D3E;
+  --fc-button-border-color: #1B4D3E;
+  --fc-button-hover-bg-color: #12362B;
+  --fc-button-hover-border-color: #12362B;
+  --fc-button-active-bg-color: #12362B;
+  --fc-today-bg-color: rgba(27, 77, 62, 0.05);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.8125rem;
 }
 
 .fc .fc-toolbar-title {
   font-family: 'Sora', system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
-  color: #141D18;
+  color: #141917;
 }
 
 .fc .fc-button {
-  border-radius: 0.625rem;
+  border-radius: 0.45rem;
   font-weight: 500;
   padding: 0.35rem 0.75rem;
   text-transform: capitalize;
@@ -81,7 +80,7 @@
 }
 
 .fc .fc-daygrid-event {
-  border-radius: 0.45rem;
+  border-radius: 0.3rem;
   padding: 2px 6px;
   font-size: 0.72rem;
   font-weight: 500;

@@ -16,6 +16,22 @@ export function getPublicWebsiteUrl(): string {
   return (import.meta.env.VITE_WEBSITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
 
+export function resolvePublicAssetPreviewUrl(path?: string | null): string {
+  if (!path?.trim()) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  if (path.startsWith('/api/')) {
+    const apiBase = import.meta.env.VITE_API_BASE_URL;
+    if (apiBase && /^https?:\/\//i.test(apiBase)) {
+      return `${new URL(apiBase).origin}${path}`;
+    }
+    return path;
+  }
+  if (path.startsWith('/')) {
+    return `${getPublicWebsiteUrl()}${path}`;
+  }
+  return path;
+}
+
 export function getPublicExpeditionUrl(backendSlug: string): string {
   const clean = backendSlug.trim().toLowerCase();
   const nextSlug = BACKEND_TO_PUBLIC_EXPEDITION[clean] ?? clean;

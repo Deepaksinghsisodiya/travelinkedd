@@ -26,13 +26,13 @@ export function StaggerGrid({
 
       gsap.fromTo(
         items,
-        { opacity: 0, y: 36, scale: 0.97 },
+        { opacity: 0, y: 42, scale: 0.96 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.75,
-          stagger: 0.1,
+          duration: 0.78,
+          stagger: 0.09,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: ref.current,
@@ -43,7 +43,12 @@ export function StaggerGrid({
       );
     }, ref);
 
-    return () => ctx.revert();
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ctx.revert();
+    };
   }, []);
 
   return (

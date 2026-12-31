@@ -8,63 +8,20 @@ import { ArrowRight, ArrowUpRight, Play, Calendar, MapPin, Clock, Gauge } from '
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
+import { TextReveal } from '@/components/animations/TextReveal';
+import { ImageReveal } from '@/components/animations/ImageReveal';
+import { StaggerGrid } from '@/components/animations/StaggerGrid';
 import { AnimatedCounter } from '@/components/animations/AnimatedCounter';
 import { ExpeditionCarousel } from '@/components/shared/ExpeditionCarousel';
+import { QuickExpeditionFinder } from '@/components/sections/home/QuickExpeditionFinder';
+import { ExpeditionCategoriesShowcase } from '@/components/sections/home/ExpeditionCategoriesShowcase';
+import { ExpeditionRouteMap } from '@/components/sections/home/ExpeditionRouteMap';
 import { GlimpseDeckModal } from '@/components/sections/home/GlimpseDeckModal';
 import { expeditions as staticExpeditions } from '@/data/expeditions';
 import { getDefaultSiteConfig, type EnrichedExpedition, type LiveSiteData } from '@/lib/site-defaults';
-import { cn, sanitizeCmsHtml } from '@/lib/utils';
+import { cn, isDynamicMediaUrl, sanitizeCmsHtml } from '@/lib/utils';
 
-const storyDestinations = [
-  { name: 'Ladakh', img: '/images/expeditions/ladakh.jpg', href: '/expeditions/ladakh-expedition' },
-  { name: 'Tibet', img: '/images/hero/banner-4.webp', href: '/expeditions/tibet-expedition' },
-  { name: 'Spiti Valley', img: '/images/expeditions/spiti-drone.jpg', href: '/expeditions/spiti-valley-expedition' },
-  { name: 'Upper Mustang', img: '/images/expeditions/mustang-real.jpg', href: '/expeditions/upper-mustang-expedition' },
-  { name: 'Bhutan', img: '/images/expeditions/bhutan.jpg', href: '/expeditions/bhutan-motorcycle-expedition' },
-  { name: 'Manang', img: '/images/expeditions/manang-real.jpg', href: '/expeditions/manang-expedition' },
-  { name: 'Sikkim', img: '/images/expeditions/sikkim-full.jpg', href: '/expeditions/sikkim-luxury-motorcycle-expedition' },
-  { name: 'Zanskar', img: '/images/expeditions/zanskar-full.jpg', href: '/expeditions/zanskar-4wd-motorcycle-expedition' },
-  { name: 'Kyrgyzstan', img: '/images/expeditions/kyrgyzstan-clean.png', href: '/expeditions/kyrgyzstan-winter-4x4-expedition' },
-  { name: 'Mongolia', img: '/images/expeditions/mongolia-real.jpg', href: '/expeditions/mongolia-expedition' },
-];
-
-const inboundTours = [
-  {
-    country: 'India',
-    title: 'Kerala',
-    subtitle: 'God’s Own Country',
-    image: '/images/destinations/kerala-munnar.jpg',
-    href: '/destinations/india',
-  },
-  {
-    country: 'India',
-    title: 'Rajasthan',
-    subtitle: 'Epitome of Heritage',
-    image: '/images/expeditions/rajasthan-full.jpg',
-    href: '/destinations/india',
-  },
-  {
-    country: 'India',
-    title: 'Ladakh',
-    subtitle: 'The Land of High Passes',
-    image: '/images/expeditions/ladakh.jpg',
-    href: '/expeditions/ladakh-expedition',
-  },
-  {
-    country: 'Nepal',
-    title: 'Manang',
-    subtitle: 'The gateway to Thorong La Pass or Tilicho Lake',
-    image: '/images/expeditions/manang-real.jpg',
-    href: '/expeditions/manang-expedition',
-  },
-  {
-    country: 'Nepal',
-    title: 'Upper Mustang',
-    subtitle: 'The Forbidden Kingdom of Nepal',
-    image: '/images/expeditions/mustang-real.jpg',
-    href: '/expeditions/upper-mustang-expedition',
-  },
-];
+const PREFERRED_MOTO_SLUGS = ['ladakh-expedition', 'tibet-expedition', 'upper-mustang-expedition'];
 
 export function HomeSectionsTop({
   liveExpeditions,
@@ -73,57 +30,61 @@ export function HomeSectionsTop({
   liveExpeditions?: EnrichedExpedition[];
   liveSiteData?: LiveSiteData;
 }) {
-  const [activeInboundFilter, setActiveInboundFilter] = useState<'All' | 'India' | 'Nepal'>('All');
+  const [activeInboundFilter, setActiveInboundFilter] = useState<string>('All');
   const [deckOpen, setDeckOpen] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
   const [selectedUpcomingIdx, setSelectedUpcomingIdx] = useState(0);
 
   const site = liveSiteData ?? getDefaultSiteConfig();
   const allExpeditions = liveExpeditions && liveExpeditions.length > 0 ? liveExpeditions : staticExpeditions;
-  const motoHighlights = allExpeditions.filter((e) =>
-    ['ladakh-expedition', 'tibet-expedition', 'upper-mustang-expedition'].includes(e.slug)
+
+  const preferredMoto = allExpeditions.filter((e) => PREFERRED_MOTO_SLUGS.includes(e.slug));
+  const extraMoto = allExpeditions.filter(
+    (e) =>
+      !PREFERRED_MOTO_SLUGS.includes(e.slug) &&
+      (e.category === 'Motorcycle' || e.categories.includes('Motorcycle'))
   );
-  const upcomingHighlights = allExpeditions.filter((e) =>
-    [
-      'kyrgyzstan-winter-4x4-expedition',
-      'zanskar-4wd-motorcycle-expedition',
-      'sikkim-luxury-motorcycle-expedition',
-      'bhutan-motorcycle-expedition',
-    ].includes(e.slug)
-  );
+  const motoHighlights = [...preferredMoto, ...extraMoto].slice(0, 3);
+
+  const upcomingDynamic = allExpeditions.filter((e) => e.upcoming);
+  const upcomingHighlights =
+    upcomingDynamic.length > 0 ? upcomingDynamic : allExpeditions.slice(0, 4);
+
   const aboutPage = site.pages['about-us'];
+  const inboundItems = site.inboundSection.items;
+  const inboundFilters = ['All', ...Array.from(new Set(inboundItems.map((t) => t.country)))];
 
   const filteredInbound =
     activeInboundFilter === 'All'
-      ? inboundTours
-      : inboundTours.filter((t) => t.country === activeInboundFilter);
+      ? inboundItems
+      : inboundItems.filter((t) => t.country === activeInboundFilter);
 
-  const activeUpcoming = upcomingHighlights[selectedUpcomingIdx] || upcomingHighlights[0];
+  const safeUpcomingIdx = selectedUpcomingIdx % upcomingHighlights.length;
+  const activeUpcoming = upcomingHighlights[safeUpcomingIdx] || upcomingHighlights[0];
 
   return (
     <>
-      {/* Quick Destination Story Strip (Signature Indian Travel UX) */}
-      <section className="bg-white border-b border-black/6 py-7">
+      {/* Quick Destination Showcase Rail */}
+      <section className="bg-white border-b border-[#E8E2D9] py-3.5 sm:py-5">
         <Container>
-          <div className="flex items-center gap-5 overflow-x-auto pb-2 no-scrollbar">
-            {storyDestinations.map((dest) => (
+          <div className="flex items-stretch gap-2.5 sm:gap-4 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
+            {site.storyStrip.map((dest) => (
               <Link
-                key={dest.name}
+                key={`${dest.name}-${dest.href}`}
                 href={dest.href}
-                className="group flex flex-col items-center gap-2 shrink-0 min-w-[82px]"
+                className="group shrink-0 w-[102px] min-[375px]:w-[116px] sm:w-[136px] snap-start flex flex-col bg-[#FAF8F4] border border-[#E8E2D9] hover:border-[#D45526] rounded-2xl overflow-hidden shadow-[0_6px_18px_-12px_rgba(14,28,23,0.18)] hover:shadow-[0_18px_32px_-12px_rgba(212,85,38,0.3)] hover:-translate-y-1.5 active:translate-y-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
-                <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] bg-gradient-to-tr from-[#D47422] to-[#E5A13B] group-hover:scale-105 transition-transform">
-                  <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-white">
-                    <Image
-                      src={dest.img}
-                      alt={dest.name}
-                      fill
-                      sizes="72px"
-                      className="object-cover"
-                    />
-                  </div>
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E1C17]">
+                  <Image
+                    src={dest.img}
+                    alt={dest.name}
+                    fill
+                    unoptimized={isDynamicMediaUrl(dest.img)}
+                    sizes="136px"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+                  />
                 </div>
-                <span className="text-xs font-medium text-[#121A1F] group-hover:text-[#D47422] transition-colors whitespace-nowrap">
+                <span className="px-2.5 py-2.5 text-[11px] font-semibold tracking-wide text-[#121A17] group-hover:text-[#D45526] transition-colors truncate text-center">
                   {dest.name}
                 </span>
               </Link>
@@ -132,71 +93,82 @@ export function HomeSectionsTop({
         </Container>
       </section>
 
-      {/* Upcoming Expeditions Interactive Spotlight (Clean Real Photos — Zero Flyer Overlays) */}
-      <section className="py-16 lg:py-24 bg-[#FAF7F2]">
-        <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      {/* Upcoming 2027 Expeditions Interactive Showcase */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4]">
+        <Container className="space-y-6 sm:space-y-8">
+          <QuickExpeditionFinder expeditions={allExpeditions} />
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9]">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#D47422]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
                 2027 Departures
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#121A1F] mt-1">
-                Check Out Our Upcoming Trips
-              </h2>
+              <TextReveal
+                as="h2"
+                text="Check Out Our Upcoming Trips"
+                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
+              />
             </div>
-            <Button href="/upcoming-tours" variant="outline" size="sm">
+            <Button href="/upcoming-tours" variant="outline" size="sm" className="w-full sm:w-auto">
               Full Schedule
               <ArrowRight className="h-4 w-4" />
             </Button>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left Selector List */}
-            <div className="lg:col-span-5 flex flex-col gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            {/* Selector Rail with layoutId Active Pill */}
+            <div className="lg:col-span-5 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 no-scrollbar snap-x snap-mandatory">
               {upcomingHighlights.map((exp, idx) => {
-                const isSelected = idx === selectedUpcomingIdx;
+                const isSelected = idx === safeUpcomingIdx;
                 return (
                   <button
                     key={exp.id}
                     type="button"
                     onClick={() => setSelectedUpcomingIdx(idx)}
                     className={cn(
-                      'w-full text-left p-4 sm:p-5 rounded-2xl transition-all duration-300 flex items-center gap-4 cursor-pointer border',
+                      'relative shrink-0 w-[82vw] max-w-[290px] lg:w-full snap-start text-left p-3 sm:p-4 rounded-2xl transition-all duration-200 flex items-center gap-3 cursor-pointer border',
                       isSelected
-                        ? 'bg-[#0F1E26] text-white border-[#0F1E26] shadow-lg'
-                        : 'bg-white text-[#121A1F] border-black/8 hover:border-[#D47422]/50'
+                        ? 'border-[#0E1C17] text-white'
+                        : 'bg-white text-[#121A17] border-[#E8E2D9] hover:border-[#D45526]/60 hover:translate-x-1 shadow-[0_6px_18px_-14px_rgba(14,28,23,0.18)]'
                     )}
                   >
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#0F1E26]">
+                    {isSelected && (
+                      <motion.span
+                        layoutId="upcoming-active-bg"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-2xl bg-[#0E1C17] shadow-lg shadow-[#0E1C17]/20"
+                      />
+                    )}
+                    <div className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 bg-[#0E1C17]">
                       <Image
                         src={exp.heroImage}
                         alt={exp.title}
                         fill
+                        unoptimized={isDynamicMediaUrl(exp.heroImage)}
                         sizes="64px"
                         className="object-cover"
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 text-[11px] font-medium">
-                        <span className={isSelected ? 'text-[#E5A13B]' : 'text-[#D47422]'}>
+                    <div className="relative z-10 min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
+                        <span className={isSelected ? 'text-[#E2A23B]' : 'text-[#D45526]'}>
                           {exp.country}
                         </span>
-                        <span className="opacity-40">•</span>
-                        <span className={isSelected ? 'text-white/75' : 'text-[#4C5B63]'}>
+                        <span className="opacity-40">/</span>
+                        <span className={isSelected ? 'text-white/70' : 'text-[#525E58]'}>
                           {exp.category}
                         </span>
                       </div>
-                      <h3 className="font-display text-base font-semibold truncate mt-0.5">
+                      <h3 className="font-sans text-sm sm:text-[15px] font-semibold truncate mt-0.5">
                         {exp.title}
                       </h3>
                       <p
                         className={cn(
-                          'text-xs mt-1 flex items-center gap-1.5',
-                          isSelected ? 'text-white/75' : 'text-[#4C5B63]'
+                          'text-[11px] mt-1 flex items-center gap-1.5 truncate',
+                          isSelected ? 'text-white/75' : 'text-[#525E58]'
                         )}
                       >
-                        <Calendar className="h-3.5 w-3.5 text-[#D47422]" />
-                        {exp.departureDates[0]} • {exp.duration}
+                        <Calendar className="h-3 w-3 text-[#E2A23B] shrink-0" />
+                        <span className="truncate">{exp.departureDates[0]} • {exp.duration}</span>
                       </p>
                     </div>
                   </button>
@@ -204,115 +176,137 @@ export function HomeSectionsTop({
               })}
             </div>
 
-            {/* Right Active Spotlight Card */}
-            <div className="lg:col-span-7 relative min-h-[420px] rounded-3xl overflow-hidden bg-[#0F1E26] text-white flex flex-col justify-end shadow-xl">
+            {/* Spotlight Card with Cross-Zoom Animation */}
+            <div className="lg:col-span-7 relative min-h-[310px] sm:min-h-[400px] lg:min-h-[420px] rounded-2xl overflow-hidden bg-[#0E1C17] text-white flex flex-col justify-end shadow-[0_24px_56px_-20px_rgba(14,28,23,0.42)]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeUpcoming.slug}
-                  initial={{ opacity: 0, scale: 1.03 }}
+                  initial={{ opacity: 0, scale: 1.06 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0"
                 >
                   <Image
                     src={activeUpcoming.heroImage}
                     alt={activeUpcoming.title}
                     fill
+                    unoptimized={isDynamicMediaUrl(activeUpcoming.heroImage)}
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B141A] via-[#0B141A]/45 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/55 to-transparent" />
                 </motion.div>
               </AnimatePresence>
 
-              <div className="relative z-10 p-7 sm:p-10 space-y-4">
-                {activeUpcoming.availabilityNote && (
-                  <span className="inline-block rounded-full bg-[#D47422] text-white px-3.5 py-1 text-xs font-semibold">
-                    {activeUpcoming.availabilityNote}
-                  </span>
-                )}
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold">
-                  {activeUpcoming.title}
-                </h3>
-                <p className="text-sm text-white/85 max-w-xl leading-relaxed">
-                  {activeUpcoming.summary}
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Button href={`/booking/${activeUpcoming.slug}`} variant="primary" size="sm">
-                    Book / Enquire Now
-                  </Button>
-                  <Button href={`/expeditions/${activeUpcoming.slug}`} variant="light" size="sm">
-                    View Full Itinerary
-                  </Button>
-                </div>
-              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`copy-${activeUpcoming.slug}`}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative z-10 p-4 min-[375px]:p-5 sm:p-9 space-y-3 sm:space-y-4"
+                >
+                  {activeUpcoming.availabilityNote && (
+                    <span className="inline-block rounded-full bg-[#D45526] text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase shadow-sm">
+                      {activeUpcoming.availabilityNote}
+                    </span>
+                  )}
+                  <h3 className="font-display text-xl min-[375px]:text-2xl sm:text-4xl font-semibold leading-tight tracking-tight">
+                    {activeUpcoming.title}
+                  </h3>
+                  <p className="text-sm text-white/85 max-w-xl leading-relaxed line-clamp-3 sm:line-clamp-none">
+                    {activeUpcoming.summary}
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                    <Button href={`/booking/${activeUpcoming.slug}`} variant="primary" size="sm" className="w-full sm:w-auto">
+                      Book / Enquire Now
+                    </Button>
+                    <Button href={`/expeditions/${activeUpcoming.slug}`} variant="light" size="sm" className="w-full sm:w-auto">
+                      View Full Itinerary
+                    </Button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* About Travelinkedd + Real Video Preview */}
-      <section className="py-16 lg:py-24 bg-white">
+      {/* Signature Interactive Expanding Expedition Categories Showcase */}
+      <ExpeditionCategoriesShowcase />
+
+      {/* About Travelinkedd + Interactive Expedition Film */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#FAF8F4] border-b border-[#E8E2D9]">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <Reveal className="lg:col-span-6 space-y-6">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#D47422]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <Reveal direction="right" className="lg:col-span-6 space-y-6">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
                 {aboutPage?.subtitle || 'About Travelinkedd'}
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-[#121A1F]">
-                {aboutPage?.title || 'We Are Best In Curating “Premium Travel Experiences”'}
+              <h2 className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight leading-[1.08] text-[#121A17]">
+                {aboutPage?.title ? (
+                  aboutPage.title
+                ) : (
+                  <>
+                    We Are Best In Curating{' '}
+                    <span className="font-editorial italic font-normal text-[#D45526]">
+                      “Premium Travel Experiences”
+                    </span>
+                  </>
+                )}
               </h2>
               {aboutPage?.bodyHtml ? (
                 <div
-                  className="text-base text-[#4C5B63] leading-relaxed [&_p]:mb-4"
+                  className="text-sm sm:text-base text-[#525E58] leading-relaxed [&_p]:mb-4"
                   dangerouslySetInnerHTML={{ __html: sanitizeCmsHtml(aboutPage.bodyHtml) }}
                 />
               ) : (
                 <>
-                  <p className="text-base text-[#4C5B63] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#525E58] leading-relaxed">
                     Travelinkedd Expeditions is a premium brand dedicated to curating luxury motorcycle and 4WD tours for those who seek adventure without compromising on comfort. We craft high-end, meticulously planned expeditions that blend thrilling rides with exclusive experiences, ensuring every journey is as seamless as it is unforgettable.
                   </p>
-                  <p className="text-base text-[#4C5B63] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#525E58] leading-relaxed">
                     From handpicked luxury accommodations to expert-led support teams, we cater to discerning riders and drivers who appreciate the finer aspects of travel. At Travelinkedd Expeditions, it’s not just about the destination—it’s about the premium experience of getting there.
                   </p>
                 </>
               )}
 
-              <div className="grid grid-cols-3 gap-6 py-5 border-y border-black/10">
-                <div>
-                  <p className="font-display text-3xl font-semibold text-[#D47422]">
-                    <AnimatedCounter target={22} suffix="+" />
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 pt-1">
+                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
+                  <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#D45526]">
+                    <AnimatedCounter target={site.brand.experienceYears} suffix="+" />
                   </p>
-                  <p className="text-xs text-[#4C5B63] mt-1">Years Experience</p>
+                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Years Experience</p>
                 </div>
-                <div>
-                  <p className="font-display text-3xl font-semibold text-[#121A1F]">
+                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
+                  <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={allExpeditions.length} suffix="+" />
                   </p>
-                  <p className="text-xs text-[#4C5B63] mt-1">Expedition Routes</p>
+                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Expedition Routes</p>
                 </div>
-                <div>
-                  <p className="font-display text-3xl font-semibold text-[#121A1F]">
+                <div className="rounded-2xl bg-[#FAF8F4] border border-[#E8E2D9] p-2.5 sm:p-4 text-center sm:text-left">
+                  <p className="font-display text-xl min-[375px]:text-2xl sm:text-3xl font-bold text-[#121A17]">
                     <AnimatedCounter target={site.associates.length} />
                   </p>
-                  <p className="text-xs text-[#4C5B63] mt-1">Global Associates</p>
+                  <p className="text-[10px] sm:text-xs font-medium text-[#525E58] mt-1 leading-tight">Global Associates</p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3.5">
-                <Button type="button" onClick={() => setDeckOpen(true)} variant="secondary">
-                  <Play className="h-4 w-4" />
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <Button type="button" onClick={() => setDeckOpen(true)} variant="secondary" className="w-full sm:w-auto">
+                  <Play className="h-3.5 w-3.5" />
                   Catch a Glimpse Deck
                 </Button>
-                <Button href="/about" variant="outline">
+                <Button href="/about" variant="outline" className="w-full sm:w-auto">
                   Our Story
                 </Button>
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[16/10] bg-[#0F1E26]">
+            <div className="lg:col-span-6">
+              <ImageReveal className="rounded-2xl border border-[#E8E2D9] aspect-[4/3] sm:aspect-[16/10] bg-[#0E1C17] shadow-[0_24px_56px_-20px_rgba(14,28,23,0.3)] group">
                 {videoOpen ? (
                   <iframe
                     src={`https://www.youtube.com/embed/${site.brand.founder.youtubeVideoId}?autoplay=1`}
@@ -324,18 +318,22 @@ export function HomeSectionsTop({
                 ) : (
                   <>
                     <Image
-                      src="/images/hero/himalaya-trek.jpg"
+                      src={site.brand.aboutVideoPoster}
                       alt="Travelinkedd Himalayan Expeditions"
                       fill
+                      unoptimized={isDynamicMediaUrl(site.brand.aboutVideoPoster)}
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-between p-6">
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-white/90 text-[#121A1F] px-3.5 py-1 text-xs font-semibold">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/85 via-black/20 to-transparent flex flex-col justify-between p-3.5 sm:p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="hidden sm:flex items-center gap-2 bg-[#09130F]/75 backdrop-blur-md border border-white/20 text-white px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full truncate">
                           Tailor-Made Experiences
                         </span>
-                        <div className="relative h-7 w-24 bg-white/90 rounded-full px-2">
+                        <span className="sm:hidden border border-white/25 bg-[#09130F]/65 backdrop-blur-xs text-white px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] uppercase rounded-full truncate">
+                          Tailor-Made
+                        </span>
+                        <div className="relative h-6 w-20 sm:h-7 sm:w-24 bg-white rounded-lg px-2 shadow-sm shrink-0">
                           <Image
                             src="/images/trust/google-review.png"
                             alt="Google Reviews"
@@ -346,156 +344,187 @@ export function HomeSectionsTop({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-4">
-                        <p className="text-white text-sm sm:text-base font-medium max-w-xs">
+                      <div className="flex items-center justify-between gap-3 sm:gap-4">
+                        <p className="text-white text-xs min-[375px]:text-sm sm:text-base font-medium max-w-xs leading-snug">
                           Watch how Travelinkedd curates Himalayan bike &amp; 4×4 convoys
                         </p>
-                        <button
+                        <motion.button
                           type="button"
                           onClick={() => setVideoOpen(true)}
+                          whileHover={{ scale: 1.09 }}
+                          whileTap={{ scale: 0.94 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 22 }}
                           aria-label="Play Travelinkedd video"
-                          className="h-14 w-14 rounded-full bg-[#D47422] hover:bg-[#BA6117] text-white flex items-center justify-center shadow-xl hover:scale-105 transition-transform shrink-0 cursor-pointer"
+                          className="relative h-11 w-11 sm:h-16 sm:w-16 rounded-full bg-[#D45526] hover:bg-[#B84319] text-white flex items-center justify-center shadow-xl transition-colors shrink-0 cursor-pointer"
                         >
-                          <Play className="h-6 w-6 ml-0.5" />
-                        </button>
+                          <span className="absolute inset-0 rounded-full bg-[#D45526] animate-pulse-ring -z-0" />
+                          <Play className="relative z-10 h-4 w-4 sm:h-6 sm:w-6 ml-0.5" />
+                        </motion.button>
                       </div>
                     </div>
                   </>
                 )}
-              </div>
-            </Reveal>
+              </ImageReveal>
+            </div>
           </div>
         </Container>
       </section>
-      <GlimpseDeckModal open={deckOpen} onClose={() => setDeckOpen(false)} />
+      <GlimpseDeckModal
+        open={deckOpen}
+        onClose={() => setDeckOpen(false)}
+        slides={site.glimpseDeck.slides}
+        subtitle={site.glimpseDeck.title}
+      />
 
-      {/* Our Motorcycle Expeditions (Clean Photo Cards) */}
-      <section className="py-16 lg:py-24 bg-[#FAF7F2]">
+      {/* Our Motorcycle Expeditions */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F2EDE4] bg-topo-light">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E8E2D9] mb-5 sm:mb-7">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#D47422]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
                 {site.brand.partnerBadge}
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#121A1F] mt-1">
-                Our Motorcycle Expeditions
-              </h2>
+              <TextReveal
+                as="h2"
+                text="Our Motorcycle Expeditions"
+                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
+              />
             </div>
-            <Button href="/expeditions/motorcycle" variant="outline" size="sm">
+            <Button href="/expeditions/motorcycle" variant="outline" size="sm" className="w-full sm:w-auto">
               Discover More
               <ArrowRight className="h-4 w-4" />
             </Button>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
             {motoHighlights.map((exp) => (
               <Link
                 key={exp.id}
+                data-stagger-item
                 href={`/expeditions/${exp.slug}`}
-                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col border border-black/6"
+                className="relative group bg-white rounded-2xl overflow-hidden border border-[#E8E2D9] shadow-[0_10px_30px_-14px_rgba(14,28,23,0.14)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.22)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col"
               >
-                <div className="relative aspect-[16/11] overflow-hidden bg-[#0F1E26]">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#0E1C17]">
                   <Image
                     src={exp.heroImage}
                     alt={exp.title}
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    unoptimized={isDynamicMediaUrl(exp.heroImage)}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                  <span className="absolute top-4 left-4 rounded-full bg-white/95 text-[#121A1F] px-3 py-1 text-[11px] font-semibold">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/55 via-transparent to-transparent" />
+                  <span className="absolute top-3.5 left-3.5 bg-[#0E1C17]/88 backdrop-blur-xs text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full">
                     {exp.country}
                   </span>
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                   <div>
-                    <h3 className="font-display text-xl font-semibold text-[#121A1F] group-hover:text-[#D47422] transition-colors">
+                    <h3 className="font-display text-xl sm:text-[22px] font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors leading-snug">
                       {exp.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#4C5B63] line-clamp-2 leading-relaxed">
+                    <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
                       {exp.summary}
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-black/8 flex items-center justify-between text-xs text-[#4C5B63]">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A1F]">
-                      <Clock className="h-3.5 w-3.5 text-[#D47422]" />
+                  <div className="pt-4 border-t border-[#E8E2D9] flex items-center justify-between text-xs text-[#525E58]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A17]">
+                      <Clock className="h-3.5 w-3.5 text-[#D45526]" />
                       {exp.duration}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A1F]">
-                      <Gauge className="h-3.5 w-3.5 text-[#D47422]" />
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#121A17]">
+                      <Gauge className="h-3.5 w-3.5 text-[#D45526]" />
                       {exp.difficulty}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#D47422]">
-                      View <ArrowUpRight className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 font-semibold uppercase tracking-wider text-[11px] text-[#D45526]">
+                      View <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
                 </div>
               </Link>
             ))}
-          </div>
+          </StaggerGrid>
         </Container>
       </section>
 
-      {/* Travelinkedd INBOUND (Exact Destinations With Verified Real Photos) */}
-      <section className="py-16 lg:py-24 bg-white">
+      {/* Interactive Topographic Expedition Route Map */}
+      <ExpeditionRouteMap />
+
+      {/* Travelinkedd INBOUND Magazine Carousel */}
+      <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white">
         <Container>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#D47422]">
-                Travelinkedd Inbound
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D45526]">
+                {site.inboundSection.eyebrow}
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#121A1F] mt-1">
-                Curated Journeys Across India &amp; Nepal
-              </h2>
-              <p className="text-sm text-[#4C5B63] mt-2">
-                You choose your travel dates and we curate it for you—perfect travel plans tailored around your group.
+              <TextReveal
+                as="h2"
+                text={site.inboundSection.title}
+                className="font-display text-2xl min-[375px]:text-[27px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-[#121A17] mt-2 leading-tight"
+              />
+              <p className="text-sm sm:text-base text-[#525E58] mt-2 max-w-2xl">
+                {site.inboundSection.summary}
               </p>
             </div>
-            <div className="flex gap-2">
-              {(['All', 'India', 'Nepal'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveInboundFilter(tab)}
-                  className={cn(
-                    'px-4 py-2 text-xs font-semibold rounded-full transition-colors cursor-pointer',
-                    activeInboundFilter === tab
-                      ? 'bg-[#0F1E26] text-white'
-                      : 'bg-[#FAF7F2] text-[#121A1F] hover:bg-[#EFEAE0]'
-                  )}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap max-w-full">
+              {inboundFilters.map((tab) => {
+                const active = activeInboundFilter === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveInboundFilter(tab)}
+                    className={cn(
+                      'relative shrink-0 px-4 sm:px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-full transition-colors cursor-pointer min-h-[38px] border',
+                      active
+                        ? 'text-white border-[#0E1C17]'
+                        : 'bg-white text-[#121A17] border-[#E8E2D9] hover:border-[#D45526]'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="inbound-tab-pill"
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-[#0E1C17] -z-0"
+                      />
+                    )}
+                    <span className="relative z-10">{tab}</span>
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          </Reveal>
 
           <div className="mt-8">
             <ExpeditionCarousel>
               {filteredInbound.map((item) => (
                 <Link
-                  key={item.title}
+                  key={`${item.title}-${item.country}`}
                   href={item.href}
-                  className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#0F1E26] block shadow-md"
+                  className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-[#0E1C17] block shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.45)] transition-shadow duration-300"
                 >
                   <Image
                     src={item.image}
                     alt={`${item.title} — ${item.subtitle}`}
                     fill
-                    sizes="(max-width: 768px) 82vw, 25vw"
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    unoptimized={isDynamicMediaUrl(item.image)}
+                    sizes="(max-width: 640px) 84vw, (max-width: 1024px) 45vw, 25vw"
+                    className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-108"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                  <div className="absolute bottom-5 left-5 right-5 text-white">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E5A13B] flex items-center gap-1">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/25 to-transparent" />
+                  <span className="absolute top-4 right-4 h-9 w-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-[#D45526] group-hover:border-[#D45526] transition-all duration-300">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                  <div className="absolute bottom-5 left-5 right-5 text-white transition-transform duration-300 group-hover:-translate-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B] flex items-center gap-1">
                       <MapPin className="h-3 w-3" />
                       {item.country}
                     </p>
-                    <h3 className="font-display text-xl font-semibold mt-1 group-hover:text-[#E5A13B] transition-colors flex items-center justify-between">
+                    <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[#E2A23B] transition-colors">
                       {item.title}
-                      <ArrowUpRight className="h-4 w-4 opacity-80" />
                     </h3>
-                    <p className="text-xs text-white/85 mt-1 leading-snug">{item.subtitle}</p>
+                    <p className="text-xs text-white/80 mt-1 leading-snug">{item.subtitle}</p>
                   </div>
                 </Link>
               ))}

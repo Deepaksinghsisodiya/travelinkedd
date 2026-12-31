@@ -269,6 +269,11 @@ public sealed class CatalogService(
             IsPriceOnRequest = req.IsPriceOnRequest,
             AccommodationInfo = req.AccommodationInfo?.Trim(),
             TransportationInfo = req.TransportationInfo?.Trim(),
+            Terrain = req.Terrain?.Trim(),
+            MaxAltitude = req.MaxAltitude?.Trim(),
+            Weather = req.Weather?.Trim(),
+            MealsInfo = req.MealsInfo?.Trim(),
+            CategoryTagsJson = req.CategoryTagsJson?.Trim(),
             ImportantInfo = req.HighlightsJson?.Trim(),
             InclusionsJson = req.InclusionsJson?.Trim(),
             ExclusionsJson = req.ExclusionsJson?.Trim(),
@@ -322,6 +327,11 @@ public sealed class CatalogService(
         exp.IsPriceOnRequest = req.IsPriceOnRequest;
         exp.AccommodationInfo = req.AccommodationInfo?.Trim();
         exp.TransportationInfo = req.TransportationInfo?.Trim();
+        exp.Terrain = req.Terrain?.Trim() ?? exp.Terrain;
+        exp.MaxAltitude = req.MaxAltitude?.Trim() ?? exp.MaxAltitude;
+        exp.Weather = req.Weather?.Trim() ?? exp.Weather;
+        exp.MealsInfo = req.MealsInfo?.Trim() ?? exp.MealsInfo;
+        exp.CategoryTagsJson = req.CategoryTagsJson?.Trim() ?? exp.CategoryTagsJson;
         exp.ImportantInfo = req.HighlightsJson?.Trim() ?? exp.ImportantInfo;
         exp.InclusionsJson = req.InclusionsJson?.Trim() ?? exp.InclusionsJson;
         exp.ExclusionsJson = req.ExclusionsJson?.Trim() ?? exp.ExclusionsJson;
@@ -364,6 +374,11 @@ public sealed class CatalogService(
             IsPriceOnRequest = source.IsPriceOnRequest,
             AccommodationInfo = source.AccommodationInfo,
             TransportationInfo = source.TransportationInfo,
+            Terrain = source.Terrain,
+            MaxAltitude = source.MaxAltitude,
+            Weather = source.Weather,
+            MealsInfo = source.MealsInfo,
+            CategoryTagsJson = source.CategoryTagsJson,
             ImportantInfo = source.ImportantInfo,
             InclusionsJson = source.InclusionsJson,
             ExclusionsJson = source.ExclusionsJson,
@@ -640,7 +655,7 @@ public sealed class CatalogService(
     }
 
     private static DestinationDto MapDest(Destination d) => new(d.Id, d.Name, d.Slug, d.Country, d.Region, d.ShortDescription, d.FullDescription, d.FeaturedImageUrl, d.BestSeason, d.Difficulty, d.Elevation, d.DurationSummary, d.ClimateInfo, d.SeoTitle, d.SeoDescription, d.Status, d.IsFeatured, d.HighlightsJson, d.GalleryJson);
-    private static ExpeditionDto MapExpedition(Expedition e) => new(e.Id, e.Name, e.Slug, e.CategoryId, e.Category?.Name ?? "Uncategorized", e.DestinationId, e.Destination?.Name ?? "Removed Destination", e.ShortDescription, e.DetailedDescription, e.HeroImageUrl, e.DurationDays, e.DurationNights, e.DistanceKm, e.Difficulty, e.StartingLocation, e.EndingLocation, e.BestSeason, e.MinParticipants, e.MaxParticipants, e.BasePrice, e.Currency, e.IsPriceOnRequest, e.AccommodationInfo, e.TransportationInfo, e.SeoTitle, e.SeoDescription, e.Status, e.VersionNumber, e.ImportantInfo, e.InclusionsJson, e.ExclusionsJson, e.GalleryJson);
+    private static ExpeditionDto MapExpedition(Expedition e) => new(e.Id, e.Name, e.Slug, e.CategoryId, e.Category?.Name ?? "Uncategorized", e.DestinationId, e.Destination?.Name ?? "Removed Destination", e.ShortDescription, e.DetailedDescription, e.HeroImageUrl, e.DurationDays, e.DurationNights, e.DistanceKm, e.Difficulty, e.StartingLocation, e.EndingLocation, e.BestSeason, e.MinParticipants, e.MaxParticipants, e.BasePrice, e.Currency, e.IsPriceOnRequest, e.AccommodationInfo, e.TransportationInfo, e.SeoTitle, e.SeoDescription, e.Status, e.VersionNumber, e.ImportantInfo, e.InclusionsJson, e.ExclusionsJson, e.GalleryJson, e.Terrain, e.MaxAltitude, e.Weather, e.MealsInfo, e.CategoryTagsJson);
     private static ItineraryDayDto MapDay(ItineraryDay d) => new(d.Id, d.ExpeditionId, d.DayNumber, d.Title, d.Description, d.StartingPoint, d.EndingPoint, d.DistanceKm, d.TravelDuration, d.Elevation, d.Accommodation, d.Meals, d.ImportantNotes);
     private static DepartureDto MapDeparture(DepartureSchedule d) => new(d.Id, d.ExpeditionId, d.Expedition?.Name ?? "Removed Expedition", d.DepartureName, d.StartDateUtc, d.EndDateUtc, d.BookingDeadlineUtc, d.MaxCapacity, d.MinParticipants, d.ConfirmedSeats, d.ReservedSeats, d.AvailableSeats, d.WaitlistCount, d.BasePriceOverride, d.Currency, d.Status, d.OperationalNotes);
 }

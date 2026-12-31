@@ -1,0 +1,84 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Container } from '@/components/atoms/Container';
+import { cn } from '@/lib/utils';
+
+export interface SectionJumpItem {
+  id: string;
+  label: string;
+}
+
+export function ExpeditionSectionNav({ sections }: { sections: SectionJumpItem[] }) {
+  const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
+
+  useEffect(() => {
+    if (sections.length === 0) return;
+    const elements = sections
+      .map((s) => document.getElementById(s.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: 0.05 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [sections]);
+
+  const handleJump = (id: string) => {
+    setActiveId(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="sticky top-[60px] sm:top-[64px] md:top-[72px] z-30 bg-white/94 backdrop-blur-md border-b border-[#E8E2D9]">
+      <Container>
+        <nav
+          aria-label="Expedition sections"
+          className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2.5"
+        >
+          {sections.map((section) => {
+            const isActive = activeId === section.id;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => handleJump(section.id)}
+                className={cn(
+                  'relative shrink-0 px-3.5 sm:px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-full transition-colors cursor-pointer whitespace-nowrap min-h-[38px]',
+                  isActive
+                    ? 'text-white'
+                    : 'text-[#525E58] hover:text-[#121A17] hover:bg-[#FAF8F4]'
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="exp-detail-tab-indicator"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#D45526] shadow-sm shadow-[#D45526]/25"
+                  />
+                )}
+                <span className="relative z-10">{section.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </Container>
+    </div>
+  );
+}

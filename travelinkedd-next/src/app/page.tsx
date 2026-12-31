@@ -1,5 +1,7 @@
 import React, { Suspense } from 'react';
 import { HeroSection } from '@/components/sections/home/HeroSection';
+import { RouteMarquee } from '@/components/shared/RouteMarquee';
+import { TrustCredentialsBar } from '@/components/shared/TrustCredentialsBar';
 import { HomeSectionsTop } from '@/components/sections/home/HomeSectionsTop';
 import { HomeSectionsBottom } from '@/components/sections/home/HomeSectionsBottom';
 import {
@@ -10,7 +12,12 @@ import {
 
 async function LiveHero() {
   const siteData = await getLiveSiteConfig();
-  return <HeroSection heroData={siteData.hero} />;
+  return (
+    <HeroSection
+      heroData={siteData.hero}
+      youtubeVideoId={siteData.brand.founder.youtubeVideoId}
+    />
+  );
 }
 
 async function LiveHomeSectionsTop() {
@@ -29,11 +36,26 @@ async function LiveHomeSectionsBottom() {
   return <HomeSectionsBottom liveTestimonials={testimonials} liveSiteData={siteData} />;
 }
 
+async function LiveTrustBar() {
+  const siteData = await getLiveSiteConfig();
+  return (
+    <TrustCredentialsBar
+      partnerBadge={siteData.brand.partnerBadge}
+      experienceYears={siteData.brand.experienceYears}
+      legalName={siteData.brand.legalName}
+    />
+  );
+}
+
 export default function HomePage() {
   return (
     <>
       <Suspense fallback={<HeroSection />}>
         <LiveHero />
+      </Suspense>
+      <RouteMarquee />
+      <Suspense fallback={<TrustCredentialsBar />}>
+        <LiveTrustBar />
       </Suspense>
       <Suspense fallback={<HomeSectionsTop />}>
         <LiveHomeSectionsTop />

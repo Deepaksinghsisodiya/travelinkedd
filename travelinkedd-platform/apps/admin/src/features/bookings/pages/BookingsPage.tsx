@@ -198,8 +198,8 @@ export const BookingsPage: React.FC = () => {
         }
       />
 
-      <div className="flex flex-wrap justify-between gap-3">
-        <div className="w-60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="w-full sm:w-60">
           <ATMSelectField
             value={statusFilter}
             onChange={(e) => {
@@ -359,7 +359,7 @@ export const BookingsPage: React.FC = () => {
         {activeBooking && (
           <div className="space-y-5 text-sm">
             {/* Summary + Settlement Meter */}
-            <div className="p-4 rounded-2xl border border-line bg-ivory/60 space-y-3">
+            <div className="p-4 rounded-lg border border-line bg-ivory/70 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold text-ink">{activeBooking.expeditionName}</p>

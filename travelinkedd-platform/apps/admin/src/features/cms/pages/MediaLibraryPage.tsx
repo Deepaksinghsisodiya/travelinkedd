@@ -11,6 +11,7 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { extractApiError } from '@/utils/apiError';
+import { resolvePublicAssetPreviewUrl } from '@/utils/websiteSync';
 import { resolveSignedAssetUrl } from '@/utils/fileDownload';
 import {
   useDeleteMediaFileMutation,
@@ -90,7 +91,7 @@ export const MediaLibraryPage: React.FC = () => {
 
         <div
           {...getRootProps()}
-          className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center cursor-pointer transition-colors ${
             isDragActive ? 'border-primary bg-primary/5' : 'border-line hover:border-primary/60 bg-ivory/40'
           }`}
         >
@@ -128,6 +129,15 @@ export const MediaLibraryPage: React.FC = () => {
           {!isLoading &&
             files.map((m) => (
               <div key={m.id} className="saas-card saas-card-hover p-4 space-y-2.5">
+                {m.contentType.startsWith('image/') && m.publicUrl && (
+                  <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-ivory border border-line">
+                    <img
+                      src={resolvePublicAssetPreviewUrl(m.publicUrl)}
+                      alt={m.altText || m.fileName}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -140,6 +150,11 @@ export const MediaLibraryPage: React.FC = () => {
                 <p className="text-xs text-muted tabular-nums">
                   {(m.sizeBytes / 1024).toFixed(1)} KB • {m.contentType}
                 </p>
+                {m.publicUrl && (
+                  <p className="text-[11px] font-mono text-primary truncate bg-ivory/70 px-2 py-1 rounded-md border border-line/60">
+                    {m.publicUrl}
+                  </p>
+                )}
                 <div className="flex items-center justify-between pt-2 border-t border-line/70">
                   <div className="flex items-center gap-1.5">
                     <ATMButton
@@ -147,6 +162,16 @@ export const MediaLibraryPage: React.FC = () => {
                       variant="outline"
                       leftIcon={<Eye className="h-3.5 w-3.5" />}
                       onClick={async () => {
+                        if (m.publicUrl) {
+                          setPreviewAsset({
+                            fileName: m.fileName,
+                            contentType: m.contentType,
+                            altText: m.altText,
+                            signedUrl: resolvePublicAssetPreviewUrl(m.publicUrl),
+                            expiresAtUtc: new Date(Date.now() + 86400000).toISOString(),
+                          });
+                          return;
+                        }
                         try {
                           const res = await getSignedUrl(m.id).unwrap();
                           setPreviewAsset({
@@ -168,6 +193,11 @@ export const MediaLibraryPage: React.FC = () => {
                       variant="ghost"
                       leftIcon={<Copy className="h-3.5 w-3.5" />}
                       onClick={async () => {
+                        if (m.publicUrl) {
+                          await navigator.clipboard?.writeText(m.publicUrl);
+                          toast.success('Public website URL copied for use in Studio/Expeditions.');
+                          return;
+                        }
                         try {
                           const res = await getSignedUrl(m.id).unwrap();
                           await navigator.clipboard?.writeText(res.data.signedUrl);
@@ -177,7 +207,7 @@ export const MediaLibraryPage: React.FC = () => {
                         }
                       }}
                     >
-                      Copy
+                      {m.publicUrl ? 'Copy URL' : 'Copy'}
                     </ATMButton>
                   </div>
                   <ATMButton

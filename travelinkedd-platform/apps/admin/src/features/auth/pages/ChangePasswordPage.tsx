@@ -29,7 +29,7 @@ export const ChangePasswordPage: React.FC = () => {
         }
       />
 
-      <div className="bg-surface border border-line rounded-2xl p-6">
+      <div className="bg-surface border border-line rounded-lg p-5 sm:p-6">
         <Formik
           initialValues={{ currentPassword: '', newPassword: '', confirmPassword: '' }}
           validationSchema={changePasswordSchema}

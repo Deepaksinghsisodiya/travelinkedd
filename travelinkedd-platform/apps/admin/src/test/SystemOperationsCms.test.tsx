@@ -14,6 +14,8 @@ import { AuditLogsPage } from '@/features/system/pages/AuditLogsPage';
 import { BookingsPage } from '@/features/bookings/pages/BookingsPage';
 import { PaymentsPage } from '@/features/finance/pages/PaymentsPage';
 import { WebsiteBuilderPage } from '@/features/cms/pages/WebsiteBuilderPage';
+import { CmsPage } from '@/features/cms/pages/CmsPage';
+import { CustomersPage } from '@/features/bookings/pages/CustomersPage';
 
 function makeStore(permissions: string[]) {
   return configureStore({
@@ -113,6 +115,28 @@ describe('Phase 7-9 CMS, Operations, Reports & Settings', () => {
     expect(screen.getByRole('heading', { name: 'Payments & Invoices' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /record bank transfer/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /invoices/i })).toBeInTheDocument();
+  });
+
+  it('renders editorial CMS types without redundant Redirect option and renders Customers Newsletter tab', () => {
+    const store = makeStore(['cms.publish', 'customers.view']);
+    const { rerender } = render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <CmsPage />
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByRole('button', { name: /Journal \/ Blogs/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Redirects/i })).not.toBeInTheDocument();
+
+    rerender(
+      <Provider store={store}>
+        <MemoryRouter>
+          <CustomersPage />
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByRole('button', { name: 'Newsletter Subscribers' })).toBeInTheDocument();
   });
 
   it('renders Website Studio & Live Customizer with all 5 configuration tabs', async () => {

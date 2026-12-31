@@ -12,21 +12,21 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    'bg-[#D47422] text-white hover:bg-[#BA6117] border border-transparent shadow-sm hover:shadow-md hover:-translate-y-0.5',
+    'bg-[#D45526] text-white hover:bg-[#B84319] border border-[#D45526] hover:border-[#B84319] shadow-md shadow-[#D45526]/25 hover:shadow-lg hover:shadow-[#D45526]/35',
   secondary:
-    'bg-[#0F1E26] text-white hover:bg-[#19303D] border border-transparent shadow-sm hover:-translate-y-0.5',
+    'bg-[#0E1C17] text-white hover:bg-[#192E26] border border-[#0E1C17] shadow-md shadow-[#0E1C17]/15 hover:shadow-lg',
   outline:
-    'bg-transparent text-[#121A1F] border border-[#121A1F]/25 hover:border-[#D47422] hover:text-[#D47422]',
+    'bg-white/70 text-[#121A17] border border-[#121A17]/20 hover:border-[#D45526] hover:text-[#D45526] hover:bg-white',
   ghost:
-    'bg-transparent text-[#121A1F] hover:bg-black/5 border border-transparent',
+    'bg-transparent text-[#121A17] hover:bg-[#121A17]/6 border border-transparent',
   light:
-    'bg-white text-[#121A1F] hover:bg-[#FAF7F2] border border-transparent shadow-sm hover:-translate-y-0.5',
+    'bg-white text-[#121A17] hover:bg-[#FAF8F4] border border-white shadow-sm hover:shadow-md',
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'px-5 py-2.5 text-xs tracking-wider uppercase rounded-full',
-  md: 'px-6 py-3 text-xs tracking-[0.1em] uppercase rounded-full',
-  lg: 'px-7 py-3.5 text-xs sm:text-sm tracking-[0.1em] uppercase rounded-full',
+  sm: 'min-h-[40px] px-5 py-2 text-[11px] tracking-[0.12em] uppercase rounded-full',
+  md: 'min-h-[44px] px-6 py-2.5 text-[11px] tracking-[0.13em] uppercase rounded-full',
+  lg: 'min-h-[48px] px-7 py-3 text-xs tracking-[0.13em] uppercase rounded-full',
 };
 
 export function Button({
@@ -38,7 +38,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const classes = cn(
-    'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D47422] disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
+    'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D45526] disabled:opacity-50 disabled:pointer-events-none cursor-pointer',
     variantClasses[variant],
     sizeClasses[size],
     className

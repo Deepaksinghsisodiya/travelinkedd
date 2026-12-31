@@ -4,13 +4,33 @@ import React, { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, MessageCircle } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BedDouble,
+  Bike,
+  Car,
+  KeyRound,
+  Loader2,
+  MessageCircle,
+  ShieldCheck,
+  User,
+  Users,
+} from 'lucide-react';
 import { bookingSchema, type BookingFormValues } from '@/lib/validations';
-import { expeditions } from '@/data/expeditions';
+import { expeditions as staticExpeditions } from '@/data/expeditions';
 import { siteConfig } from '@/config/site';
 import { cn, formatWhatsAppUrl } from '@/lib/utils';
 import { Button } from '@/components/atoms/Button';
 import type { PublicDepartureDto, PublicSubmissionResponse } from '@/lib/backend-api';
+
+interface LiveExpeditionOption {
+  slug: string;
+  title: string;
+  duration: string;
+  nextDepartureLabel?: string;
+}
 
 const STEPS = [
   'Expedition & Date',
@@ -18,6 +38,19 @@ const STEPS = [
   'Contact Details',
   'Review & Submit',
 ];
+
+const ROOM_OPTIONS = [
+  { value: 'Twin Sharing', label: 'Twin Sharing', note: 'Shared room with fellow rider/traveller', icon: Users },
+  { value: 'Single Supplement', label: 'Single Supplement', note: 'Private room throughout the route', icon: User },
+  { value: 'Private Suite / Family', label: 'Private Suite / Family', note: 'Upgraded suite or family arrangement', icon: BedDouble },
+] as const;
+
+const VEHICLE_OPTIONS = [
+  { value: 'Own Motorcycle / 4x4', label: 'Own Motorcycle / 4x4', note: 'Bring your own machine to the convoy', icon: Bike },
+  { value: 'Rental Motorcycle', label: 'Rental Motorcycle', note: 'Well-maintained fleet motorcycle', icon: KeyRound },
+  { value: 'Rental 4x4 SUV', label: 'Rental 4x4 SUV', note: 'Expedition-ready 4WD SUV rental', icon: Car },
+  { value: 'Seat in Lead / Sweep Vehicle', label: 'Seat in Lead / Sweep', note: 'Ride along with our crew vehicle', icon: ShieldCheck },
+] as const;
 
 function formatBatchDates(startIso: string, endIso: string): string {
   const s = new Date(startIso);
@@ -34,11 +67,21 @@ export function BookingForm({
   defaultDepartureId?: string;
 }) {
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [submission, setSubmission] = useState<PublicSubmissionResponse | null>(null);
   const [liveDepartures, setLiveDepartures] = useState<PublicDepartureDto[]>([]);
   const [loadingDepartures, setLoadingDepartures] = useState(false);
+  const [expeditionOptions, setExpeditionOptions] = useState<LiveExpeditionOption[]>(() =>
+    staticExpeditions.map((e) => ({
+      slug: e.slug,
+      title: e.title,
+      duration: e.duration,
+      nextDepartureLabel: e.departureDates[0],
+    }))
+  );
 
-  const initialExp = expeditions.find((e) => e.slug === defaultSlug) || expeditions[0];
+  const initialExp =
+    staticExpeditions.find((e) => e.slug === defaultSlug) || staticExpeditions[0];
 
   const {
     register,
@@ -50,7 +93,7 @@ export function BookingForm({
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
-      expeditionSlug: initialExp.slug,
+      expeditionSlug: defaultSlug || initialExp.slug,
       departureId: defaultDepartureId || '',
       departureDate: initialExp.departureDates[0] || 'On Request',
       adults: 2,
@@ -62,14 +105,41 @@ export function BookingForm({
   });
 
   const values = useWatch({ control });
-  const selectedExpedition = expeditions.find((e) => e.slug === values.expeditionSlug) || initialExp;
+  const selectedOption =
+    expeditionOptions.find((e) => e.slug === values.expeditionSlug) || {
+      slug: initialExp.slug,
+      title: initialExp.title,
+      duration: initialExp.duration,
+      nextDepartureLabel: initialExp.departureDates[0],
+    };
+  const selectedStaticExp = staticExpeditions.find((e) => e.slug === values.expeditionSlug);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/catalog?list=expeditions')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { expeditions?: LiveExpeditionOption[] } | null) => {
+        if (!active || !json?.expeditions?.length) return;
+        setExpeditionOptions((prev) => {
+          const map = new Map(prev.map((p) => [p.slug, p]));
+          for (const item of json.expeditions!) {
+            map.set(item.slug, item);
+          }
+          return Array.from(map.values());
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
       setLoadingDepartures(true);
       try {
-        const res = await fetch(`/api/catalog?slug=${encodeURIComponent(selectedExpedition.slug)}`);
+        const res = await fetch(`/api/catalog?slug=${encodeURIComponent(selectedOption.slug)}`);
         if (!res.ok) return;
         const json = (await res.json()) as { departures?: PublicDepartureDto[] };
         if (!active) return;
@@ -93,7 +163,7 @@ export function BookingForm({
     return () => {
       active = false;
     };
-  }, [defaultDepartureId, selectedExpedition.slug, setValue]);
+  }, [defaultDepartureId, selectedOption.slug, setValue]);
 
   const nextStep = async () => {
     const fieldsByStep: (keyof BookingFormValues)[][] = [
@@ -102,7 +172,15 @@ export function BookingForm({
       ['fullName', 'email', 'country', 'phone'],
     ];
     const valid = await trigger(fieldsByStep[step]);
-    if (valid) setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    if (valid) {
+      setDirection(1);
+      setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    }
+  };
+
+  const prevStep = () => {
+    setDirection(-1);
+    setStep((s) => Math.max(0, s - 1));
   };
 
   const onSubmit = async (data: BookingFormValues) => {
@@ -130,66 +208,109 @@ export function BookingForm({
   if (submission) {
     const waUrl = formatWhatsAppUrl(
       siteConfig.contact.whatsappIndia,
-      `Hi Travelinkedd! Reference: ${submission.reference} for ${selectedExpedition.title} (${values.departureDate}) — ${values.adults} adults. Name: ${values.fullName}`
+      `Hi Travelinkedd! Reference: ${submission.reference} for ${selectedOption.title} (${values.departureDate}) — ${values.adults} adults. Name: ${values.fullName}`
     );
     const isSeatHold = submission.kind === 'seat_hold_pending_verification';
 
     return (
-      <div className="bg-[#14241B] text-[#F8F6F1] p-8 sm:p-10 border border-white/10 space-y-5">
-        <CheckCircle2 className="h-12 w-12 text-[#D9922B]" />
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9922B]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-10 border border-white/15 space-y-5 shadow-2xl"
+      >
+        <div className="h-14 w-14 rounded-full bg-[#E2A23B]/15 border border-[#E2A23B]/60 flex items-center justify-center">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#E2A23B"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-7 w-7"
+            aria-hidden="true"
+          >
+            <motion.path
+              d="M5 13l4 4L19 7"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </svg>
+        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
           {isSeatHold ? 'Provisional Seat Hold • 30 Minutes' : 'Custom Request Logged'} • Ref: {submission.reference}
         </p>
-        <h2 className="font-display text-3xl font-medium">
+        <h2 className="font-display text-3xl sm:text-4xl font-semibold">
           {isSeatHold ? 'Seats Temporarily Reserved' : 'Booking Request Received'}
         </h2>
-        <p className="text-sm text-[#F8F6F1]/80 leading-relaxed max-w-xl">
+        <p className="text-sm text-white/80 leading-relaxed max-w-xl">
           Thank you, <span className="font-semibold text-white">{values.fullName}</span>. {submission.message}
         </p>
-        <div className="flex flex-wrap gap-4 pt-2">
+        <div className="flex flex-wrap gap-3 sm:gap-4 pt-2">
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#C85A28] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] bg-[#D45526] hover:bg-[#B84319] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
           >
             <MessageCircle className="h-4 w-4" />
             Fast-Track on WhatsApp
           </a>
-          <Button variant="light" onClick={() => { setSubmission(null); setStep(0); }}>
+          <Button variant="light" onClick={() => { setSubmission(null); setDirection(-1); setStep(0); }} className="w-full sm:w-auto">
             Submit Another Request
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="bg-white border border-[#DDD6C9] p-6 sm:p-10 space-y-8">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-6 border-b border-[#DDD6C9]">
-        {STEPS.map((label, idx) => (
-          <div
-            key={label}
-            className={cn(
-              'p-3 border text-xs',
-              idx === step
-                ? 'border-[#C85A28] bg-[#C85A28]/5 text-[#141714] font-semibold'
-                : idx < step
-                  ? 'border-[#14241B] bg-[#14241B] text-white'
-                  : 'border-[#DDD6C9] text-[#525852]'
-            )}
-          >
-            <span className="block text-[10px] uppercase tracking-wider opacity-75">Step {idx + 1}</span>
-            <span className="block mt-0.5 truncate">{label}</span>
-          </div>
-        ))}
+    <div className="bg-white border border-[#E8E2D9] rounded-2xl p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
+      <div className="space-y-3 pb-5 sm:pb-6 border-b border-[#E8E2D9]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          {STEPS.map((label, idx) => (
+            <div
+              key={label}
+              className={cn(
+                'p-2.5 sm:p-3 border rounded-2xl text-xs transition-all duration-300',
+                idx === step
+                  ? 'border-[#D45526] bg-[#D45526]/5 text-[#121A17] font-semibold shadow-xs'
+                  : idx < step
+                    ? 'border-[#0E1C17] bg-[#0E1C17] text-white'
+                    : 'border-[#E8E2D9] text-[#525E58]'
+              )}
+            >
+              <span className="block text-[10px] font-mono uppercase tracking-wider opacity-75">
+                0{idx + 1}
+              </span>
+              <span className="block mt-0.5 truncate">{label}</span>
+            </div>
+          ))}
+        </div>
+        {/* Animated Progress Track */}
+        <div className="h-1 bg-[#E8E2D9] rounded-full overflow-hidden">
+          <motion.div
+            animate={{ scaleX: (step + 1) / STEPS.length }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full w-full bg-gradient-to-r from-[#D45526] to-[#E2A23B] origin-left"
+          />
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 overflow-x-clip" noValidate>
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: direction * 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -direction * 24 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
         {step === 0 && (
           <div className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                 Select Expedition *
               </label>
               <select
@@ -198,9 +319,9 @@ export function BookingForm({
                   setValue('expeditionSlug', e.target.value);
                   setValue('departureId', '');
                 }}
-                className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-3.5 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
               >
-                {expeditions.map((exp) => (
+                {expeditionOptions.map((exp) => (
                   <option key={exp.slug} value={exp.slug}>
                     {exp.title} ({exp.duration})
                   </option>
@@ -209,15 +330,15 @@ export function BookingForm({
             </div>
 
             {loadingDepartures && (
-              <p className="text-xs text-[#525852]">Checking live batch availability...</p>
+              <p className="text-xs text-[#525E58]">Checking live batch availability...</p>
             )}
 
             {liveDepartures.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#525852]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">
                   Live Scheduled Batches
                 </p>
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {liveDepartures.map((dep) => {
                     const selected = values.departureId === dep.id;
                     const soldOut = dep.availableSeats <= 0;
@@ -231,18 +352,18 @@ export function BookingForm({
                           setValue('departureDate', formatBatchDates(dep.startDateUtc, dep.endDateUtc));
                         }}
                         className={cn(
-                          'text-left p-3.5 border transition-colors',
+                          'text-left p-3.5 rounded-2xl border transition-colors cursor-pointer',
                           selected
-                            ? 'border-[#C85A28] bg-[#C85A28]/5'
-                            : 'border-[#DDD6C9] bg-[#F8F6F1]/50 hover:border-[#14241B]',
+                            ? 'border-[#D45526] bg-[#D45526]/5'
+                            : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]',
                           soldOut && 'opacity-50 cursor-not-allowed'
                         )}
                       >
-                        <p className="text-sm font-semibold text-[#141714]">{dep.departureName}</p>
-                        <p className="text-xs text-[#525852] mt-0.5">
+                        <p className="text-sm font-semibold text-[#121A17]">{dep.departureName}</p>
+                        <p className="text-xs text-[#525E58] mt-0.5">
                           {formatBatchDates(dep.startDateUtc, dep.endDateUtc)}
                         </p>
-                        <p className="text-xs font-semibold text-[#C85A28] mt-1">
+                        <p className="text-xs font-semibold text-[#D45526] mt-1">
                           {soldOut ? 'Sold Out' : `${dep.availableSeats} of ${dep.maxCapacity} seats available`}
                         </p>
                       </button>
@@ -255,33 +376,33 @@ export function BookingForm({
                       setValue('departureDate', 'On Request / Custom Dates');
                     }}
                     className={cn(
-                      'text-left p-3.5 border transition-colors',
-                      !values.departureId ? 'border-[#C85A28] bg-[#C85A28]/5' : 'border-[#DDD6C9]'
+                      'text-left p-3.5 rounded-2xl border transition-colors cursor-pointer',
+                      !values.departureId ? 'border-[#D45526] bg-[#D45526]/5' : 'border-[#E8E2D9]'
                     )}
                   >
-                    <p className="text-sm font-semibold text-[#141714]">Flexible / Private Dates</p>
-                    <p className="text-xs text-[#525852] mt-0.5">Request custom departure dates or quote</p>
+                    <p className="text-sm font-semibold text-[#121A17]">Flexible / Private Dates</p>
+                    <p className="text-xs text-[#525E58] mt-0.5">Request custom departure dates or quote</p>
                   </button>
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                 Preferred Departure Date / Window *
               </label>
               <input
                 type="text"
                 {...register('departureDate')}
                 placeholder="e.g. 12–20 February 2027 or Custom Dates"
-                className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
               />
               {errors.departureDate && (
                 <p className="text-xs text-red-600 mt-1">{errors.departureDate.message}</p>
               )}
-              {selectedExpedition.departureDates.length > 0 && liveDepartures.length === 0 && (
-                <p className="text-xs text-[#525852] mt-2">
-                  Verified batch dates: {selectedExpedition.departureDates.join(' • ')}
+              {selectedStaticExp && selectedStaticExp.departureDates.length > 0 && liveDepartures.length === 0 && (
+                <p className="text-xs text-[#525E58] mt-2">
+                  Verified batch dates: {selectedStaticExp.departureDates.join(' • ')}
                 </p>
               )}
             </div>
@@ -292,56 +413,104 @@ export function BookingForm({
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Number of Adults *
                 </label>
                 <input
                   type="number"
                   min={1}
                   {...register('adults', { valueAsNumber: true })}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Number of Children
                 </label>
                 <input
                   type="number"
                   min={0}
                   {...register('children', { valueAsNumber: true })}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
-                  Room Preference *
-                </label>
-                <select
-                  {...register('roomPreference')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
-                >
-                  <option value="Twin Sharing">Twin Sharing</option>
-                  <option value="Single Supplement">Single Supplement</option>
-                  <option value="Private Suite / Family">Private Suite / Family</option>
-                </select>
+            <div className="space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">
+                Room Preference *
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {ROOM_OPTIONS.map((opt) => {
+                  const Icon = opt.icon;
+                  const active = values.roomPreference === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setValue('roomPreference', opt.value, { shouldValidate: true })}
+                      aria-pressed={active}
+                      className={cn(
+                        'text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col gap-2 min-h-[96px]',
+                        active
+                          ? 'border-[#D45526] bg-[#D45526]/6 shadow-sm ring-1 ring-[#D45526]/25'
+                          : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]/35 hover:bg-white'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'h-8 w-8 rounded-xl flex items-center justify-center transition-colors',
+                          active ? 'bg-[#D45526] text-white' : 'bg-white border border-[#E8E2D9] text-[#0E1C17]'
+                        )}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-[#121A17] leading-snug">{opt.label}</p>
+                        <p className="text-[11px] text-[#525E58] mt-0.5 leading-snug">{opt.note}</p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
-                  Vehicle Preference *
-                </label>
-                <select
-                  {...register('vehiclePreference')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
-                >
-                  <option value="Own Motorcycle / 4x4">Own Motorcycle / 4x4</option>
-                  <option value="Rental Motorcycle">Rental Motorcycle</option>
-                  <option value="Rental 4x4 SUV">Rental 4x4 SUV</option>
-                  <option value="Seat in Lead / Sweep Vehicle">Seat in Lead / Sweep Vehicle</option>
-                </select>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">
+                Vehicle Preference *
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {VEHICLE_OPTIONS.map((opt) => {
+                  const Icon = opt.icon;
+                  const active = values.vehiclePreference === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setValue('vehiclePreference', opt.value, { shouldValidate: true })}
+                      aria-pressed={active}
+                      className={cn(
+                        'text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center gap-3.5',
+                        active
+                          ? 'border-[#D45526] bg-[#D45526]/6 shadow-sm ring-1 ring-[#D45526]/25'
+                          : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]/35 hover:bg-white'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'h-10 w-10 rounded-xl shrink-0 flex items-center justify-center transition-colors',
+                          active ? 'bg-[#D45526] text-white' : 'bg-white border border-[#E8E2D9] text-[#0E1C17]'
+                        )}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#121A17] leading-snug truncate">{opt.label}</p>
+                        <p className="text-[11px] text-[#525E58] mt-0.5 leading-snug">{opt.note}</p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -351,119 +520,122 @@ export function BookingForm({
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Full Name *
                 </label>
                 <input
                   type="text"
                   {...register('fullName')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
                 {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>}
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Email Address *
                 </label>
                 <input
                   type="email"
                   {...register('email')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
                 {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Country *
                 </label>
                 <input
                   type="text"
                   {...register('country')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
                 {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country.message}</p>}
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                   Contact / WhatsApp Number *
                 </label>
                 <input
                   type="tel"
                   {...register('phone')}
-                  className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
                 />
                 {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#525852] mb-2">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-2">
                 Special Requirements / Additional Message
               </label>
               <textarea
                 rows={3}
                 {...register('specialRequirements')}
                 placeholder="Dietary preferences, riding experience, or permit questions..."
-                className="w-full border border-[#DDD6C9] bg-[#F8F6F1] px-4 py-3 text-sm focus:outline-none focus:border-[#C85A28]"
+                className="w-full rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
               />
             </div>
           </div>
         )}
 
         {step === 3 && (
-          <div className="bg-[#F8F6F1] border border-[#DDD6C9] p-6 space-y-4 text-sm">
-            <h3 className="font-display text-xl font-medium">Review Your Booking Request</h3>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-4 text-sm">
+            <h3 className="font-display text-2xl font-semibold text-[#121A17]">Review Your Booking Request</h3>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Expedition</dt>
-                <dd className="font-medium">{selectedExpedition.title}</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Expedition</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5">{selectedOption.title}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Departure</dt>
-                <dd className="font-medium">{values.departureDate}</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Departure</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5">{values.departureDate}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Travellers</dt>
-                <dd className="font-medium">{values.adults} Adults, {values.children} Children</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Travellers</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5">{values.adults} Adults, {values.children} Children</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Preferences</dt>
-                <dd className="font-medium">{values.roomPreference} • {values.vehiclePreference}</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Preferences</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5">{values.roomPreference} • {values.vehiclePreference}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Contact</dt>
-                <dd className="font-medium">{values.fullName} ({values.phone})</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Contact</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5">{values.fullName} ({values.phone})</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase text-[#525852]">Email / Country</dt>
-                <dd className="font-medium">{values.email} • {values.country}</dd>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-[#525E58]">Email / Country</dt>
+                <dd className="font-medium text-[#121A17] mt-0.5 break-all">{values.email} • {values.country}</dd>
               </div>
             </dl>
-            <p className="text-xs text-[#525852] pt-2 border-t border-[#DDD6C9]">
+            <p className="text-xs text-[#525E58] pt-3 border-t border-[#E8E2D9]">
               Submitting this form registers a provisional request with Travelinkedd Expeditions. Official confirmation and payment details are issued after desk verification.
             </p>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
 
-        <div className="flex items-center justify-between pt-4 border-t border-[#DDD6C9]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-4 border-t border-[#E8E2D9]">
           <Button
             type="button"
             variant="outline"
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            onClick={prevStep}
             disabled={step === 0}
+            className="w-full sm:w-auto"
           >
             <ArrowLeft className="h-4 w-4" />
             Previous
           </Button>
 
           {step < STEPS.length - 1 ? (
-            <Button type="button" variant="primary" onClick={nextStep}>
+            <Button type="button" variant="primary" onClick={nextStep} className="w-full sm:w-auto">
               Continue
               <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button type="submit" variant="primary" disabled={isSubmitting}>
+            <Button type="submit" variant="primary" disabled={isSubmitting} className="w-full sm:w-auto">
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Submit Booking Request
             </Button>

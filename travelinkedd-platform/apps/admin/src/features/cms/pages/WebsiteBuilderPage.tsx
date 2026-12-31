@@ -21,8 +21,9 @@ import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMInput } from '@/components/atoms/ATMInput';
 import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
+import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { extractApiError } from '@/utils/apiError';
-import { getPublicWebsiteUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
+import { getPublicWebsiteUrl, resolvePublicAssetPreviewUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import {
   useCreateCmsEntryMutation,
   useGetCmsEntriesQuery,
@@ -54,6 +55,30 @@ interface GalleryItem {
   caption: string;
 }
 
+interface StoryStripItem {
+  name: string;
+  img: string;
+  href: string;
+}
+
+interface InboundTourItem {
+  country: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  href: string;
+}
+
+interface DeckSlideItem {
+  src: string;
+  title: string;
+}
+
+interface PastMemoryItem {
+  title: string;
+  image: string;
+}
+
 interface NavChild {
   label: string;
   href: string;
@@ -79,6 +104,7 @@ function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
 export const WebsiteBuilderPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<StudioTab>('identity');
   const [syncing, setSyncing] = useState(false);
+  const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
   const { data: settingsRes, isLoading: settingsLoading } = useGetSettingsQuery({});
   const { data: cmsRes, isLoading: cmsLoading } = useGetCmsEntriesQuery({});
@@ -101,6 +127,10 @@ export const WebsiteBuilderPage: React.FC = () => {
   const heroEntry = findCms('HomepageSection', 'hero-main');
   const whyEntry = findCms('HomepageSection', 'home-why-travelinkedd');
   const galleryEntry = findCms('HomepageSection', 'home-gallery');
+  const storyStripEntry = findCms('HomepageSection', 'home-story-strip');
+  const inboundEntry = findCms('HomepageSection', 'home-inbound-tours');
+  const glimpseDeckEntry = findCms('HomepageSection', 'home-glimpse-deck');
+  const memoriesEntry = findCms('HomepageSection', 'home-travel-memories');
   const navEntry = findCms('Navigation', 'primary-nav');
 
   const editablePages = useMemo(
@@ -135,6 +165,10 @@ export const WebsiteBuilderPage: React.FC = () => {
   });
   const whyList = safeParseJson<WhyItem[]>(whyEntry?.metadataJson, []);
   const galleryList = safeParseJson<GalleryItem[]>(galleryEntry?.metadataJson, []);
+  const storyStripList = safeParseJson<StoryStripItem[]>(storyStripEntry?.metadataJson, []);
+  const inboundList = safeParseJson<InboundTourItem[]>(inboundEntry?.metadataJson, []);
+  const glimpseDeckList = safeParseJson<DeckSlideItem[]>(glimpseDeckEntry?.metadataJson, []);
+  const memoriesList = safeParseJson<PastMemoryItem[]>(memoriesEntry?.metadataJson, []);
   const navList = safeParseJson<NavItemConfig[]>(navEntry?.metadataJson, []);
 
   const saveCmsSection = async (
@@ -201,8 +235,8 @@ export const WebsiteBuilderPage: React.FC = () => {
         }
       />
 
-      {/* Modern Studio Navigation Bar */}
-      <div className="flex flex-wrap gap-1.5 bg-surface border border-line rounded-2xl p-1.5 w-fit shadow-xs">
+      {/* Studio Section Switcher */}
+      <div className="flex flex-wrap gap-1 bg-surface border border-line rounded-lg p-1 w-full sm:w-fit">
         {[
           { id: 'identity' as StudioTab, label: 'Brand, Contact & Social', icon: Globe },
           { id: 'homepage' as StudioTab, label: 'Hero & Homepage Sections', icon: Layers },
@@ -217,9 +251,9 @@ export const WebsiteBuilderPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium transition-all ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? 'bg-primary text-white shadow-sm'
+                  ? 'bg-primary text-white'
                   : 'text-muted hover:text-ink hover:bg-ivory'
               }`}
             >
@@ -232,7 +266,7 @@ export const WebsiteBuilderPage: React.FC = () => {
 
       {/* TAB 1: BRAND, CONTACT & SOCIAL SETTINGS */}
       {activeTab === 'identity' && (
-        <div className="bg-surface border border-line rounded-2xl p-6 shadow-xs">
+        <div className="saas-card p-5 sm:p-6">
           <Formik
             enableReinitialize
             initialValues={{
@@ -254,6 +288,11 @@ export const WebsiteBuilderPage: React.FC = () => {
               FounderTitle: settingsMap.FounderTitle || '',
               FounderImage: settingsMap.FounderImage || '',
               FounderYoutubeId: settingsMap.FounderYoutubeId || '',
+              BrandLogoUrl: settingsMap.BrandLogoUrl || '/images/logo/logo-travelinkedd.svg',
+              ExperienceYears: settingsMap.ExperienceYears || '22',
+              AboutSectionImage: settingsMap.AboutSectionImage || '/images/hero/intro-expeditions.png',
+              AboutVideoPoster: settingsMap.AboutVideoPoster || '/images/hero/himalaya-trek.jpg',
+              TestimonialsBackdropImage: settingsMap.TestimonialsBackdropImage || '/images/expeditions/pangong.jpg',
               SocialInstagram: settingsMap.SocialInstagram || '',
               SocialFacebook: settingsMap.SocialFacebook || '',
               SocialYoutube: settingsMap.SocialYoutube || '',
@@ -267,6 +306,11 @@ export const WebsiteBuilderPage: React.FC = () => {
                 'FounderImage',
                 'FounderYoutubeId',
                 'AnnouncementBanner',
+                'BrandLogoUrl',
+                'ExperienceYears',
+                'AboutSectionImage',
+                'AboutVideoPoster',
+                'TestimonialsBackdropImage',
               ]);
               const socialKeys = new Set([
                 'SocialInstagram',
@@ -300,7 +344,7 @@ export const WebsiteBuilderPage: React.FC = () => {
               }
             }}
           >
-            {({ values, handleChange, isSubmitting }) => (
+            {({ values, handleChange, setFieldValue, isSubmitting }) => (
               <Form className="space-y-6">
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <ATMTextField label="Brand Name" name="BrandName" value={values.BrandName} onChange={handleChange} />
@@ -333,12 +377,35 @@ export const WebsiteBuilderPage: React.FC = () => {
                     <ATMTextField label="Founder Name" name="FounderName" value={values.FounderName} onChange={handleChange} />
                     <ATMTextField label="Founder Alias" name="FounderAlias" value={values.FounderAlias} onChange={handleChange} />
                     <ATMTextField label="Founder Title" name="FounderTitle" value={values.FounderTitle} onChange={handleChange} />
-                    <ATMTextField label="Founder Portrait URL" name="FounderImage" value={values.FounderImage} onChange={handleChange} />
                     <ATMTextField label="Founder Feature YouTube ID" name="FounderYoutubeId" value={values.FounderYoutubeId} onChange={handleChange} />
+                    <ATMTextField label="Experience Counter (Years)" name="ExperienceYears" type="number" value={values.ExperienceYears} onChange={handleChange} />
                     <ATMTextField label="Instagram URL" name="SocialInstagram" value={values.SocialInstagram} onChange={handleChange} />
                     <ATMTextField label="Facebook URL" name="SocialFacebook" value={values.SocialFacebook} onChange={handleChange} />
                     <ATMTextField label="YouTube URL" name="SocialYoutube" value={values.SocialYoutube} onChange={handleChange} />
                     <ATMTextField label="LinkedIn URL" name="SocialLinkedin" value={values.SocialLinkedin} onChange={handleChange} />
+                  </div>
+                  <div className="grid md:grid-cols-2 gap-4 mt-4">
+                    {[
+                      { name: 'FounderImage', label: 'Founder Portrait Image', value: values.FounderImage },
+                      { name: 'BrandLogoUrl', label: 'Brand Logo URL', value: values.BrandLogoUrl },
+                      { name: 'AboutSectionImage', label: 'About Us Page Image', value: values.AboutSectionImage },
+                      { name: 'AboutVideoPoster', label: 'Homepage Video Film Poster', value: values.AboutVideoPoster },
+                      { name: 'TestimonialsBackdropImage', label: 'Testimonials Section Backdrop', value: values.TestimonialsBackdropImage },
+                    ].map((imgField) => (
+                      <div key={imgField.name} className="flex items-end gap-2">
+                        <div className="flex-1">
+                          <ATMTextField label={imgField.label} name={imgField.name} value={imgField.value} onChange={handleChange} />
+                        </div>
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                          onClick={() => setPickerCb(() => (url: string) => setFieldValue(imgField.name, url))}
+                        >
+                          Pick
+                        </ATMButton>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -356,7 +423,7 @@ export const WebsiteBuilderPage: React.FC = () => {
       {/* TAB 2: HOMEPAGE HERO, SLIDES & SPECIALS */}
       {activeTab === 'homepage' && (
         <div className="space-y-6">
-          <div className="bg-surface border border-line rounded-2xl p-6 space-y-5 shadow-xs">
+          <div className="saas-card p-5 sm:p-6 space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold text-ink">Homepage Hero Banner & Category Pillars</h3>
@@ -439,7 +506,7 @@ export const WebsiteBuilderPage: React.FC = () => {
                     </div>
                     {values.slides.map((slide, idx) => (
                       <div key={idx} className="grid sm:grid-cols-12 gap-2 items-center bg-ivory/40 p-2.5 rounded-xl border border-line">
-                        <div className="sm:col-span-4">
+                        <div className="sm:col-span-4 flex gap-1.5">
                           <ATMInput
                             placeholder="Image Path / URL"
                             value={slide.src}
@@ -449,6 +516,21 @@ export const WebsiteBuilderPage: React.FC = () => {
                               setFieldValue('slides', next);
                             }}
                           />
+                          <ATMButton
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            title="Pick Image"
+                            onClick={() =>
+                              setPickerCb(() => (url: string) => {
+                                const next = [...values.slides];
+                                next[idx] = { ...next[idx], src: url };
+                                setFieldValue('slides', next);
+                              })
+                            }
+                          >
+                            <ImageIcon className="h-3.5 w-3.5" />
+                          </ATMButton>
                         </div>
                         <div className="sm:col-span-3">
                           <ATMInput
@@ -538,7 +620,7 @@ export const WebsiteBuilderPage: React.FC = () => {
           </div>
 
           {/* 4 Travelinkedd Specials Cards */}
-          <div className="bg-surface border border-line rounded-2xl p-6 space-y-4 shadow-xs">
+          <div className="saas-card p-5 sm:p-6 space-y-4">
             <h3 className="text-base font-semibold text-ink">Travelinkedd Specials (4 Why Pillars)</h3>
             <Formik
               enableReinitialize
@@ -605,12 +687,274 @@ export const WebsiteBuilderPage: React.FC = () => {
               )}
             </Formik>
           </div>
+
+          {/* Circular Story Strip */}
+          <div className="saas-card p-5 sm:p-6 space-y-4">
+            <h3 className="text-base font-semibold text-ink">Homepage Destination Story Strip</h3>
+            <p className="text-xs text-muted">Controls the circular destination highlights strip shown directly beneath the Hero banner.</p>
+            <Formik
+              enableReinitialize
+              initialValues={{ items: storyStripList }}
+              onSubmit={async (values, { setSubmitting }) => {
+                try {
+                  await saveCmsSection(
+                    storyStripEntry,
+                    { contentType: 'HomepageSection', slug: 'home-story-strip', displayOrder: 4 },
+                    {
+                      title: 'Quick Destination Stories',
+                      subtitle: 'Circular Story Strip',
+                      metadataJson: JSON.stringify(values.items),
+                    }
+                  );
+                  toast.success('Homepage Story Strip published.');
+                } catch (err) {
+                  toast.error(extractApiError(err).message);
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+            >
+              {({ values, setFieldValue, isSubmitting }) => (
+                <Form className="space-y-3">
+                  {values.items.map((item, idx) => (
+                    <div key={idx} className="grid sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-line bg-ivory/40">
+                      <div className="sm:col-span-3">
+                        <ATMInput
+                          placeholder="Label (e.g. Ladakh)"
+                          value={item.name}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], name: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <ATMInput
+                          placeholder="Route URL (/expeditions/...)"
+                          value={item.href}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], href: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-4 flex gap-1.5">
+                        <ATMInput
+                          placeholder="Image URL"
+                          value={item.img}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], img: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPickerCb(() => (url: string) => {
+                              const next = [...values.items];
+                              next[idx] = { ...next[idx], img: url };
+                              setFieldValue('items', next);
+                            })
+                          }
+                        >
+                          <ImageIcon className="h-3.5 w-3.5" />
+                        </ATMButton>
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end">
+                        <ATMButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFieldValue('items', values.items.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-danger" />
+                        </ATMButton>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="flex justify-between pt-2">
+                    <ATMButton
+                      type="button"
+                      variant="outline"
+                      leftIcon={<Plus className="h-4 w-4" />}
+                      onClick={() =>
+                        setFieldValue('items', [
+                          ...values.items,
+                          { name: 'New Region', img: '/images/expeditions/ladakh.jpg', href: '/expeditions' },
+                        ])
+                      }
+                    >
+                      Add Story Circle
+                    </ATMButton>
+                    <ATMButton type="submit" isLoading={isSubmitting} leftIcon={<Save className="h-4 w-4" />}>
+                      Publish Story Strip
+                    </ATMButton>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </div>
+
+          {/* Travelinkedd Inbound Carousel */}
+          <div className="saas-card p-5 sm:p-6 space-y-4">
+            <h3 className="text-base font-semibold text-ink">Travelinkedd Inbound Carousel (India &amp; Nepal)</h3>
+            <Formik
+              enableReinitialize
+              initialValues={{
+                title: inboundEntry?.title || 'Curated Journeys Across India & Nepal',
+                subtitle: inboundEntry?.subtitle || 'Travelinkedd Inbound',
+                summary: inboundEntry?.summary || '',
+                items: inboundList,
+              }}
+              onSubmit={async (values, { setSubmitting }) => {
+                try {
+                  await saveCmsSection(
+                    inboundEntry,
+                    { contentType: 'HomepageSection', slug: 'home-inbound-tours', displayOrder: 5 },
+                    {
+                      title: values.title,
+                      subtitle: values.subtitle,
+                      summary: values.summary,
+                      metadataJson: JSON.stringify(values.items),
+                    }
+                  );
+                  toast.success('Travelinkedd Inbound section published.');
+                } catch (err) {
+                  toast.error(extractApiError(err).message);
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+            >
+              {({ values, handleChange, setFieldValue, isSubmitting }) => (
+                <Form className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <ATMTextField label="Section Eyebrow" name="subtitle" value={values.subtitle} onChange={handleChange} />
+                    <ATMTextField label="Section Heading" name="title" value={values.title} onChange={handleChange} />
+                  </div>
+                  <ATMTextarea label="Supporting Copy" name="summary" rows={2} value={values.summary} onChange={handleChange} />
+                  {values.items.map((item, idx) => (
+                    <div key={idx} className="grid sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-line bg-ivory/40">
+                      <div className="sm:col-span-2">
+                        <ATMInput
+                          placeholder="Country"
+                          value={item.country}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], country: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <ATMInput
+                          placeholder="Title"
+                          value={item.title}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], title: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <ATMInput
+                          placeholder="Subtitle"
+                          value={item.subtitle}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], subtitle: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <ATMInput
+                          placeholder="Href"
+                          value={item.href}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], href: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-2 flex gap-1">
+                        <ATMInput
+                          placeholder="Image"
+                          value={item.image}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], image: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPickerCb(() => (url: string) => {
+                              const next = [...values.items];
+                              next[idx] = { ...next[idx], image: url };
+                              setFieldValue('items', next);
+                            })
+                          }
+                        >
+                          <ImageIcon className="h-3.5 w-3.5" />
+                        </ATMButton>
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end">
+                        <ATMButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFieldValue('items', values.items.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-danger" />
+                        </ATMButton>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="flex justify-between pt-2">
+                    <ATMButton
+                      type="button"
+                      variant="outline"
+                      leftIcon={<Plus className="h-4 w-4" />}
+                      onClick={() =>
+                        setFieldValue('items', [
+                          ...values.items,
+                          {
+                            country: 'India',
+                            title: 'New Region',
+                            subtitle: 'Curated self-drive & moto experience',
+                            image: '/images/expeditions/rajasthan-full.jpg',
+                            href: '/destinations/india',
+                          },
+                        ])
+                      }
+                    >
+                      Add Inbound Card
+                    </ATMButton>
+                    <ATMButton type="submit" isLoading={isSubmitting} leftIcon={<Save className="h-4 w-4" />}>
+                      Publish Inbound Section
+                    </ATMButton>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </div>
         </div>
       )}
 
       {/* TAB 3: PRIMARY NAVIGATION & MEGA MENU */}
       {activeTab === 'navigation' && (
-        <div className="bg-surface border border-line rounded-2xl p-6 space-y-5 shadow-xs">
+        <div className="saas-card p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-semibold text-ink">Header Navigation & Destinations Mega-Menu</h3>
@@ -822,7 +1166,7 @@ export const WebsiteBuilderPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="lg:col-span-9 bg-surface border border-line rounded-2xl p-6 shadow-xs">
+          <div className="lg:col-span-9 saas-card p-5 sm:p-6">
             {activePageEntry ? (
               <Formik
                 enableReinitialize
@@ -875,7 +1219,7 @@ export const WebsiteBuilderPage: React.FC = () => {
 
       {/* TAB 5: GALLERY & TOUR GLIMPSES */}
       {activeTab === 'gallery' && (
-        <div className="bg-surface border border-line rounded-2xl p-6 space-y-5 shadow-xs">
+        <div className="saas-card p-5 sm:p-6 space-y-5">
           <Formik
             enableReinitialize
             initialValues={{
@@ -917,7 +1261,7 @@ export const WebsiteBuilderPage: React.FC = () => {
                     <div key={idx} className="p-3 rounded-xl border border-line bg-ivory/40 space-y-2.5">
                       <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-ink/10">
                         <img
-                          src={item.src.startsWith('/') ? `${getPublicWebsiteUrl()}${item.src}` : item.src}
+                          src={resolvePublicAssetPreviewUrl(item.src)}
                           alt={item.caption}
                           className="w-full h-full object-cover"
                         />
@@ -941,6 +1285,21 @@ export const WebsiteBuilderPage: React.FC = () => {
                             setFieldValue('items', next);
                           }}
                         />
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          title="Pick Image"
+                          onClick={() =>
+                            setPickerCb(() => (url: string) => {
+                              const next = [...values.items];
+                              next[idx] = { ...next[idx], src: url };
+                              setFieldValue('items', next);
+                            })
+                          }
+                        >
+                          <ImageIcon className="h-3.5 w-3.5" />
+                        </ATMButton>
                         <ATMButton
                           variant="ghost"
                           size="sm"
@@ -980,6 +1339,236 @@ export const WebsiteBuilderPage: React.FC = () => {
           </Formik>
         </div>
       )}
+
+      {activeTab === 'gallery' && (
+        <div className="saas-card p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 className="text-base font-semibold text-ink">Catch a Glimpse Presentation Deck</h3>
+            <p className="text-xs text-muted">Slides shown when visitors click &ldquo;Catch a Glimpse Deck&rdquo; on the Homepage.</p>
+          </div>
+          <Formik
+            enableReinitialize
+            initialValues={{ items: glimpseDeckList }}
+            onSubmit={async (values, { setSubmitting }) => {
+              try {
+                await saveCmsSection(
+                  glimpseDeckEntry,
+                  { contentType: 'HomepageSection', slug: 'home-glimpse-deck', displayOrder: 6 },
+                  {
+                    title: 'Catch a Glimpse Presentation Deck',
+                    subtitle: 'Our Expeditions Presentation',
+                    metadataJson: JSON.stringify(values.items),
+                  }
+                );
+                toast.success('Glimpse presentation deck published.');
+              } catch (err) {
+                toast.error(extractApiError(err).message);
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+          >
+            {({ values, setFieldValue, isSubmitting }) => (
+              <Form className="space-y-4">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {values.items.map((slide, idx) => (
+                    <div key={idx} className="p-3 rounded-xl border border-line bg-ivory/40 space-y-2">
+                      <div className="relative aspect-[16/9] rounded-lg overflow-hidden bg-ink/10">
+                        <img src={resolvePublicAssetPreviewUrl(slide.src)} alt={slide.title} className="w-full h-full object-cover" />
+                      </div>
+                      <ATMInput
+                        placeholder="Slide Title"
+                        value={slide.title}
+                        onChange={(e) => {
+                          const next = [...values.items];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setFieldValue('items', next);
+                        }}
+                      />
+                      <div className="flex gap-1.5">
+                        <ATMInput
+                          placeholder="Image URL"
+                          value={slide.src}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], src: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPickerCb(() => (url: string) => {
+                              const next = [...values.items];
+                              next[idx] = { ...next[idx], src: url };
+                              setFieldValue('items', next);
+                            })
+                          }
+                        >
+                          <ImageIcon className="h-3.5 w-3.5" />
+                        </ATMButton>
+                        <ATMButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFieldValue('items', values.items.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-danger" />
+                        </ATMButton>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between pt-2">
+                  <ATMButton
+                    type="button"
+                    variant="outline"
+                    leftIcon={<Plus className="h-4 w-4" />}
+                    onClick={() =>
+                      setFieldValue('items', [
+                        ...values.items,
+                        { src: '/images/gallery/deck-2.jpg', title: `Travelinkedd Expeditions — Slide ${values.items.length + 1}` },
+                      ])
+                    }
+                  >
+                    Add Deck Slide
+                  </ATMButton>
+                  <ATMButton type="submit" isLoading={isSubmitting} leftIcon={<Save className="h-4 w-4" />}>
+                    Publish Presentation Deck
+                  </ATMButton>
+                </div>
+              </Form>
+            )}
+          </Formik>
+        </div>
+      )}
+
+      {activeTab === 'gallery' && (
+        <div className="saas-card p-5 sm:p-6 space-y-5">
+          <div>
+            <h3 className="text-base font-semibold text-ink">Travel Memories — Past Convoys Archive</h3>
+            <p className="text-xs text-muted">Controls the past expedition cards shown on /travel-memories.</p>
+          </div>
+          <Formik
+            enableReinitialize
+            initialValues={{
+              title: memoriesEntry?.title || 'Inspiring Stories & Travel Memories',
+              subtitle: memoriesEntry?.subtitle || 'Travelinkedd Expeditions',
+              summary: memoriesEntry?.summary || '',
+              items: memoriesList,
+            }}
+            onSubmit={async (values, { setSubmitting }) => {
+              try {
+                await saveCmsSection(
+                  memoriesEntry,
+                  { contentType: 'HomepageSection', slug: 'home-travel-memories', displayOrder: 7 },
+                  {
+                    title: values.title,
+                    subtitle: values.subtitle,
+                    summary: values.summary,
+                    metadataJson: JSON.stringify(values.items),
+                  }
+                );
+                toast.success('Travel Memories past expeditions published.');
+              } catch (err) {
+                toast.error(extractApiError(err).message);
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+          >
+            {({ values, handleChange, setFieldValue, isSubmitting }) => (
+              <Form className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <ATMTextField label="Page Eyebrow" name="subtitle" value={values.subtitle} onChange={handleChange} />
+                  <ATMTextField label="Page Heading" name="title" value={values.title} onChange={handleChange} />
+                </div>
+                <ATMTextarea label="Page Description" name="summary" rows={2} value={values.summary} onChange={handleChange} />
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {values.items.map((item, idx) => (
+                    <div key={idx} className="p-3 rounded-xl border border-line bg-ivory/40 space-y-2">
+                      <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-ink/10">
+                        <img src={resolvePublicAssetPreviewUrl(item.image)} alt={item.title} className="w-full h-full object-cover" />
+                      </div>
+                      <ATMInput
+                        placeholder="Past Trip Title"
+                        value={item.title}
+                        onChange={(e) => {
+                          const next = [...values.items];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setFieldValue('items', next);
+                        }}
+                      />
+                      <div className="flex gap-1">
+                        <ATMInput
+                          placeholder="Image URL"
+                          value={item.image}
+                          onChange={(e) => {
+                            const next = [...values.items];
+                            next[idx] = { ...next[idx], image: e.target.value };
+                            setFieldValue('items', next);
+                          }}
+                        />
+                        <ATMButton
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setPickerCb(() => (url: string) => {
+                              const next = [...values.items];
+                              next[idx] = { ...next[idx], image: url };
+                              setFieldValue('items', next);
+                            })
+                          }
+                        >
+                          <ImageIcon className="h-3.5 w-3.5" />
+                        </ATMButton>
+                        <ATMButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setFieldValue('items', values.items.filter((_, i) => i !== idx))}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-danger" />
+                        </ATMButton>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between pt-2">
+                  <ATMButton
+                    type="button"
+                    variant="outline"
+                    leftIcon={<Plus className="h-4 w-4" />}
+                    onClick={() =>
+                      setFieldValue('items', [
+                        ...values.items,
+                        { title: 'New Expedition Memory', image: '/images/gallery/exp-1.webp' },
+                      ])
+                    }
+                  >
+                    Add Memory Card
+                  </ATMButton>
+                  <ATMButton type="submit" isLoading={isSubmitting} leftIcon={<Save className="h-4 w-4" />}>
+                    Publish Travel Memories
+                  </ATMButton>
+                </div>
+              </Form>
+            )}
+          </Formik>
+        </div>
+      )}
+
+      <MediaPickerModal
+        open={Boolean(pickerCb)}
+        onClose={() => setPickerCb(null)}
+        uploadCategory="hero"
+        onSelect={(url) => {
+          if (pickerCb) pickerCb(url);
+        }}
+      />
     </div>
   );
 };

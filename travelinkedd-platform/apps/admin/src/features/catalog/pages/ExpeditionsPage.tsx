@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, Compass, Copy, Edit2, ExternalLink, History, ListChecks, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Compass, Copy, Edit2, ExternalLink, History, Image as ImageIcon, ListChecks, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -15,13 +15,14 @@ import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMDrawer } from '@/components/atoms/ATMDrawer';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
+import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { extractApiError } from '@/utils/apiError';
 import {
   getPublicExpeditionUrl,
-  getPublicWebsiteUrl,
   parseJsonStringList,
+  resolvePublicAssetPreviewUrl,
   toJsonStringList,
   triggerWebsiteRevalidate,
 } from '@/utils/websiteSync';
@@ -70,6 +71,7 @@ export const ExpeditionsPage: React.FC = () => {
   const [itineraryExp, setItineraryExp] = useState<ExpeditionDto | null>(null);
   const [editingDay, setEditingDay] = useState<ItineraryDayDto | null>(null);
   const [versionsExp, setVersionsExp] = useState<ExpeditionDto | null>(null);
+  const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
   const { data: expRes, isLoading } = useGetExpeditionsQuery({
     page,
@@ -123,7 +125,7 @@ export const ExpeditionsPage: React.FC = () => {
         header: 'Expedition',
         cell: ({ row }) => {
           const hero = row.original.heroImageUrl;
-          const thumbSrc = hero ? (hero.startsWith('/') ? `${getPublicWebsiteUrl()}${hero}` : hero) : '';
+          const thumbSrc = hero ? resolvePublicAssetPreviewUrl(hero) : '';
           return (
             <div className="flex items-center gap-3">
               <div className="h-10 w-14 rounded-lg bg-ivory border border-line overflow-hidden shrink-0 flex items-center justify-center">
@@ -365,6 +367,11 @@ export const ExpeditionsPage: React.FC = () => {
             isPriceOnRequest: editingExp?.isPriceOnRequest ?? true,
             accommodationInfo: editingExp?.accommodationInfo ?? '',
             transportationInfo: editingExp?.transportationInfo ?? '',
+            terrain: editingExp?.terrain ?? '',
+            maxAltitude: editingExp?.maxAltitude ?? '',
+            weather: editingExp?.weather ?? '',
+            mealsInfo: editingExp?.mealsInfo ?? '',
+            categoryTags: parseJsonStringList(editingExp?.categoryTagsJson),
             highlightsText: parseJsonStringList(editingExp?.highlightsJson).join('\n'),
             inclusionsText: parseJsonStringList(editingExp?.inclusionsJson).join('\n'),
             exclusionsText: parseJsonStringList(editingExp?.exclusionsJson).join('\n'),
@@ -376,7 +383,7 @@ export const ExpeditionsPage: React.FC = () => {
           validationSchema={expeditionSchema}
           onSubmit={async (values, { setSubmitting }) => {
             try {
-              const { highlightsText, inclusionsText, exclusionsText, galleryText, ...rest } = values;
+              const { highlightsText, inclusionsText, exclusionsText, galleryText, categoryTags, ...rest } = values;
               const payload = {
                 ...rest,
                 distanceKm: values.distanceKm ? Number(values.distanceKm) : null,
@@ -387,6 +394,7 @@ export const ExpeditionsPage: React.FC = () => {
                 inclusionsJson: toJsonStringList(inclusionsText) ?? undefined,
                 exclusionsJson: toJsonStringList(exclusionsText) ?? undefined,
                 galleryJson: toJsonStringList(galleryText) ?? undefined,
+                categoryTagsJson: categoryTags.length > 0 ? JSON.stringify(categoryTags) : undefined,
               };
               if (editingExp) {
                 await updateExp({ id: editingExp.id, body: payload }).unwrap();
@@ -508,22 +516,89 @@ export const ExpeditionsPage: React.FC = () => {
                 )}
               </div>
 
+              <div className="p-3 rounded-xl border border-line bg-ivory/40 space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  Website Filter Tags (Show tour in multiple Website category tabs)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'].map((tag) => {
+                    const active = values.categoryTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() =>
+                          setFieldValue(
+                            'categoryTags',
+                            active ? values.categoryTags.filter((t) => t !== tag) : [...values.categoryTags, tag]
+                          )
+                        }
+                        className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                          active
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-surface border-line text-muted hover:text-ink'
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid sm:grid-cols-2 gap-4">
                 <ATMTextField label="Best Season" name="bestSeason" value={values.bestSeason} onChange={handleChange} placeholder="e.g. May to October" />
-                <ATMTextField label="Hero Image URL" name="heroImageUrl" value={values.heroImageUrl} onChange={handleChange} placeholder="/images/expeditions/..." />
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <ATMTextField label="Hero Image URL" name="heroImageUrl" value={values.heroImageUrl} onChange={handleChange} placeholder="/images/expeditions/..." />
+                  </div>
+                  <ATMButton
+                    type="button"
+                    variant="outline"
+                    leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                    onClick={() => setPickerCb(() => (url: string) => setFieldValue('heroImageUrl', url))}
+                  >
+                    Pick
+                  </ATMButton>
+                </div>
               </div>
 
               <ATMTextarea label="Short Description" name="shortDescription" rows={2} value={values.shortDescription} onChange={handleChange} />
               <ATMTextarea label="Detailed Overview" name="detailedDescription" rows={3} value={values.detailedDescription} onChange={handleChange} />
 
               <div className="grid sm:grid-cols-2 gap-4">
+                <ATMTextField label="Terrain Profile" name="terrain" value={values.terrain} onChange={handleChange} placeholder="e.g. High-altitude Himalayan passes & gravel" />
+                <ATMTextField label="Max Altitude" name="maxAltitude" value={values.maxAltitude} onChange={handleChange} placeholder="e.g. 5,359m (Khardung La)" />
+                <ATMTextField label="Weather Info" name="weather" value={values.weather} onChange={handleChange} placeholder="e.g. Max 21°C / Min 10°C" />
+                <ATMTextField label="Meals Info" name="mealsInfo" value={values.mealsInfo} onChange={handleChange} placeholder="e.g. All meals included as per itinerary" />
                 <ATMTextField label="Accommodation Info" name="accommodationInfo" value={values.accommodationInfo} onChange={handleChange} />
                 <ATMTextField label="Transportation / Backup Info" name="transportationInfo" value={values.transportationInfo} onChange={handleChange} />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <ATMTextarea label="Highlights (one per line)" name="highlightsText" rows={4} value={values.highlightsText} onChange={handleChange} />
-                <ATMTextarea label="Gallery Image Paths (one per line)" name="galleryText" rows={4} value={values.galleryText} onChange={handleChange} />
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-ink">Gallery Image Paths (one per line)</span>
+                    <ATMButton
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                      onClick={() =>
+                        setPickerCb(() => (url: string) =>
+                          setFieldValue(
+                            'galleryText',
+                            values.galleryText ? `${values.galleryText}\n${url}` : url
+                          )
+                        )
+                      }
+                    >
+                      + Append Image
+                    </ATMButton>
+                  </div>
+                  <ATMTextarea name="galleryText" rows={4} value={values.galleryText} onChange={handleChange} />
+                </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -760,6 +835,15 @@ export const ExpeditionsPage: React.FC = () => {
           } catch (err) {
             toast.error(extractApiError(err).message);
           }
+        }}
+      />
+
+      <MediaPickerModal
+        open={Boolean(pickerCb)}
+        onClose={() => setPickerCb(null)}
+        uploadCategory="expedition"
+        onSelect={(url) => {
+          if (pickerCb) pickerCb(url);
         }}
       />
     </div>

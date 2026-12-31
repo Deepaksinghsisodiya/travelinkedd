@@ -28,19 +28,26 @@ import type { CustomerDto } from '@/types/bookingFinance';
 export const CustomersPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerDto | null>(null);
   const [inspecting, setInspecting] = useState<CustomerDto | null>(null);
 
   const accessToken = useAppSelector((s) => s.auth.accessToken);
-  const { data, isLoading } = useGetCustomersQuery({ page, pageSize: 20, search });
+  const { data, isLoading } = useGetCustomersQuery({
+    page,
+    pageSize: 20,
+    search,
+    source: sourceFilter || undefined,
+  });
   const [createCustomer] = useCreateCustomerMutation();
   const [updateCustomer] = useUpdateCustomerMutation();
 
   const handleExportCsv = async () => {
     try {
       const base = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-      const resp = await fetch(`${base}/customers/export`, {
+      const qs = sourceFilter ? `?source=${encodeURIComponent(sourceFilter)}` : '';
+      const resp = await fetch(`${base}/customers/export${qs}`, {
         headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       });
       if (!resp.ok) throw new Error('Export unauthorized or failed.');
@@ -48,7 +55,9 @@ export const CustomersPage: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'travelinkedd-customers.csv';
+      a.download = sourceFilter
+        ? `travelinkedd-${sourceFilter.toLowerCase()}.csv`
+        : 'travelinkedd-customers.csv';
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Customer CSV downloaded.');
@@ -86,6 +95,11 @@ export const CustomersPage: React.FC = () => {
         cell: ({ row }) => (
           <div className="flex flex-wrap items-center gap-1.5">
             <ATMBadge>{row.original.preferredCurrency}</ATMBadge>
+            {row.original.source && (
+              <ATMBadge variant={row.original.source === 'Newsletter' ? 'info' : 'default'}>
+                {row.original.source}
+              </ATMBadge>
+            )}
             {row.original.consentRecordedAtUtc && (
               <ATMBadge variant="success" dot>
                 Consent
@@ -156,7 +170,31 @@ export const CustomersPage: React.FC = () => {
         }
       />
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5 bg-surface border border-line rounded-xl p-1">
+          {[
+            { value: '', label: 'All Contacts' },
+            { value: 'Newsletter', label: 'Newsletter Subscribers' },
+            { value: 'Website', label: 'Website Enquiries' },
+            { value: 'WebsiteBookingForm', label: 'Booking Requests' },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => {
+                setSourceFilter(opt.value);
+                setPage(1);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                sourceFilter === opt.value
+                  ? 'bg-primary text-white'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
         <div className="w-full sm:w-72">
           <ATMInput
             placeholder="Search name, email, country..."
@@ -255,8 +293,8 @@ export const CustomersPage: React.FC = () => {
         subtitle={inspecting?.email}
       >
         {inspecting && (
-          <div className="space-y-5 text-sm">
-            <div className="p-4 rounded-2xl border border-line bg-ivory/60 space-y-2.5 text-xs">
+          <div className="space-y-4 text-sm">
+            <div className="p-4 rounded-lg border border-line bg-ivory/70 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <ATMBadge variant={inspecting.consentRecordedAtUtc ? 'success' : 'warning'} dot>
                   {inspecting.consentRecordedAtUtc ? 'Privacy Consent Verified' : 'Consent Pending'}
@@ -271,7 +309,7 @@ export const CustomersPage: React.FC = () => {
               <p><span className="text-muted">Source:</span> {inspecting.source || '—'}</p>
             </div>
 
-            <div className="p-4 rounded-2xl border border-line bg-surface space-y-1.5 text-xs">
+            <div className="p-4 rounded-lg border border-line bg-surface space-y-1.5 text-xs">
               <p className="font-semibold text-ink flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-primary" />
                 Emergency Contact
@@ -282,7 +320,7 @@ export const CustomersPage: React.FC = () => {
             </div>
 
             {inspecting.notes && (
-              <div className="p-4 rounded-2xl border border-line bg-surface space-y-1 text-xs">
+              <div className="p-4 rounded-lg border border-line bg-surface space-y-1 text-xs">
                 <p className="font-semibold uppercase text-muted">Internal Notes</p>
                 <p className="text-ink leading-relaxed">{inspecting.notes}</p>
               </div>

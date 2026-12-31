@@ -1,12 +1,13 @@
 import React, { Suspense } from 'react';
 import { Metadata } from 'next';
+import Image from 'next/image';
 import { Mail, MapPin, Phone, MessageCircle } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
-import { SectionHeading } from '@/components/shared/SectionHeading';
+import { PageBanner } from '@/components/shared/PageBanner';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
-import { formatWhatsAppUrl } from '@/lib/utils';
+import { formatWhatsAppUrl, isDynamicMediaUrl } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -23,76 +24,176 @@ async function LiveContactContent() {
   );
 
   return (
-    <div className="pt-36 pb-24 bg-[#F8F6F1]">
-      <Container className="space-y-16">
-        <SectionHeading
-          eyebrow="Get in Touch"
-          title="Let Us Plan Your Travel Experience"
-          description="Reach out for upcoming batch availability, custom private itineraries, corporate offsites, or motorcycle/4x4 rental queries."
-        />
+    <div className="bg-[#FAF8F4]">
+      <PageBanner
+        image="/images/hero/banner-3.webp"
+        imageAlt="Travelinkedd expedition convoy"
+        eyebrow="Get in Touch"
+        title="Let Us Plan Your Travel Experience"
+        description="Reach out for upcoming 2027 batch availability, custom private itineraries, corporate offsites, or motorcycle and 4×4 rental queries."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact Us' }]}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#DDD6C9] p-6 sm:p-10">
-            <h2 className="font-display text-2xl font-medium mb-6">Send an Enquiry</h2>
-            <EnquiryForm />
-          </div>
-
-          <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-[#14241B] text-[#F8F6F1] p-8 space-y-5">
-              <p className="text-xs font-semibold tracking-[0.2em] uppercase text-[#D9922B]">
-                Contact Information
+      {/* 3-Column Quick Direct Desk Strip */}
+      <div className="bg-white border-b border-[#E8E2D9]">
+        <Container className="py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          <a
+            href={`tel:${brand.contact.phone}`}
+            className="flex items-center gap-3.5 group min-w-0"
+          >
+            <span className="h-10 w-10 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] flex items-center justify-center text-[#D45526] shrink-0 group-hover:bg-[#D45526] group-hover:text-white transition-colors">
+              <Phone className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
+                New Delhi Desk
               </p>
-              <h3 className="font-display text-2xl font-medium">
-                {brand.founder.name} ({brand.founder.alias})
-              </h3>
-              <div className="space-y-3 text-sm text-[#F8F6F1]/80">
-                <p className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-[#D9922B] shrink-0" />
-                  <a href={`tel:${brand.contact.phone}`} className="hover:text-white">
-                    {brand.contact.phone}
-                  </a>
-                </p>
-                <p className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-[#D9922B] shrink-0" />
-                  <a href={`mailto:${brand.contact.email}`} className="hover:text-white">
-                    {brand.contact.email} / {brand.contact.supportEmail}
-                  </a>
-                </p>
-                <p className="flex items-start gap-3">
-                  <MapPin className="h-4 w-4 text-[#D9922B] shrink-0 mt-1" />
-                  <span>{brand.contact.address}</span>
-                </p>
-              </div>
-              <a
-                href={waIndia}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#C85A28] hover:bg-[#AD491D] text-white px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Chat on WhatsApp
-              </a>
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#D45526] truncate">
+                {brand.contact.phone}
+              </p>
+            </div>
+          </a>
+
+          <a
+            href={waIndia}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3.5 group min-w-0"
+          >
+            <span className="h-10 w-10 rounded-full bg-[#1B7A43]/10 border border-[#1B7A43]/25 flex items-center justify-center text-[#156336] shrink-0 group-hover:bg-[#1B7A43] group-hover:text-white transition-colors">
+              <MessageCircle className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
+                WhatsApp Support
+              </p>
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#156336] truncate">
+                Chat Directly on WhatsApp
+              </p>
+            </div>
+          </a>
+
+          <a
+            href={`mailto:${brand.contact.email}`}
+            className="flex items-center gap-3.5 group min-w-0"
+          >
+            <span className="h-10 w-10 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] flex items-center justify-center text-[#D45526] shrink-0 group-hover:bg-[#D45526] group-hover:text-white transition-colors">
+              <Mail className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
+                Email Desk
+              </p>
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#D45526] truncate">
+                {brand.contact.email}
+              </p>
+            </div>
+          </a>
+        </Container>
+      </div>
+
+      <section className="py-8 sm:py-12 lg:py-14">
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-7 bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)]">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17] mb-2">
+                Send an Enquiry
+              </h2>
+              <p className="text-sm text-[#525E58] mb-6">
+                Tell us your preferred expedition, dates, and group size. Our team responds directly with itinerary details.
+              </p>
+              <EnquiryForm />
             </div>
 
-            <div className="bg-white border border-[#DDD6C9] p-6 space-y-4">
-              <h3 className="font-display text-lg font-medium">International Representatives</h3>
-              <div className="divide-y divide-[#DDD6C9]/60 text-sm">
-                {site.associates.slice(1).map((a) => (
-                  <div key={a.id} className="py-2.5 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-[#141714]">{a.name}</p>
-                      <p className="text-xs text-[#525852]">
-                        {[a.city, a.country].filter(Boolean).join(', ')}
-                      </p>
-                    </div>
-                    <span className="text-xs text-[#C85A28] font-medium">{a.phone}</span>
-                  </div>
-                ))}
+            <aside className="lg:col-span-5 space-y-6">
+              <div className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-7 space-y-5">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
+                    Registered Office
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold text-white mt-1">
+                    {brand.founder.name} ({brand.founder.alias})
+                  </h3>
+                  <p className="text-xs text-white/65 mt-0.5">
+                    {brand.legalName} • GST No. {brand.gstNumber}
+                  </p>
+                </div>
+
+                <div className="space-y-3 text-sm text-white/85">
+                  <p className="flex items-center gap-3">
+                    <Phone className="h-4 w-4 text-[#E2A23B] shrink-0" />
+                    <a href={`tel:${brand.contact.phone}`} className="hover:text-white transition-colors">
+                      {brand.contact.phone}
+                    </a>
+                  </p>
+                  <p className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-[#E2A23B] shrink-0" />
+                    <a href={`mailto:${brand.contact.email}`} className="hover:text-white transition-colors break-all">
+                      {brand.contact.email} / {brand.contact.supportEmail}
+                    </a>
+                  </p>
+                  <p className="flex items-start gap-3">
+                    <MapPin className="h-4 w-4 text-[#E2A23B] shrink-0 mt-1" />
+                    <span className="break-words">{brand.contact.address}</span>
+                  </p>
+                </div>
+
+                <a
+                  href={waIndia}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Chat on WhatsApp
+                </a>
               </div>
-            </div>
-          </aside>
-        </div>
-      </Container>
+
+              <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
+                <h3 className="font-display text-lg font-semibold text-[#121A17]">
+                  International Representatives
+                </h3>
+                <div className="divide-y divide-[#E8E2D9] text-sm">
+                  {site.associates.slice(1).map((a) => (
+                    <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[#0E1C17] border border-[#E8E2D9]">
+                          {a.image ? (
+                            <Image
+                              src={a.image}
+                              alt={a.name}
+                              fill
+                              unoptimized={isDynamicMediaUrl(a.image)}
+                              sizes="40px"
+                              className="object-cover object-top"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white">
+                              {a.name.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#121A17] truncate">{a.name}</p>
+                          <p className="text-xs text-[#525E58]">
+                            {[a.city, a.country].filter(Boolean).join(', ')}
+                          </p>
+                        </div>
+                      </div>
+                      <a
+                        href={`tel:${a.phone.replace(/[^+\d]/g, '')}`}
+                        className="text-xs text-[#D45526] hover:text-[#121A17] font-semibold transition-colors shrink-0"
+                      >
+                        {a.phone}
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 }
@@ -102,11 +203,13 @@ export default function ContactPage() {
   return (
     <Suspense
       fallback={
-        <div className="pt-36 pb-24 bg-[#F8F6F1]">
-          <Container>
-            <SectionHeading eyebrow="Get in Touch" title="Let Us Plan Your Travel Experience" />
-          </Container>
-        </div>
+        <PageBanner
+          image="/images/hero/banner-3.webp"
+          imageAlt="Contact Travelinkedd"
+          eyebrow="Get in Touch"
+          title="Let Us Plan Your Travel Experience"
+          breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact Us' }]}
+        />
       }
     >
       <LiveContactContent />

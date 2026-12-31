@@ -1,0 +1,46 @@
+export interface CuratedSiteAsset {
+  path: string;
+  label: string;
+  group: 'Expeditions' | 'Destinations' | 'Hero' | 'Gallery' | 'Team & Brand';
+}
+
+export const CURATED_SITE_ASSETS: CuratedSiteAsset[] = [
+  { path: '/images/hero/banner-3.webp', label: 'Himalayan Riders Banner', group: 'Hero' },
+  { path: '/images/hero/banner-4.webp', label: 'Tibet 4x4 Overland Banner', group: 'Hero' },
+  { path: '/images/hero/ladakh-hero.jpg', label: 'Ladakh Hero View', group: 'Hero' },
+  { path: '/images/hero/himalaya-trek.jpg', label: 'Himalaya Film Poster', group: 'Hero' },
+  { path: '/images/hero/intro-expeditions.png', label: 'About Travelinkedd Intro', group: 'Hero' },
+  { path: '/images/hero/dsc1903.jpg', label: 'High-Altitude Convoy', group: 'Hero' },
+  { path: '/images/expeditions/ladakh.jpg', label: 'Ladakh Expedition', group: 'Expeditions' },
+  { path: '/images/expeditions/khardungla.jpg', label: 'Khardung La Pass', group: 'Expeditions' },
+  { path: '/images/expeditions/pangong.jpg', label: 'Pangong Tso', group: 'Expeditions' },
+  { path: '/images/expeditions/spiti-drone.jpg', label: 'Spiti Valley Aerial', group: 'Expeditions' },
+  { path: '/images/expeditions/zanskar-full.jpg', label: 'Zanskar Valley', group: 'Expeditions' },
+  { path: '/images/expeditions/sikkim-full.jpg', label: 'Sikkim Luxury Moto', group: 'Expeditions' },
+  { path: '/images/expeditions/bhutan.jpg', label: 'Bhutan Mountain Pass', group: 'Expeditions' },
+  { path: '/images/expeditions/mustang-real.jpg', label: 'Upper Mustang Trail', group: 'Expeditions' },
+  { path: '/images/expeditions/manang-real.jpg', label: 'Manang Valley', group: 'Expeditions' },
+  { path: '/images/expeditions/ebc-real.jpg', label: 'Everest Base Camp', group: 'Expeditions' },
+  { path: '/images/expeditions/tibet-real.jpg', label: 'Tibet Plateau', group: 'Expeditions' },
+  { path: '/images/expeditions/kyrgyzstan-clean.png', label: 'Kyrgyzstan Winter 4x4', group: 'Expeditions' },
+  { path: '/images/expeditions/mongolia-real.jpg', label: 'Mongolia Steppe', group: 'Expeditions' },
+  { path: '/images/expeditions/rajasthan-full.jpg', label: 'Rajasthan Heritage', group: 'Destinations' },
+  { path: '/images/destinations/kerala-munnar.jpg', label: 'Kerala Munnar', group: 'Destinations' },
+  { path: '/images/gallery/exp-1.webp', label: 'Expedition Group 1', group: 'Gallery' },
+  { path: '/images/gallery/exp-2.webp', label: 'Mountain Convoy Stop', group: 'Gallery' },
+  { path: '/images/gallery/exp-3.webp', label: 'Riders on Pass', group: 'Gallery' },
+  { path: '/images/gallery/exp-4.webp', label: 'Trans-Himalayan Highway', group: 'Gallery' },
+  { path: '/images/gallery/exp-5.webp', label: 'Winter Spiti 2.0 Convoy', group: 'Gallery' },
+  { path: '/images/gallery/exp-6.webp', label: 'Snow Pass', group: 'Gallery' },
+  { path: '/images/gallery/exp-7.webp', label: 'Camp Moments', group: 'Gallery' },
+  { path: '/images/gallery/exp-8.webp', label: 'Overland Trail', group: 'Gallery' },
+  { path: '/images/gallery/muktinath-peaks.png', label: 'Muktinath Peaks', group: 'Gallery' },
+  { path: '/images/founder/arpan-portrait.jpg', label: 'Arpan Dasgupta (ADG)', group: 'Team & Brand' },
+  { path: '/images/logo/logo-travelinkedd.svg', label: 'Travelinkedd Logo SVG', group: 'Team & Brand' },
+  { path: '/images/team/aditya-uk.jpg', label: 'Aditya (UK)', group: 'Team & Brand' },
+  { path: '/images/team/ashish-nl.png', label: 'Ashish Kumaar (NL)', group: 'Team & Brand' },
+  { path: '/images/team/avinash-nz.png', label: 'Avinash (NZ)', group: 'Team & Brand' },
+  { path: '/images/team/jags-usa.jpg', label: 'Jags (USA)', group: 'Team & Brand' },
+  { path: '/images/team/shariq-au.png', label: 'Shariq Martin (AU)', group: 'Team & Brand' },
+  { path: '/images/team/aayush-nepal.png', label: 'Aayush Gurung (Nepal)', group: 'Team & Brand' },
+];

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Formik, Form } from 'formik';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { toast } from 'sonner';
 import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMButton } from '@/components/atoms/ATMButton';
@@ -19,12 +19,11 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-semibold mb-1">
-          <ShieldCheck className="h-3.5 w-3.5" />
+      <div className="space-y-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
           Staff Authentication
-        </div>
-        <h1 className="text-2xl font-semibold text-ink tracking-tight">Sign in to Admin</h1>
+        </p>
+        <h1 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight">Sign in to Admin</h1>
         <p className="text-sm text-muted">
           Enter your Travelinkedd staff credentials to access Operations &amp; Website Studio.
         </p>
@@ -33,7 +32,7 @@ export const LoginPage: React.FC = () => {
       {authError && (
         <div
           role="alert"
-          className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-xs font-medium text-danger"
+          className="rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-xs font-medium text-danger"
         >
           {authError}
         </div>

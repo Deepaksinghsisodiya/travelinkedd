@@ -10,8 +10,8 @@ export const ATMInput = React.forwardRef<HTMLInputElement, ATMInputProps>(
     <input
       ref={ref}
       className={cn(
-        'w-full h-10 rounded-xl border bg-surface px-3.5 text-sm text-ink placeholder:text-muted/65 transition-all focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-ivory disabled:cursor-not-allowed',
-        hasError ? 'border-danger focus:border-danger focus:ring-danger/20' : 'border-line hover:border-ink/25',
+        'w-full h-9 rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-muted/65 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary disabled:bg-ivory disabled:cursor-not-allowed',
+        hasError ? 'border-danger focus:border-danger focus:ring-danger/20' : 'border-line hover:border-ink/30',
         className
       )}
       {...props}

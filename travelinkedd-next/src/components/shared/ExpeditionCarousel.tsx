@@ -45,7 +45,7 @@ export function ExpeditionCarousel({ children, className }: ExpeditionCarouselPr
           onClick={() => emblaApi?.scrollPrev()}
           disabled={!canPrev}
           aria-label="Previous slide"
-          className="p-2.5 border border-[#DDD6C9] bg-white text-[#141714] hover:border-[#D47422] hover:text-[#D47422] disabled:opacity-35 transition-colors cursor-pointer"
+          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E8E2D9] bg-white text-[#121A17] shadow-xs hover:bg-[#D45526] hover:border-[#D45526] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -54,18 +54,18 @@ export function ExpeditionCarousel({ children, className }: ExpeditionCarouselPr
           onClick={() => emblaApi?.scrollNext()}
           disabled={!canNext}
           aria-label="Next slide"
-          className="p-2.5 border border-[#DDD6C9] bg-white text-[#141714] hover:border-[#D47422] hover:text-[#D47422] disabled:opacity-35 transition-colors cursor-pointer"
+          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E8E2D9] bg-white text-[#121A17] shadow-xs hover:bg-[#D45526] hover:border-[#D45526] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
 
       <div ref={emblaRef} className="overflow-hidden cursor-grab active:cursor-grabbing">
-        <div className="flex gap-5">
+        <div className="flex gap-3 sm:gap-5">
           {children.map((child, idx) => (
             <div
               key={idx}
-              className="flex-[0_0_82%] sm:flex-[0_0_46%] lg:flex-[0_0_24%] min-w-0"
+              className="flex-[0_0_82%] min-[400px]:flex-[0_0_76%] sm:flex-[0_0_48%] md:flex-[0_0_38%] lg:flex-[0_0_24%] min-w-0"
             >
               {child}
             </div>

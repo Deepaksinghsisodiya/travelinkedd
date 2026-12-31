@@ -95,7 +95,7 @@ export const CouponsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Coupons & Promotions"
-        subtitle="Server-validated promotion codes with usage ceilings and expedition restrictions."
+        subtitle="Internal promo codes used in Admin manual bookings & custom quotations (public website follows Enquire Now / bank transfer reservations)."
         actions={
           <ATMButton
             leftIcon={<Plus className="h-4 w-4" />}

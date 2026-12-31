@@ -25,9 +25,9 @@ const variantStyles: Record<NonNullable<ATMButtonProps['variant']>, string> = {
 };
 
 const sizeStyles: Record<NonNullable<ATMButtonProps['size']>, string> = {
-  sm: 'h-8 px-3 text-xs rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-xl',
-  lg: 'h-11 px-5 text-sm rounded-xl',
+  sm: 'h-8 px-3 text-xs rounded-md',
+  md: 'h-9 px-3.5 text-sm rounded-lg',
+  lg: 'h-10 px-4 text-sm rounded-lg',
 };
 
 export const ATMButton: React.FC<ATMButtonProps> = ({

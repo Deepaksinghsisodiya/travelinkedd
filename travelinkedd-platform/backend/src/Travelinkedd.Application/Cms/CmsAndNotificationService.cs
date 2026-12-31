@@ -54,7 +54,8 @@ public sealed record MediaFileDto(
     string? AltText,
     string? Caption,
     bool IsPrivate,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string? PublicUrl = null);
 
 public sealed record NotificationTemplateDto(Guid Id, string TemplateKey, string Channel, string Subject, string BodyTemplate, bool IsActive);
 public sealed record UpsertNotificationTemplateRequest(string Subject, string BodyTemplate, bool IsActive);
@@ -345,5 +346,5 @@ public sealed class CmsAndNotificationService(
     }
 
     private static CmsEntryDto MapCms(CmsEntry c) => new(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson, c.SeoTitle, c.SeoDescription, c.CanonicalUrl, c.Status, c.ScheduledPublishAtUtc, c.PublishedAtUtc, c.DisplayOrder, c.VersionNumber);
-    private static MediaFileDto MapMedia(MediaFile m) => new(m.Id, m.FolderId, m.FileName, m.ContentType, m.SizeBytes, m.Sha256Hash, m.Category, m.AltText, m.Caption, m.IsPrivate, m.CreatedAtUtc);
+    private static MediaFileDto MapMedia(MediaFile m) => new(m.Id, m.FolderId, m.FileName, m.ContentType, m.SizeBytes, m.Sha256Hash, m.Category, m.AltText, m.Caption, m.IsPrivate, m.CreatedAtUtc, m.IsPrivate ? null : $"/api/v1/public/media/{m.Id}");
 }

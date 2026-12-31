@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Edit2, Plus, Trash2 } from 'lucide-react';
+import { Edit2, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -14,8 +14,9 @@ import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
+import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { extractApiError } from '@/utils/apiError';
-import { triggerWebsiteRevalidate } from '@/utils/websiteSync';
+import { resolvePublicAssetPreviewUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import {
   useCreateTeamMemberMutation,
   useDeleteTeamMemberMutation,
@@ -36,6 +37,7 @@ export const TeamPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<EmployeeDto | null>(null);
   const [deleting, setDeleting] = useState<EmployeeDto | null>(null);
+  const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
   const { data, isLoading } = useGetTeamQuery();
   const [createMember] = useCreateTeamMemberMutation();
@@ -60,8 +62,16 @@ export const TeamPage: React.FC = () => {
         header: 'Team Member',
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center shrink-0">
-              {row.original.fullName.slice(0, 2).toUpperCase()}
+            <div className="h-9 w-9 rounded-full bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+              {row.original.imageUrl ? (
+                <img
+                  src={resolvePublicAssetPreviewUrl(row.original.imageUrl)}
+                  alt={row.original.fullName}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                row.original.fullName.slice(0, 2).toUpperCase()
+              )}
             </div>
             <div>
               <p className="font-semibold text-ink">{row.original.fullName}</p>
@@ -160,6 +170,7 @@ export const TeamPage: React.FC = () => {
             roleTitle: editing?.roleTitle ?? 'Expedition Leader',
             isExpeditionLeader: editing?.isExpeditionLeader ?? true,
             isActive: editing?.isActive ?? true,
+            imageUrl: editing?.imageUrl ?? '',
             notes: editing?.notes ?? '',
           }}
           validationSchema={teamSchema}
@@ -187,10 +198,23 @@ export const TeamPage: React.FC = () => {
                 <ATMTextField label="Full Name" name="fullName" requiredMark value={values.fullName} onChange={handleChange} error={errors.fullName} touched={touched.fullName} />
                 <ATMTextField label="Email" name="email" type="email" requiredMark value={values.email} onChange={handleChange} error={errors.email} touched={touched.email} />
                 <ATMTextField label="Phone" name="phone" value={values.phone} onChange={handleChange} />
-                <ATMTextField label="Department / City & Country" name="department" value={values.department} onChange={handleChange} />
+                <ATMTextField label="City & Country / Department" name="department" value={values.department} onChange={handleChange} />
                 <ATMTextField label="Role Title" name="roleTitle" value={values.roleTitle} onChange={handleChange} />
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <ATMTextField label="Portrait / Photo URL" name="imageUrl" value={values.imageUrl} onChange={handleChange} placeholder="/images/team/..." />
+                  </div>
+                  <ATMButton
+                    type="button"
+                    variant="outline"
+                    leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                    onClick={() => setPickerCb(() => (url: string) => setFieldValue('imageUrl', url))}
+                  >
+                    Pick
+                  </ATMButton>
+                </div>
               </div>
-              <ATMTextarea label="Notes / Image Path" name="notes" rows={2} value={values.notes} onChange={handleChange} />
+              <ATMTextarea label="Bio / Operational Notes" name="notes" rows={2} value={values.notes} onChange={handleChange} />
               <div className="flex gap-6">
                 <ATMCheckbox name="isExpeditionLeader" label="Expedition Leader" checked={values.isExpeditionLeader} onChange={(e) => setFieldValue('isExpeditionLeader', e.target.checked)} />
                 <ATMCheckbox name="isActive" label="Active" checked={values.isActive} onChange={(e) => setFieldValue('isActive', e.target.checked)} />
@@ -220,6 +244,15 @@ export const TeamPage: React.FC = () => {
           } catch (err) {
             toast.error(extractApiError(err).message);
           }
+        }}
+      />
+
+      <MediaPickerModal
+        open={Boolean(pickerCb)}
+        onClose={() => setPickerCb(null)}
+        uploadCategory="team"
+        onSelect={(url) => {
+          if (pickerCb) pickerCb(url);
         }}
       />
     </div>

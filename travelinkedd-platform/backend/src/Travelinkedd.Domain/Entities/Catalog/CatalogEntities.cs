@@ -69,6 +69,11 @@ public class Expedition : BaseEntity
     public bool IsPriceOnRequest { get; set; } = true;
     public string? AccommodationInfo { get; set; }
     public string? TransportationInfo { get; set; }
+    public string? Terrain { get; set; }
+    public string? MaxAltitude { get; set; }
+    public string? Weather { get; set; }
+    public string? MealsInfo { get; set; }
+    public string? CategoryTagsJson { get; set; }
     public string? InclusionsJson { get; set; }
     public string? ExclusionsJson { get; set; }
     public string? ImportantInfo { get; set; }

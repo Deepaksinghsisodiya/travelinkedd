@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { Expedition } from '@/types';
 import { ExpeditionCard } from '@/components/molecules/ExpeditionCard';
@@ -9,15 +11,60 @@ import { cn } from '@/lib/utils';
 interface ExpeditionExplorerProps {
   items: Expedition[];
   initialCategory?: string;
+  availableCategories?: string[];
 }
 
-const categories = ['All', 'Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'];
+const defaultCategories = ['All', 'Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'];
 const regions = ['All', 'India', 'Nepal', 'Bhutan', 'Tibet', 'Central Asia', 'Southeast Asia'];
 
-export function ExpeditionExplorer({ items, initialCategory = 'All' }: ExpeditionExplorerProps) {
+function ExplorerQuerySync({
+  categories,
+  onSync,
+}: {
+  categories: string[];
+  onSync: (next: { category?: string; region?: string; q?: string }) => void;
+}) {
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    const paramReg = searchParams.get('region');
+    const paramQ = searchParams.get('q');
+
+    const update: { category?: string; region?: string; q?: string } = {};
+    if (paramCat && categories.includes(paramCat)) update.category = paramCat;
+    if (paramReg && regions.includes(paramReg)) update.region = paramReg;
+    if (paramQ !== null && paramQ.trim()) update.q = paramQ;
+
+    if (Object.keys(update).length > 0) {
+      onSync(update);
+    }
+  }, [searchParams, categories, onSync]);
+
+  return null;
+}
+
+export function ExpeditionExplorer({
+  items,
+  initialCategory = 'All',
+  availableCategories,
+}: ExpeditionExplorerProps) {
   const [category, setCategory] = useState(initialCategory);
+  const categories = useMemo(
+    () => (availableCategories && availableCategories.length > 0 ? availableCategories : defaultCategories),
+    [availableCategories]
+  );
   const [region, setRegion] = useState('All');
   const [query, setQuery] = useState('');
+
+  const handleQuerySync = React.useCallback(
+    (next: { category?: string; region?: string; q?: string }) => {
+      if (next.category) setCategory(next.category);
+      if (next.region) setRegion(next.region);
+      if (next.q !== undefined) setQuery(next.q);
+    },
+    []
+  );
 
   const filtered = useMemo(() => {
     return items.filter((e) => {
@@ -35,71 +82,101 @@ export function ExpeditionExplorer({ items, initialCategory = 'All' }: Expeditio
 
   return (
     <div className="space-y-8">
-      <div className="bg-white border border-[#DDD6C9] p-5 sm:p-6 space-y-5">
+      <Suspense fallback={null}>
+        <ExplorerQuerySync categories={categories} onSync={handleQuerySync} />
+      </Suspense>
+      <div className="bg-white border border-[#E8E2D9] rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-[0_10px_28px_-14px_rgba(14,28,23,0.1)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="h-4 w-4 text-[#525852] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#525E58] absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search destination or expedition (e.g. Ladakh, Bhutan, 4x4)..."
-              className="w-full pl-10 pr-4 py-2.5 text-sm border border-[#DDD6C9] bg-[#F8F6F1] focus:outline-none focus:border-[#C85A28]"
+              className="w-full min-h-[44px] pl-11 pr-4 py-2.5 text-base sm:text-sm rounded-full border border-[#E8E2D9] bg-[#FAF8F4] text-[#121A17] placeholder:text-[#525E58]/70 focus:outline-none focus:border-[#D45526] focus:bg-white transition-colors"
             />
           </div>
-          <p className="text-xs font-medium uppercase tracking-wider text-[#525852]">
-            Showing {filtered.length} of {items.length} Expeditions
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#525E58]">
+            Showing <span className="text-[#121A17]">{filtered.length}</span> of {items.length} Expeditions
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={cn(
-                'px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider border transition-colors cursor-pointer',
-                category === cat
-                  ? 'bg-[#14241B] text-white border-[#14241B]'
-                  : 'bg-[#F8F6F1] text-[#141714] border-[#DDD6C9] hover:border-[#14241B]'
-              )}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap">
+          {categories.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={cn(
+                  'relative shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer',
+                  active
+                    ? 'text-white border-[#0E1C17]'
+                    : 'bg-[#FAF8F4] text-[#121A17] border-[#E8E2D9] hover:border-[#0E1C17]/40'
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="exp-cat-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0E1C17] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-[#DDD6C9]/60">
-          {regions.map((reg) => (
-            <button
-              key={reg}
-              type="button"
-              onClick={() => setRegion(reg)}
-              className={cn(
-                'px-3 py-1 text-[11px] font-medium uppercase tracking-wider border transition-colors cursor-pointer',
-                region === reg
-                  ? 'bg-[#C85A28] text-white border-[#C85A28]'
-                  : 'bg-white text-[#525852] border-[#DDD6C9] hover:text-[#141714]'
-              )}
-            >
-              {reg}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar sm:flex-wrap border-t border-[#E8E2D9]/80">
+          {regions.map((reg) => {
+            const active = region === reg;
+            return (
+              <button
+                key={reg}
+                type="button"
+                onClick={() => setRegion(reg)}
+                className={cn(
+                  'relative shrink-0 min-h-[36px] px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer',
+                  active
+                    ? 'text-white border-[#D45526]'
+                    : 'bg-white text-[#525E58] border-[#E8E2D9] hover:text-[#121A17] hover:border-[#D45526]/50'
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="exp-reg-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#D45526] -z-0"
+                  />
+                )}
+                <span className="relative z-10">{reg}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#DDD6C9] p-12 text-center">
-          <p className="font-display text-xl text-[#141714]">No expeditions match those filters.</p>
-          <p className="text-sm text-[#525852] mt-2">
+        <div className="bg-white border border-[#E8E2D9] rounded-2xl p-10 sm:p-12 text-center shadow-xs">
+          <p className="font-display text-2xl font-semibold text-[#121A17]">No expeditions match those filters.</p>
+          <p className="text-sm text-[#525E58] mt-2">
             Try clearing your search or contact us for a custom private itinerary.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {filtered.map((exp) => (
-            <ExpeditionCard key={exp.id} expedition={exp} />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          {filtered.map((exp, idx) => (
+            <motion.div
+              key={exp.id}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ExpeditionCard expedition={exp} className="h-full" />
+            </motion.div>
           ))}
         </div>
       )}

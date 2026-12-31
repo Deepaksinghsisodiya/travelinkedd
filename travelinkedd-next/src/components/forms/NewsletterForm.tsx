@@ -47,17 +47,17 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
           aria-label="Email address for newsletter"
           {...register('email')}
           className={cn(
-            'flex-1 rounded-full px-5 py-3 text-sm focus:outline-none',
+            'flex-1 min-w-0 rounded-full px-4 py-2.5 text-base sm:text-sm focus:outline-none transition-colors',
             dark
-              ? 'bg-white/10 text-white placeholder:text-white/45 border border-white/15 focus:border-[#D47422]'
-              : 'bg-white text-[#121A1F] placeholder:text-[#4C5B63] border border-black/15 focus:border-[#D47422]'
+              ? 'bg-white/10 text-white placeholder:text-white/45 border border-white/15 focus:border-[#E2A23B]'
+              : 'bg-white text-[#121A17] placeholder:text-[#525E58] border border-[#E8E2D9] focus:border-[#D45526]'
           )}
         />
         <button
           type="submit"
           disabled={submitting}
           aria-label="Subscribe"
-          className="rounded-full bg-[#D47422] hover:bg-[#BA6117] text-white px-5 py-3 text-xs font-semibold transition-colors inline-flex items-center justify-center disabled:opacity-60 cursor-pointer shrink-0"
+          className="rounded-full bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-2.5 text-xs font-semibold shadow-md shadow-[#D45526]/25 transition-all hover:-translate-y-0.5 active:translate-y-0 inline-flex items-center justify-center disabled:opacity-60 cursor-pointer shrink-0 min-h-[44px]"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
         </button>

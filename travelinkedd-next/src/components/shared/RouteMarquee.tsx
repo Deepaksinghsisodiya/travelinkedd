@@ -1,32 +1,37 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Compass } from 'lucide-react';
 
 const routeStops = [
-  'KHARDUNG LA • 5,359M',
-  'PANGONG TSO • LADAKH',
-  'DOCHULA PASS • BHUTAN',
-  'LO MANTHANG • UPPER MUSTANG',
-  'ISSYK-KÖL • KYRGYZSTAN',
-  'EVEREST BASE CAMP • TIBET',
-  'GURUDONGMAR LAKE • 5,430M',
-  'ZANSKAR VALLEY • HIMALAYAS',
-  'SPITI VALLEY • WINTER 4×4',
+  { label: 'KHARDUNG LA • 5,359M', href: '/expeditions/ladakh-expedition' },
+  { label: 'PANGONG TSO • LADAKH', href: '/expeditions/ladakh-expedition' },
+  { label: 'DOCHULA PASS • BHUTAN', href: '/expeditions/bhutan-motorcycle-expedition' },
+  { label: 'LO MANTHANG • UPPER MUSTANG', href: '/expeditions/upper-mustang-expedition' },
+  { label: 'ISSYK-KÖL • KYRGYZSTAN', href: '/expeditions/kyrgyzstan-winter-4x4-expedition' },
+  { label: 'EVEREST BASE CAMP • TIBET', href: '/expeditions/tibet-expedition' },
+  { label: 'GURUDONGMAR LAKE • 5,430M', href: '/expeditions/sikkim-luxury-motorcycle-expedition' },
+  { label: 'ZANSKAR VALLEY • HIMALAYAS', href: '/expeditions/zanskar-4wd-motorcycle-expedition' },
+  { label: 'SPITI VALLEY • WINTER 4×4', href: '/expeditions/spiti-valley-expedition' },
 ];
 
 export function RouteMarquee() {
   return (
-    <div className="bg-[#0F1E26] text-[#FAF7F2] border-y border-white/10 py-3.5 overflow-hidden select-none">
+    <div className="bg-[#0E1C17] text-[#FAF8F4] border-y border-white/10 py-2.5 sm:py-3 overflow-hidden select-none">
       <div className="animate-marquee">
         {[...routeStops, ...routeStops].map((stop, idx) => (
-          <div
-            key={`${stop}-${idx}`}
-            className="flex items-center gap-6 px-6 text-[11px] font-medium tracking-[0.22em] uppercase text-[#FAF7F2]/85 whitespace-nowrap"
+          <Link
+            key={`${stop.label}-${idx}`}
+            href={stop.href}
+            className="group flex items-center gap-6 px-6 text-[11px] font-semibold tracking-[0.22em] uppercase text-[#FAF8F4]/85 hover:text-[#E2A23B] transition-colors whitespace-nowrap"
           >
-            <Compass className="h-3.5 w-3.5 text-[#E5A13B] shrink-0" strokeWidth={1.5} />
-            <span>{stop}</span>
-          </div>
+            <Compass
+              className="h-3.5 w-3.5 text-[#E2A23B] shrink-0 transition-transform duration-300 group-hover:rotate-45"
+              strokeWidth={1.75}
+            />
+            <span>{stop.label}</span>
+          </Link>
         ))}
       </div>
     </div>

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import type { ColumnDef } from '@tanstack/react-table';
-import { CheckCircle, Edit2, History, MailCheck, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { CheckCircle, Edit2, Globe, History, Image as ImageIcon, MailCheck, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -14,8 +15,9 @@ import { ATMModal } from '@/components/atoms/ATMModal';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
 import { RichTextEditor } from '@/components/forms/RichTextEditor';
+import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { extractApiError } from '@/utils/apiError';
-import { triggerWebsiteRevalidate } from '@/utils/websiteSync';
+import { resolvePublicAssetPreviewUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import {
   useCreateCmsEntryMutation,
   useDeleteCmsEntryMutation,
@@ -33,16 +35,34 @@ import { PUBLICATION_STATUS_LABELS, type PublicationStatus } from '@/types/catal
 import type { CmsEntryDto, NotificationTemplateDto } from '@/types/cmsOperationsSystem';
 
 const CMS_TYPE_OPTIONS = [
-  { value: '', label: 'All Types' },
+  { value: '', label: 'All Editorial Entries' },
   { value: 'Blog', label: 'Journal / Blogs' },
   { value: 'Testimonial', label: 'Testimonials' },
   { value: 'Faq', label: 'FAQs' },
-  { value: 'Page', label: 'Pages' },
-  { value: 'HomepageSection', label: 'Homepage Sections' },
-  { value: 'Navigation', label: 'Navigation' },
-  { value: 'Legal', label: 'Legal' },
-  { value: 'Redirect', label: 'Redirects' },
 ];
+
+const EDITORIAL_TYPES = new Set(['Blog', 'Testimonial', 'Faq']);
+
+function parseBlogMeta(raw?: string | null): { date: string; readTime: string; image: string; author: string } {
+  const defaults = {
+    date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+    readTime: '3 min read',
+    image: '/images/hero/intro-expeditions.png',
+    author: 'Travelinkedd Editorial',
+  };
+  if (!raw?.trim()) return defaults;
+  try {
+    const parsed = JSON.parse(raw) as Partial<typeof defaults>;
+    return {
+      date: parsed.date || defaults.date,
+      readTime: parsed.readTime || defaults.readTime,
+      image: parsed.image || defaults.image,
+      author: parsed.author || defaults.author,
+    };
+  } catch {
+    return defaults;
+  }
+}
 
 export const CmsPage: React.FC = () => {
   const [tab, setTab] = useState<'content' | 'notifications'>('content');
@@ -53,8 +73,13 @@ export const CmsPage: React.FC = () => {
   const [versionsTarget, setVersionsTarget] = useState<CmsEntryDto | null>(null);
   const [testingTpl, setTestingTpl] = useState<NotificationTemplateDto | null>(null);
   const [editingTpl, setEditingTpl] = useState<NotificationTemplateDto | null>(null);
+  const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
   const { data: cmsRes, isLoading } = useGetCmsEntriesQuery({ contentType: typeFilter || undefined });
+  const editorialEntries = useMemo(
+    () => (cmsRes?.data ?? []).filter((e) => (typeFilter ? true : EDITORIAL_TYPES.has(e.contentType))),
+    [cmsRes, typeFilter]
+  );
   const { data: versionsRes } = useGetCmsVersionsQuery(versionsTarget?.id ?? '', { skip: !versionsTarget });
   const { data: tplsRes } = useGetNotificationTemplatesQuery();
   const { data: notifHistoryRes } = useGetNotificationHistoryQuery();
@@ -150,7 +175,7 @@ export const CmsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="CMS & Notifications"
-        subtitle="Manage Travelinkedd Journal dispatches, Testimonials, FAQs, Pages, Navigation & automated notifications."
+        subtitle="Manage Travelinkedd Journal dispatches, Testimonials, FAQs & automated notification templates."
         actions={
           tab === 'content' && (
             <ATMButton
@@ -166,6 +191,19 @@ export const CmsPage: React.FC = () => {
         }
       />
 
+      <div className="saas-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 border-primary/20">
+        <p className="text-xs text-ink">
+          Hero banners, homepage story/inbound strips, navigation mega-menu, gallery, About, Founder &amp; Legal pages are edited visually inside Website Studio.
+        </p>
+        <Link
+          to="/website-builder"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline shrink-0"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          Open Website Studio →
+        </Link>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl border border-line bg-surface p-1">
           <button
@@ -173,7 +211,7 @@ export const CmsPage: React.FC = () => {
             onClick={() => setTab('content')}
             className={`px-4 py-2 text-xs font-medium rounded-lg ${tab === 'content' ? 'bg-primary text-white' : 'text-muted'}`}
           >
-            Structured CMS ({cmsRes?.data?.length ?? 0})
+            Editorial CMS ({editorialEntries.length})
           </button>
           <button
             type="button"
@@ -205,7 +243,7 @@ export const CmsPage: React.FC = () => {
       </div>
 
       {tab === 'content' ? (
-        <DataTable data={cmsRes?.data ?? []} columns={columns} isLoading={isLoading} />
+        <DataTable data={editorialEntries} columns={columns} isLoading={isLoading} />
       ) : (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="saas-card p-5 space-y-3">
@@ -236,13 +274,13 @@ export const CmsPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-surface border border-line rounded-2xl p-5 space-y-3">
+          <div className="bg-surface border border-line rounded-lg p-5 space-y-3">
             <h3 className="text-sm font-semibold text-ink">Dispatch History</h3>
             {(notifHistoryRes?.data ?? []).length === 0 ? (
               <p className="text-xs text-muted">No notifications queued yet.</p>
             ) : (
               (notifHistoryRes?.data ?? []).map((n) => (
-                <div key={n.id} className="p-3 rounded-xl border border-line text-xs flex justify-between">
+                <div key={n.id} className="p-3 rounded-md border border-line text-xs flex justify-between">
                   <div>
                     <p className="font-medium text-ink">
                       {n.templateKey} → {n.recipient}
@@ -267,7 +305,10 @@ export const CmsPage: React.FC = () => {
             subtitle: editing?.subtitle ?? '',
             summary: editing?.summary ?? '',
             bodyHtml: editing?.bodyHtml ?? '<p></p>',
-            metadataJson: editing?.metadataJson ?? '',
+            blogDate: parseBlogMeta(editing?.metadataJson).date,
+            blogReadTime: parseBlogMeta(editing?.metadataJson).readTime,
+            blogImage: parseBlogMeta(editing?.metadataJson).image,
+            blogAuthor: parseBlogMeta(editing?.metadataJson).author,
             seoTitle: editing?.seoTitle ?? '',
             seoDescription: editing?.seoDescription ?? '',
             canonicalUrl: editing?.canonicalUrl ?? '',
@@ -276,8 +317,18 @@ export const CmsPage: React.FC = () => {
           }}
           onSubmit={async (values, { setSubmitting }) => {
             try {
+              const { blogDate, blogReadTime, blogImage, blogAuthor, ...rest } = values;
               const payload = {
-                ...values,
+                ...rest,
+                metadataJson:
+                  values.contentType === 'Blog'
+                    ? JSON.stringify({
+                        date: blogDate,
+                        readTime: blogReadTime,
+                        image: blogImage,
+                        author: blogAuthor,
+                      })
+                    : editing?.metadataJson ?? undefined,
                 status: Number(values.status) as PublicationStatus,
                 displayOrder: Number(values.displayOrder) || 1,
               };
@@ -310,7 +361,7 @@ export const CmsPage: React.FC = () => {
                 />
                 <ATMTextField label="Title / Author / Question" name="title" requiredMark value={values.title} onChange={handleChange} />
                 <ATMTextField label="Slug" name="slug" requiredMark value={values.slug} onChange={handleChange} />
-                <ATMTextField label="Category / Trip / Eyebrow" name="subtitle" value={values.subtitle} onChange={handleChange} placeholder="e.g. Booking, 4WD Overland, Sikkim" />
+                <ATMTextField label="Category / Trip / FAQ Group" name="subtitle" value={values.subtitle} onChange={handleChange} placeholder="e.g. Booking, 4WD Overland, Sikkim" />
                 <ATMTextField label="Display Order" name="displayOrder" type="number" value={String(values.displayOrder)} onChange={(e) => setFieldValue('displayOrder', Number(e.target.value))} />
                 <ATMSelectField
                   label="Publication Status"
@@ -321,20 +372,45 @@ export const CmsPage: React.FC = () => {
                 />
               </div>
 
+              {values.contentType === 'Blog' && (
+                <div className="p-4 rounded-xl border border-line bg-ivory/40 space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Journal Dispatch Details
+                  </p>
+                  <div className="grid sm:grid-cols-3 gap-3">
+                    <ATMTextField label="Author" name="blogAuthor" value={values.blogAuthor} onChange={handleChange} />
+                    <ATMTextField label="Publish Date" name="blogDate" value={values.blogDate} onChange={handleChange} />
+                    <ATMTextField label="Read Time" name="blogReadTime" value={values.blogReadTime} onChange={handleChange} />
+                  </div>
+                  <div className="flex items-end gap-2">
+                    <div className="flex-1">
+                      <ATMTextField label="Cover Image URL" name="blogImage" value={values.blogImage} onChange={handleChange} />
+                    </div>
+                    <ATMButton
+                      type="button"
+                      variant="outline"
+                      leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                      onClick={() => setPickerCb(() => (url: string) => setFieldValue('blogImage', url))}
+                    >
+                      Pick Image
+                    </ATMButton>
+                    {values.blogImage && (
+                      <img
+                        src={resolvePublicAssetPreviewUrl(values.blogImage)}
+                        alt={values.title}
+                        className="h-10 w-16 rounded-lg object-cover border border-line shrink-0"
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
+
               <ATMTextarea label="Summary / Excerpt" name="summary" rows={2} value={values.summary} onChange={handleChange} />
 
               <div>
                 <label className="block text-xs font-medium text-ink mb-1.5">Rich Content (TipTap Editor)</label>
                 <RichTextEditor value={values.bodyHtml} onChange={(html) => setFieldValue('bodyHtml', html)} />
               </div>
-
-              <ATMTextarea
-                label="Structured Metadata JSON (Optional — image, date, author, slides)"
-                name="metadataJson"
-                rows={2}
-                value={values.metadataJson}
-                onChange={handleChange}
-              />
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <ATMTextField label="SEO Title" name="seoTitle" value={values.seoTitle} onChange={handleChange} />
@@ -469,6 +545,15 @@ export const CmsPage: React.FC = () => {
           } catch (err) {
             toast.error(extractApiError(err).message);
           }
+        }}
+      />
+
+      <MediaPickerModal
+        open={Boolean(pickerCb)}
+        onClose={() => setPickerCb(null)}
+        uploadCategory="journal"
+        onSelect={(url) => {
+          if (pickerCb) pickerCb(url);
         }}
       />
     </div>

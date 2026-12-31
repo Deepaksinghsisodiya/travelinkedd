@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bookingSchema, enquirySchema, newsletterSchema } from '../src/lib/validations.ts';
 import { getBackendApiBaseUrl, toNextExpeditionSlug } from '../src/lib/backend-api.ts';
-import { sanitizeCmsHtml } from '../src/lib/utils.ts';
+import { isDynamicMediaUrl, sanitizeCmsHtml } from '../src/lib/utils.ts';
 
 test('enquirySchema validates complete expedition enquiry payloads', () => {
   const valid = enquirySchema.safeParse({
@@ -77,4 +77,11 @@ test('sanitizeCmsHtml strips script tags and inline event handlers cleanly', () 
   assert.equal(clean.includes('<script>'), false);
   assert.equal(clean.includes('onclick'), false);
   assert.equal(clean.includes('<strong>Travelinkedd</strong>'), true);
+});
+
+test('isDynamicMediaUrl distinguishes backend uploaded media and remote URLs from static assets', () => {
+  assert.equal(isDynamicMediaUrl('/api/v1/public/media/1234'), true);
+  assert.equal(isDynamicMediaUrl('https://travelinkedd.com/img.jpg'), true);
+  assert.equal(isDynamicMediaUrl('/images/expeditions/ladakh.jpg'), false);
+  assert.equal(isDynamicMediaUrl(null), false);
 });

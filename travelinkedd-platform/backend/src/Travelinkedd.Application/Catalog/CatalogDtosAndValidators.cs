@@ -97,7 +97,12 @@ public sealed record ExpeditionDto(
     string? HighlightsJson = null,
     string? InclusionsJson = null,
     string? ExclusionsJson = null,
-    string? GalleryJson = null);
+    string? GalleryJson = null,
+    string? Terrain = null,
+    string? MaxAltitude = null,
+    string? Weather = null,
+    string? MealsInfo = null,
+    string? CategoryTagsJson = null);
 
 public sealed record UpsertExpeditionRequest(
     string Name,
@@ -127,7 +132,12 @@ public sealed record UpsertExpeditionRequest(
     string? HighlightsJson = null,
     string? InclusionsJson = null,
     string? ExclusionsJson = null,
-    string? GalleryJson = null);
+    string? GalleryJson = null,
+    string? Terrain = null,
+    string? MaxAltitude = null,
+    string? Weather = null,
+    string? MealsInfo = null,
+    string? CategoryTagsJson = null);
 
 public sealed record ItineraryDayDto(
     Guid Id,

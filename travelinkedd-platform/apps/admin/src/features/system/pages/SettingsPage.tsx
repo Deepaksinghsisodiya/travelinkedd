@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Formik, Form } from 'formik';
-import { Edit2, Lock, Plus } from 'lucide-react';
+import { Edit2, Globe, Lock, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ATMButton } from '@/components/atoms/ATMButton';
@@ -14,7 +15,7 @@ import { triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import { useGetSettingsQuery, useUpsertSettingMutation } from '@/redux/services/cmsOperationsSystemApi';
 import type { SystemSettingDto } from '@/types/cmsOperationsSystem';
 
-const SECTIONS = ['General', 'Website', 'Social', 'Business', 'Financial', 'Communication', 'Storage', 'Security'];
+const SECTIONS = ['General', 'Business', 'Financial', 'Communication', 'Storage', 'Security'];
 
 export const SettingsPage: React.FC = () => {
   const [section, setSection] = useState('General');
@@ -28,7 +29,7 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="System Settings"
-        subtitle="Manage Travelinkedd business, website, social, financial, communication, storage, and security policies."
+        subtitle="Manage Travelinkedd core company, booking policy, financial, communication, storage, and security settings."
         breadcrumbs={[{ label: 'Governance' }, { label: 'System Settings' }]}
         actions={
           <ATMButton
@@ -42,6 +43,19 @@ export const SettingsPage: React.FC = () => {
           </ATMButton>
         }
       />
+
+      <div className="saas-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 border-primary/20">
+        <p className="text-xs text-ink">
+          Website branding, contact desk numbers, founder bio, social URLs, hero slides, and navigation are managed visually in Website Studio.
+        </p>
+        <Link
+          to="/website-builder"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline shrink-0"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          Open Website Studio →
+        </Link>
+      </div>
 
       <div className="flex flex-wrap gap-1.5 bg-surface border border-line rounded-xl p-1.5 w-fit">
         {SECTIONS.map((s) => (

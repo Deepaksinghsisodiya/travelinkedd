@@ -1,16 +1,37 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2, Send, CheckCircle2 } from 'lucide-react';
 import { enquirySchema, type EnquiryFormValues } from '@/lib/validations';
-import { expeditions } from '@/data/expeditions';
+import { expeditions as staticExpeditions } from '@/data/expeditions';
 import { Button } from '@/components/atoms/Button';
 
 export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [tourTitles, setTourTitles] = useState<string[]>(() =>
+    staticExpeditions.map((e) => e.title)
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/catalog?list=expeditions')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { expeditions?: Array<{ title: string }> } | null) => {
+        if (!active || !json?.expeditions?.length) return;
+        const merged = Array.from(
+          new Set([...staticExpeditions.map((e) => e.title), ...json.expeditions.map((x) => x.title)])
+        );
+        setTourTitles(merged);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -19,7 +40,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
     defaultValues: {
-      tourName: defaultTour || expeditions[0]?.title || '',
+      tourName: defaultTour || staticExpeditions[0]?.title || '',
       adults: 2,
       children: 0,
       country: 'India',
@@ -45,13 +66,13 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
 
   if (submittedRef) {
     return (
-      <div className="bg-[#14241B] text-[#F8F6F1] p-8 border border-white/10 space-y-4">
-        <CheckCircle2 className="h-10 w-10 text-[#D9922B]" />
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D9922B]">
+      <div className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-8 border border-white/15 space-y-4">
+        <CheckCircle2 className="h-9 w-9 text-[#E2A23B]" />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
           Reference: {submittedRef}
         </p>
-        <h3 className="font-display text-2xl font-medium">Enquiry Received</h3>
-        <p className="text-sm text-[#F8F6F1]/80 leading-relaxed">
+        <h3 className="font-display text-2xl sm:text-3xl font-semibold">Enquiry Received</h3>
+        <p className="text-sm text-white/80 leading-relaxed">
           Thank you for reaching out to Travelinkedd Expeditions. Our curator team will review your preferred route and get back to you with full itinerary and availability details.
         </p>
         <Button variant="primary" size="sm" onClick={() => setSubmittedRef(null)}>
@@ -65,26 +86,26 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Full Name *
           </label>
           <input
             type="text"
             {...register('fullName')}
             placeholder="Your full name"
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
           {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>}
         </div>
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Email Address *
           </label>
           <input
             type="email"
             {...register('email')}
             placeholder="you@example.com"
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
           {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
         </div>
@@ -92,65 +113,65 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Phone / WhatsApp *
           </label>
           <input
             type="tel"
             {...register('phone')}
             placeholder="+91 98111 19890"
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
           {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
         </div>
         <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Country *
           </label>
           <input
             type="text"
             {...register('country')}
             placeholder="India"
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
           {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country.message}</p>}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="sm:col-span-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Adults *
           </label>
           <input
             type="number"
             min={1}
             {...register('adults', { valueAsNumber: true })}
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
         </div>
-        <div className="sm:col-span-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+        <div>
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Children
           </label>
           <input
             type="number"
             min={0}
             {...register('children', { valueAsNumber: true })}
-            className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           />
         </div>
-        <div className="sm:col-span-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+        <div className="col-span-2 sm:col-span-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
             Expedition *
           </label>
           <select
             {...register('tourName')}
-            className="w-full bg-white border border-[#DDD6C9] px-3 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-3 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
           >
-            {expeditions.map((exp) => (
-              <option key={exp.id} value={exp.title}>
-                {exp.title}
+            {tourTitles.map((title) => (
+              <option key={title} value={title}>
+                {title}
               </option>
             ))}
             <option value="Custom Private Expedition">Custom Private Expedition</option>
@@ -159,14 +180,14 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
       </div>
 
       <div>
-        <label className="block text-xs font-medium uppercase tracking-wider text-[#525852] mb-1.5">
+        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#525E58] mb-1.5">
           Message / Travel Dates *
         </label>
         <textarea
           rows={4}
           {...register('message')}
           placeholder="Share your preferred dates, motorcycle/4x4 preference, or group size..."
-          className="w-full bg-white border border-[#DDD6C9] px-4 py-3 text-sm text-[#141714] focus:outline-none focus:border-[#C85A28]"
+          className="w-full rounded-xl bg-white border border-[#E8E2D9] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
         />
         {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message.message}</p>}
       </div>

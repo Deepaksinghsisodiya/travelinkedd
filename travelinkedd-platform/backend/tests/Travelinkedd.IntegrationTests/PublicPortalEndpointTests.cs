@@ -22,17 +22,29 @@ public sealed class PublicPortalEndpointTests(TravelinkeddApiFactory factory) : 
         Assert.DoesNotContain(expsRes!.Data!, e => e.Slug == "north-thailand-motorcycle-expedition");
         Assert.Contains(expsRes.Data, e => e.Slug == "kyrgyzstan-self-drive-expedition");
 
-        // Next.js canonical slug alias resolves seamlessly with rich highlights/inclusions/exclusions
+        // Next.js canonical slug alias resolves seamlessly with rich highlights/inclusions/exclusions & terrain/weather/meals
         var kyrgyz = await client.GetFromJsonAsync<ApiResponse<PublicExpeditionDetailDto>>("/api/v1/public/expeditions/kyrgyzstan-winter-4x4-expedition");
         Assert.NotNull(kyrgyz?.Data);
         Assert.Equal(9, kyrgyz!.Data!.Itinerary.Count);
         Assert.NotEmpty(kyrgyz.Data.Highlights ?? []);
         Assert.NotEmpty(kyrgyz.Data.Inclusions ?? []);
+        Assert.False(string.IsNullOrWhiteSpace(kyrgyz.Data.Terrain));
+        Assert.False(string.IsNullOrWhiteSpace(kyrgyz.Data.MealsInfo));
         Assert.Contains(kyrgyz.Data.Departures, d => d.AvailableSeats >= 1);
 
-        // Published Destinations, FAQs, Testimonials, Blogs & SiteConfig exposed cleanly
+        // Multi-category filtering returns dual Moto/4WD expeditions (Spiti shows up under Motorcycle as well as 4WD)
+        var motoExps = await client.GetFromJsonAsync<ApiResponse<IReadOnlyCollection<PublicExpeditionSummaryDto>>>("/api/v1/public/expeditions?category=motorcycle");
+        Assert.Contains(motoExps!.Data!, e => e.Slug == "spiti-valley-motorcycle-expedition");
+
+        // Categories endpoint
+        var cats = await client.GetFromJsonAsync<ApiResponse<IReadOnlyCollection<PublicCategoryDto>>>("/api/v1/public/categories");
+        Assert.NotEmpty(cats!.Data!);
+
+        // Published Destinations (including Rajasthan & Kerala), FAQs, Testimonials, Blogs & SiteConfig exposed cleanly
         var dests = await client.GetFromJsonAsync<ApiResponse<IReadOnlyCollection<PublicDestinationDto>>>("/api/v1/public/destinations");
         Assert.Contains(dests!.Data!, d => d.Slug == "kyrgyzstan");
+        Assert.Contains(dests.Data!, d => d.Slug == "rajasthan");
+        Assert.Contains(dests.Data!, d => d.Slug == "kerala");
 
         var faqs = await client.GetFromJsonAsync<ApiResponse<IReadOnlyCollection<PublicCmsEntryDto>>>("/api/v1/public/cms/Faq");
         Assert.Equal(10, faqs!.Data!.Count);
@@ -47,7 +59,10 @@ public sealed class PublicPortalEndpointTests(TravelinkeddApiFactory factory) : 
         Assert.NotNull(siteConfig?.Data);
         Assert.Equal("Travelinkedd", siteConfig!.Data!.Settings["BrandName"]);
         Assert.Equal(7, siteConfig.Data.Associates.Count);
-        Assert.True(siteConfig.Data.Sections.Count >= 3);
+        Assert.Contains(siteConfig.Data.Sections, s => s.Slug == "home-story-strip");
+        Assert.Contains(siteConfig.Data.Sections, s => s.Slug == "home-inbound-tours");
+        Assert.Contains(siteConfig.Data.Sections, s => s.Slug == "home-glimpse-deck");
+        Assert.Contains(siteConfig.Data.Sections, s => s.Slug == "home-travel-memories");
         Assert.True(siteConfig.Data.Legal.Count >= 3);
     }
 
@@ -95,5 +110,47 @@ public sealed class PublicPortalEndpointTests(TravelinkeddApiFactory factory) : 
         var sub = await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.Email == newsEmail);
         Assert.NotNull(sub);
         Assert.NotNull(sub!.ConsentRecordedAtUtc);
+    }
+
+    [Fact]
+    public async Task PublicMediaEndpoint_ServesPublicAssets_And_BlocksPrivateFiles()
+    {
+        await factory.SeedAsync();
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var storage = scope.ServiceProvider.GetRequiredService<Travelinkedd.Application.Common.Interfaces.IObjectStorageService>();
+
+        var pubBytes = "public-image-bytes"u8.ToArray();
+        var privBytes = "private-passport-bytes"u8.ToArray();
+        await storage.SaveObjectAsync("public/test/banner.png", new MemoryStream(pubBytes), CancellationToken.None);
+        await storage.SaveObjectAsync("private/test/passport.png", new MemoryStream(privBytes), CancellationToken.None);
+
+        var pubEntity = new Travelinkedd.Domain.Entities.Cms.MediaFile
+        {
+            FileName = "banner.png",
+            StorageKey = "public/test/banner.png",
+            ContentType = "image/png",
+            SizeBytes = pubBytes.Length,
+            Sha256Hash = Guid.NewGuid().ToString("N"),
+            IsPrivate = false
+        };
+        var privEntity = new Travelinkedd.Domain.Entities.Cms.MediaFile
+        {
+            FileName = "passport.png",
+            StorageKey = "private/test/passport.png",
+            ContentType = "image/png",
+            SizeBytes = privBytes.Length,
+            Sha256Hash = Guid.NewGuid().ToString("N"),
+            IsPrivate = true
+        };
+        db.MediaFiles.AddRange(pubEntity, privEntity);
+        await db.SaveChangesAsync();
+
+        var client = factory.CreateClient();
+        var okResp = await client.GetAsync($"/api/v1/public/media/{pubEntity.Id}");
+        Assert.Equal(HttpStatusCode.OK, okResp.StatusCode);
+
+        var blockedResp = await client.GetAsync($"/api/v1/public/media/{privEntity.Id}");
+        Assert.Equal(HttpStatusCode.NotFound, blockedResp.StatusCode);
     }
 }

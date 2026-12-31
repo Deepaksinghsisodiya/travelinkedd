@@ -24,6 +24,15 @@ export interface PublicDestinationDto {
   relatedExpeditionSlugs: string[];
 }
 
+export interface PublicCategoryDto {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  featuredImageUrl?: string | null;
+  displayOrder: number;
+}
+
 export interface PublicItineraryDayDto {
   dayNumber: number;
   title: string;
@@ -32,6 +41,8 @@ export interface PublicItineraryDayDto {
   endingPoint?: string | null;
   distanceKm?: number | null;
   elevation?: string | null;
+  accommodation?: string | null;
+  meals?: string | null;
 }
 
 export interface PublicDepartureDto {
@@ -66,6 +77,11 @@ export interface PublicExpeditionSummaryDto {
   isPriceOnRequest: boolean;
   upcomingDeparturesCount: number;
   totalAvailableSeats: number;
+  categoryTags?: string[];
+  terrain?: string | null;
+  isUpcoming?: boolean;
+  nextDepartureLabel?: string | null;
+  availabilityLabel?: string | null;
 }
 
 export interface PublicExpeditionDetailDto {
@@ -94,6 +110,11 @@ export interface PublicExpeditionDetailDto {
   inclusions?: string[];
   exclusions?: string[];
   gallery?: string[];
+  terrain?: string | null;
+  maxAltitude?: string | null;
+  weather?: string | null;
+  mealsInfo?: string | null;
+  categoryTags?: string[];
   itinerary: PublicItineraryDayDto[];
   departures: PublicDepartureDto[];
 }

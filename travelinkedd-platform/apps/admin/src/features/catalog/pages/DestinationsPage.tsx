@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Edit2, Plus, Trash2 } from 'lucide-react';
+import { Edit2, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -14,10 +14,11 @@ import { ATMTextarea } from '@/components/atoms/ATMTextarea';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
 import { ConfirmDialog } from '@/components/feedback/ConfirmDialog';
+import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { extractApiError } from '@/utils/apiError';
-import { parseJsonStringList, toJsonStringList, triggerWebsiteRevalidate } from '@/utils/websiteSync';
+import { parseJsonStringList, resolvePublicAssetPreviewUrl, toJsonStringList, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import { destinationSchema } from '@/validations/catalogSchemas';
 import {
   useCreateDestinationMutation,
@@ -46,6 +47,7 @@ export const DestinationsPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<DestinationDto | null>(null);
   const [deleting, setDeleting] = useState<DestinationDto | null>(null);
+  const [pickerCb, setPickerCb] = useState<((url: string) => void) | null>(null);
 
   const { data, isLoading } = useGetDestinationsQuery({ page, pageSize: 20, search });
   const [createDest] = useCreateDestinationMutation();
@@ -265,7 +267,26 @@ export const DestinationsPage: React.FC = () => {
                 <ATMTextField label="Elevation" name="elevation" value={values.elevation} onChange={handleChange} />
               </div>
 
-              <ATMTextField label="Featured Image URL" name="featuredImageUrl" value={values.featuredImageUrl} onChange={handleChange} placeholder="/images/destinations/..." />
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <ATMTextField label="Featured Image URL" name="featuredImageUrl" value={values.featuredImageUrl} onChange={handleChange} placeholder="/images/destinations/..." />
+                </div>
+                <ATMButton
+                  type="button"
+                  variant="outline"
+                  leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                  onClick={() => setPickerCb(() => (url: string) => setFieldValue('featuredImageUrl', url))}
+                >
+                  Pick Image
+                </ATMButton>
+                {values.featuredImageUrl && (
+                  <img
+                    src={resolvePublicAssetPreviewUrl(values.featuredImageUrl)}
+                    alt={values.name}
+                    className="h-10 w-14 rounded-lg object-cover border border-line shrink-0"
+                  />
+                )}
+              </div>
               <ATMTextarea label="Short Description" name="shortDescription" rows={2} value={values.shortDescription} onChange={handleChange} />
               <ATMTextarea label="Full Editorial Description" name="fullDescription" rows={3} value={values.fullDescription} onChange={handleChange} />
 
@@ -315,6 +336,15 @@ export const DestinationsPage: React.FC = () => {
           } catch (err) {
             toast.error(extractApiError(err).message);
           }
+        }}
+      />
+
+      <MediaPickerModal
+        open={Boolean(pickerCb)}
+        onClose={() => setPickerCb(null)}
+        uploadCategory="destination"
+        onSelect={(url) => {
+          if (pickerCb) pickerCb(url);
         }}
       />
     </div>

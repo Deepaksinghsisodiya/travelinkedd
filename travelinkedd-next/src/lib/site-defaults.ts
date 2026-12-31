@@ -52,6 +52,30 @@ export interface GalleryItemData {
   caption: string;
 }
 
+export interface StoryStripItemData {
+  name: string;
+  img: string;
+  href: string;
+}
+
+export interface InboundTourItemData {
+  country: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  href: string;
+}
+
+export interface DeckSlideItemData {
+  src: string;
+  title: string;
+}
+
+export interface PastMemoryItemData {
+  title: string;
+  image: string;
+}
+
 export interface LiveCmsPageContent {
   slug: string;
   title: string;
@@ -70,6 +94,11 @@ export interface LiveSiteData {
     partnerBadge: string;
     gstNumber: string;
     announcementBanner: string;
+    logoUrl: string;
+    experienceYears: number;
+    aboutSectionImage: string;
+    aboutVideoPoster: string;
+    testimonialsBackdropImage: string;
     contact: {
       phone: string;
       whatsappIndia: string;
@@ -105,9 +134,71 @@ export interface LiveSiteData {
     summary: string;
     items: GalleryItemData[];
   };
+  storyStrip: StoryStripItemData[];
+  inboundSection: {
+    eyebrow: string;
+    title: string;
+    summary: string;
+    items: InboundTourItemData[];
+  };
+  glimpseDeck: {
+    title: string;
+    subtitle: string;
+    slides: DeckSlideItemData[];
+  };
+  travelMemoriesSection: {
+    eyebrow: string;
+    title: string;
+    summary: string;
+    items: PastMemoryItemData[];
+  };
   pages: Record<string, LiveCmsPageContent>;
   associates: Associate[];
 }
+
+export const DEFAULT_STORY_STRIP: StoryStripItemData[] = [
+  { name: 'Ladakh', img: '/images/expeditions/ladakh.jpg', href: '/expeditions/ladakh-expedition' },
+  { name: 'Tibet', img: '/images/hero/banner-4.webp', href: '/expeditions/tibet-expedition' },
+  { name: 'Spiti Valley', img: '/images/expeditions/spiti-drone.jpg', href: '/expeditions/spiti-valley-expedition' },
+  { name: 'Upper Mustang', img: '/images/expeditions/mustang-real.jpg', href: '/expeditions/upper-mustang-expedition' },
+  { name: 'Bhutan', img: '/images/expeditions/bhutan.jpg', href: '/expeditions/bhutan-motorcycle-expedition' },
+  { name: 'Manang', img: '/images/expeditions/manang-real.jpg', href: '/expeditions/manang-expedition' },
+  { name: 'Sikkim', img: '/images/expeditions/sikkim-full.jpg', href: '/expeditions/sikkim-luxury-motorcycle-expedition' },
+  { name: 'Zanskar', img: '/images/expeditions/zanskar-full.jpg', href: '/expeditions/zanskar-4wd-motorcycle-expedition' },
+  { name: 'Kyrgyzstan', img: '/images/expeditions/kyrgyzstan-clean.png', href: '/expeditions/kyrgyzstan-winter-4x4-expedition' },
+  { name: 'Mongolia', img: '/images/expeditions/mongolia-real.jpg', href: '/expeditions/mongolia-expedition' },
+];
+
+export const DEFAULT_INBOUND_ITEMS: InboundTourItemData[] = [
+  { country: 'India', title: 'Kerala', subtitle: 'God’s Own Country', image: '/images/destinations/kerala-munnar.jpg', href: '/destinations/india' },
+  { country: 'India', title: 'Rajasthan', subtitle: 'Epitome of Heritage', image: '/images/expeditions/rajasthan-full.jpg', href: '/destinations/india' },
+  { country: 'India', title: 'Ladakh', subtitle: 'The Land of High Passes', image: '/images/expeditions/ladakh.jpg', href: '/expeditions/ladakh-expedition' },
+  { country: 'Nepal', title: 'Manang', subtitle: 'The gateway to Thorong La Pass or Tilicho Lake', image: '/images/expeditions/manang-real.jpg', href: '/expeditions/manang-expedition' },
+  { country: 'Nepal', title: 'Upper Mustang', subtitle: 'The Forbidden Kingdom of Nepal', image: '/images/expeditions/mustang-real.jpg', href: '/expeditions/upper-mustang-expedition' },
+];
+
+export const DEFAULT_GLIMPSE_DECK_SLIDES: DeckSlideItemData[] = [
+  { src: '/images/gallery/deck-2.jpg', title: 'Travelinkedd Expeditions — Slide 1' },
+  { src: '/images/gallery/deck-3.jpg', title: 'Travelinkedd Expeditions — Slide 2' },
+  { src: '/images/gallery/deck-4.jpg', title: 'Travelinkedd Expeditions — Slide 3' },
+  { src: '/images/gallery/deck-5.jpg', title: 'Travelinkedd Expeditions — Slide 4' },
+  { src: '/images/gallery/deck-6.jpg', title: 'Travelinkedd Expeditions — Slide 5' },
+  { src: '/images/gallery/deck-7.jpg', title: 'Travelinkedd Expeditions — Slide 6' },
+  { src: '/images/gallery/deck-8.jpg', title: 'Travelinkedd Expeditions — Slide 7' },
+  { src: '/images/gallery/deck-9.jpg', title: 'Travelinkedd Expeditions — Slide 8' },
+  { src: '/images/gallery/deck-10.jpg', title: 'Travelinkedd Expeditions — Slide 9' },
+];
+
+export const DEFAULT_PAST_MEMORIES: PastMemoryItemData[] = [
+  { title: '11 Days Upper Mustang SUV Trip, Nepal', image: '/images/expeditions/upper-mustang.jpg' },
+  { title: 'IMOK Pajero Group Tour', image: '/images/gallery/exp-1.webp' },
+  { title: 'Manang SUV Self-Drive Tour', image: '/images/expeditions/manang.jpg' },
+  { title: 'Kashmir SUV Self-Drive Tour', image: '/images/gallery/exp-2.webp' },
+  { title: 'Ranthambore Safari Tour', image: '/images/expeditions/rajasthan.jpg' },
+  { title: 'Lower Mustang, Muktinath Tour', image: '/images/gallery/muktinath-peaks.png' },
+  { title: 'Himachal SUV Self-Drive Tour', image: '/images/gallery/exp-5.webp' },
+  { title: 'Ladakh SUV Self-Drive Tour', image: '/images/expeditions/pangong.jpg' },
+];
 
 export const DEFAULT_HERO: HeroSectionData = {
   headline: 'Travelinkedd Guided Nepal, Tibet & Himalaya Bike / 4×4 Tours',
@@ -170,6 +261,11 @@ export function getDefaultSiteConfig(): LiveSiteData {
       partnerBadge: siteConfig.partnerBadge,
       gstNumber: siteConfig.gstNumber,
       announcementBanner: siteConfig.partnerBadge,
+      logoUrl: '/images/logo/logo-travelinkedd.svg',
+      experienceYears: siteConfig.founder.corporateYears,
+      aboutSectionImage: '/images/hero/intro-expeditions.png',
+      aboutVideoPoster: '/images/hero/himalaya-trek.jpg',
+      testimonialsBackdropImage: '/images/expeditions/pangong.jpg',
       contact: { ...siteConfig.contact },
       social: { ...siteConfig.social },
       founder: {
@@ -192,6 +288,24 @@ export function getDefaultSiteConfig(): LiveSiteData {
       title: 'Glimpse of Our Experiences',
       summary: 'Every frame captured from real Travelinkedd journeys across high passes, desert canyons, and alpine lakes.',
       items: DEFAULT_GALLERY_ITEMS,
+    },
+    storyStrip: DEFAULT_STORY_STRIP,
+    inboundSection: {
+      eyebrow: 'Travelinkedd Inbound',
+      title: 'Curated Journeys Across India & Nepal',
+      summary: 'You choose your travel dates and we curate it for you—perfect travel plans tailored around your group.',
+      items: DEFAULT_INBOUND_ITEMS,
+    },
+    glimpseDeck: {
+      title: 'Our Expeditions Presentation',
+      subtitle: 'Catch a Glimpse Presentation Deck',
+      slides: DEFAULT_GLIMPSE_DECK_SLIDES,
+    },
+    travelMemoriesSection: {
+      eyebrow: 'Travelinkedd Expeditions',
+      title: 'Inspiring Stories & Travel Memories',
+      summary: 'On our tours, we ensure that you enjoy every stage of the journey and love to cherish and relive the moments again and again.',
+      items: DEFAULT_PAST_MEMORIES,
     },
     pages: {},
     associates: staticAssociates,

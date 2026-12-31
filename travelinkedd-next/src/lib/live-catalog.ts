@@ -9,6 +9,7 @@ import { testimonials as staticTestimonials } from '@/data/testimonials';
 import {
   fetchBackendJson,
   toNextExpeditionSlug,
+  type PublicCategoryDto,
   type PublicCmsEntryDto,
   type PublicDestinationDto,
   type PublicExpeditionDetailDto,
@@ -18,12 +19,16 @@ import {
 } from '@/lib/backend-api';
 import {
   getDefaultSiteConfig,
+  type DeckSlideItemData,
   type EnrichedExpedition,
   type GalleryItemData,
   type HeroSectionData,
+  type InboundTourItemData,
   type LiveCmsPageContent,
   type LiveDepartureSlot,
   type LiveSiteData,
+  type PastMemoryItemData,
+  type StoryStripItemData,
   type WhyItemData,
 } from '@/lib/site-defaults';
 import type {
@@ -70,11 +75,19 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
   const heroCms = sections.find((x) => x.slug === 'hero-main');
   const whyCms = sections.find((x) => x.slug === 'home-why-travelinkedd');
   const galleryCms = sections.find((x) => x.slug === 'home-gallery');
+  const storyCms = sections.find((x) => x.slug === 'home-story-strip');
+  const inboundCms = sections.find((x) => x.slug === 'home-inbound-tours');
+  const deckCms = sections.find((x) => x.slug === 'home-glimpse-deck');
+  const memoriesCms = sections.find((x) => x.slug === 'home-travel-memories');
   const primaryNavCms = (dto.navigation ?? []).find((x) => x.slug === 'primary-nav');
 
   const heroMeta = safeJson<Partial<HeroSectionData>>(heroCms?.metadataJson);
   const whyMeta = safeJson<WhyItemData[]>(whyCms?.metadataJson);
   const galleryMeta = safeJson<GalleryItemData[]>(galleryCms?.metadataJson);
+  const storyMeta = safeJson<StoryStripItemData[]>(storyCms?.metadataJson);
+  const inboundMeta = safeJson<InboundTourItemData[]>(inboundCms?.metadataJson);
+  const deckMeta = safeJson<DeckSlideItemData[]>(deckCms?.metadataJson);
+  const memoriesMeta = safeJson<PastMemoryItemData[]>(memoriesCms?.metadataJson);
   const navMeta = safeJson<NavItem[]>(primaryNavCms?.metadataJson);
 
   const pagesMap: Record<string, LiveCmsPageContent> = {};
@@ -105,6 +118,8 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
         })
       : staticAssociates;
 
+  const parsedExpYears = Number(s.ExperienceYears);
+
   return {
     brand: {
       name: s.BrandName || base.brand.name,
@@ -114,6 +129,11 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
       partnerBadge: s.PartnerBadge || base.brand.partnerBadge,
       gstNumber: s.GstNumber || base.brand.gstNumber,
       announcementBanner: s.AnnouncementBanner || s.PartnerBadge || base.brand.announcementBanner,
+      logoUrl: s.BrandLogoUrl || base.brand.logoUrl,
+      experienceYears: Number.isFinite(parsedExpYears) && parsedExpYears > 0 ? parsedExpYears : base.brand.experienceYears,
+      aboutSectionImage: s.AboutSectionImage || base.brand.aboutSectionImage,
+      aboutVideoPoster: s.AboutVideoPoster || base.brand.aboutVideoPoster,
+      testimonialsBackdropImage: s.TestimonialsBackdropImage || base.brand.testimonialsBackdropImage,
       contact: {
         phone: s.ContactPhone || base.brand.contact.phone,
         whatsappIndia: s.WhatsappIndia || base.brand.contact.whatsappIndia,
@@ -158,6 +178,24 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
       summary: galleryCms?.summary || base.gallerySection.summary,
       items: galleryMeta && galleryMeta.length > 0 ? galleryMeta : base.gallerySection.items,
     },
+    storyStrip: storyMeta && storyMeta.length > 0 ? storyMeta : base.storyStrip,
+    inboundSection: {
+      eyebrow: inboundCms?.subtitle || base.inboundSection.eyebrow,
+      title: inboundCms?.title || base.inboundSection.title,
+      summary: inboundCms?.summary || base.inboundSection.summary,
+      items: inboundMeta && inboundMeta.length > 0 ? inboundMeta : base.inboundSection.items,
+    },
+    glimpseDeck: {
+      title: deckCms?.subtitle || base.glimpseDeck.title,
+      subtitle: deckCms?.title || base.glimpseDeck.subtitle,
+      slides: deckMeta && deckMeta.length > 0 ? deckMeta : base.glimpseDeck.slides,
+    },
+    travelMemoriesSection: {
+      eyebrow: memoriesCms?.subtitle || base.travelMemoriesSection.eyebrow,
+      title: memoriesCms?.title || base.travelMemoriesSection.title,
+      summary: memoriesCms?.summary || base.travelMemoriesSection.summary,
+      items: memoriesMeta && memoriesMeta.length > 0 ? memoriesMeta : base.travelMemoriesSection.items,
+    },
     pages: pagesMap,
     associates: mappedAssociates,
   };
@@ -181,6 +219,48 @@ function formatDateRange(startIso: string, endIso: string): string {
   return `${s.toLocaleDateString('en-GB', fmt)} – ${e.toLocaleDateString('en-GB', fmt)}`;
 }
 
+function mapRegion(country: string): Expedition['region'] {
+  if (country.includes('India')) return 'India';
+  if (country.includes('Nepal') && !country.includes('Tibet')) return 'Nepal';
+  if (country.includes('Bhutan')) return 'Bhutan';
+  if (country.includes('Tibet')) return 'Tibet';
+  if (country.includes('Thailand')) return 'Southeast Asia';
+  return 'Central Asia';
+}
+
+function mapCategoryTags(tags?: string[], fallbackCat?: string): Expedition['categories'] {
+  if (tags && tags.length > 0) {
+    return tags as Expedition['categories'];
+  }
+  const lower = (fallbackCat || '').toLowerCase();
+  if (lower.includes('4wd')) return ['4WD / AWD', 'Guided'];
+  if (lower.includes('private')) return ['Private', 'Curated'];
+  return ['Motorcycle', 'Guided'];
+}
+
+export async function getLiveCategories(): Promise<string[]> {
+  'use cache';
+  cacheLife({ revalidate: 15 });
+
+  const defaults = ['All', 'Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'];
+  const res = await fetchBackendJson<PublicCategoryDto[]>('/public/categories');
+  if (!res.data?.success || !Array.isArray(res.data.data) || res.data.data.length === 0) {
+    return defaults;
+  }
+
+  const normalized = new Set<string>(['All']);
+  for (const cat of res.data.data) {
+    const slug = cat.slug.toLowerCase();
+    if (slug.includes('motor')) normalized.add('Motorcycle');
+    else if (slug.includes('4wd')) normalized.add('4WD / AWD');
+    else if (slug.includes('guided')) normalized.add('Guided');
+    else if (slug.includes('private')) normalized.add('Private');
+    else if (slug.includes('luxury') || slug.includes('curated')) normalized.add('Curated');
+    else normalized.add(cat.name);
+  }
+  return Array.from(normalized);
+}
+
 export async function getLiveExpeditions(): Promise<EnrichedExpedition[]> {
   'use cache';
   cacheLife({ revalidate: 15 });
@@ -196,6 +276,7 @@ export async function getLiveExpeditions(): Promise<EnrichedExpedition[]> {
   for (const item of res.data.data) {
     const nextSlug = toNextExpeditionSlug(item.slug);
     const existingIdx = result.findIndex((e) => e.slug === nextSlug);
+    const mappedTags = mapCategoryTags(item.categoryTags, item.categorySlug);
 
     if (existingIdx >= 0) {
       const existing = result[existingIdx];
@@ -204,12 +285,19 @@ export async function getLiveExpeditions(): Promise<EnrichedExpedition[]> {
         title: item.name || existing.title,
         heroImage: item.heroImageUrl || existing.heroImage,
         summary: item.shortDescription || existing.summary,
+        terrain: item.terrain || existing.terrain,
+        categories: mappedTags.length > 0 ? mappedTags : existing.categories,
         duration: `${item.durationDays} Days / ${item.durationNights} Nights`,
         days: item.durationDays,
         nights: item.durationNights,
         distance: item.distanceKm ? `${item.distanceKm.toLocaleString()} km` : existing.distance,
         difficulty: mapDifficulty(item.difficulty),
         priceNote: formatPriceNote(item.basePrice, item.currency, item.isPriceOnRequest),
+        upcoming: Boolean(item.isUpcoming) || existing.upcoming,
+        departureDates:
+          item.nextDepartureLabel && existing.departureDates.length === 0
+            ? [item.nextDepartureLabel]
+            : existing.departureDates,
         availabilityNote:
           item.totalAvailableSeats > 0
             ? `${item.totalAvailableSeats} Seats Available Across ${item.upcomingDeparturesCount} Batch(es)`
@@ -223,15 +311,15 @@ export async function getLiveExpeditions(): Promise<EnrichedExpedition[]> {
         subtitle: item.categoryName,
         destination: item.destinationName,
         country: item.country,
-        region: (['India', 'Nepal', 'Bhutan', 'Tibet'].includes(item.country) ? item.country : 'Central Asia') as Expedition['region'],
+        region: mapRegion(item.country),
         category: item.categorySlug.includes('4wd') ? '4WD / AWD' : item.categorySlug.includes('private') ? 'Private' : 'Motorcycle',
-        categories: ['Motorcycle', 'Guided'],
+        categories: mappedTags,
         duration: `${item.durationDays} Days / ${item.durationNights} Nights`,
         days: item.durationDays,
         nights: item.durationNights,
-        distance: item.distanceKm ? `${item.distanceKm} km` : undefined,
+        distance: item.distanceKm ? `${item.distanceKm.toLocaleString()} km` : undefined,
         difficulty: mapDifficulty(item.difficulty),
-        terrain: item.destinationName,
+        terrain: item.terrain || item.destinationName,
         heroImage: item.heroImageUrl || '/images/expeditions/ladakh.jpg',
         gallery: item.heroImageUrl ? [item.heroImageUrl] : ['/images/expeditions/ladakh.jpg'],
         summary: item.shortDescription || item.name,
@@ -242,7 +330,8 @@ export async function getLiveExpeditions(): Promise<EnrichedExpedition[]> {
         meals: 'Specified per batch',
         inclusions: ['Route leadership and curated expedition logistics'],
         exclusions: ['Personal travel insurance & flights'],
-        departureDates: [],
+        departureDates: item.nextDepartureLabel ? [item.nextDepartureLabel] : ['On Request'],
+        upcoming: Boolean(item.isUpcoming),
         availabilityNote: item.totalAvailableSeats > 0 ? `${item.totalAvailableSeats} Seats Available` : undefined,
         priceNote: formatPriceNote(item.basePrice, item.currency, item.isPriceOnRequest),
       });
@@ -282,7 +371,11 @@ export async function getLiveExpeditionBySlug(slug: string): Promise<EnrichedExp
     description: day.description || `${day.startingPoint ?? ''} → ${day.endingPoint ?? ''}`,
     route: day.startingPoint && day.endingPoint ? `${day.startingPoint} – ${day.endingPoint}` : undefined,
     altitude: day.elevation ?? undefined,
+    accommodation: day.accommodation ?? undefined,
+    meals: day.meals ?? undefined,
   }));
+
+  const mappedTags = mapCategoryTags(d.categoryTags, d.categoryName);
 
   if (staticMatch) {
     return {
@@ -296,7 +389,12 @@ export async function getLiveExpeditionBySlug(slug: string): Promise<EnrichedExp
       nights: d.durationNights,
       distance: d.distanceKm ? `${d.distanceKm.toLocaleString()} km` : staticMatch.distance,
       difficulty: mapDifficulty(d.difficulty),
+      terrain: d.terrain || staticMatch.terrain,
+      maxAltitude: d.maxAltitude || staticMatch.maxAltitude,
+      weather: d.weather || staticMatch.weather,
       accommodation: d.accommodationInfo || staticMatch.accommodation,
+      meals: d.mealsInfo || staticMatch.meals,
+      categories: mappedTags.length > 0 ? mappedTags : staticMatch.categories,
       highlights: d.highlights && d.highlights.length > 0 ? d.highlights : staticMatch.highlights,
       inclusions: d.inclusions && d.inclusions.length > 0 ? d.inclusions : staticMatch.inclusions,
       exclusions: d.exclusions && d.exclusions.length > 0 ? d.exclusions : staticMatch.exclusions,
@@ -318,15 +416,17 @@ export async function getLiveExpeditionBySlug(slug: string): Promise<EnrichedExp
     subtitle: d.categoryName,
     destination: d.destinationName,
     country: d.country,
-    region: (['India', 'Nepal', 'Bhutan', 'Tibet'].includes(d.country) ? d.country : 'Central Asia') as Expedition['region'],
-    category: 'Motorcycle',
-    categories: ['Motorcycle', 'Guided'],
+    region: mapRegion(d.country),
+    category: mappedTags[0] || 'Motorcycle',
+    categories: mappedTags,
     duration: `${d.durationDays} Days / ${d.durationNights} Nights`,
     days: d.durationDays,
     nights: d.durationNights,
-    distance: d.distanceKm ? `${d.distanceKm} km` : undefined,
+    distance: d.distanceKm ? `${d.distanceKm.toLocaleString()} km` : undefined,
     difficulty: mapDifficulty(d.difficulty),
-    terrain: d.destinationName,
+    terrain: d.terrain || d.destinationName,
+    maxAltitude: d.maxAltitude || undefined,
+    weather: d.weather || undefined,
     heroImage: d.heroImageUrl || '/images/expeditions/ladakh.jpg',
     gallery: d.gallery && d.gallery.length > 0 ? d.gallery : [d.heroImageUrl || '/images/expeditions/ladakh.jpg'],
     summary: d.shortDescription || d.name,
@@ -334,7 +434,7 @@ export async function getLiveExpeditionBySlug(slug: string): Promise<EnrichedExp
     highlights: d.highlights && d.highlights.length > 0 ? d.highlights : [],
     itinerary: mappedItinerary,
     accommodation: d.accommodationInfo || 'Curated stays confirmed upon enquiry',
-    meals: 'As per itinerary',
+    meals: d.mealsInfo || 'As per itinerary',
     inclusions: d.inclusions && d.inclusions.length > 0 ? d.inclusions : ['Curated route leadership and logistics'],
     exclusions: d.exclusions && d.exclusions.length > 0 ? d.exclusions : ['Personal travel insurance & flights'],
     departureDates: liveDeps.map((dep) => formatDateRange(dep.startDateUtc, dep.endDateUtc)),
@@ -373,6 +473,23 @@ export async function getLiveUpcomingTours(): Promise<(UpcomingTour & { departur
   });
 }
 
+const COVERED_REGIONAL_SUB_SLUGS = new Set([
+  'ladakh',
+  'spiti-valley',
+  'zanskar',
+  'sikkim',
+  'rajasthan',
+  'kerala',
+  'upper-mustang',
+  'manang',
+  'everest-region',
+  'bhutan',
+  'tibet',
+  'kyrgyzstan',
+  'mongolia',
+  'thailand',
+]);
+
 export async function getLiveDestinations(): Promise<Destination[]> {
   'use cache';
   cacheLife({ revalidate: 15 });
@@ -382,11 +499,19 @@ export async function getLiveDestinations(): Promise<Destination[]> {
     return staticDestinations;
   }
 
-  return staticDestinations.map((dest) => {
-    const match = res.data!.data.find(
+  const liveRows = res.data.data;
+  const merged = staticDestinations.map((dest) => {
+    const match = liveRows.find(
       (d) => d.slug === dest.slug || d.country.toLowerCase() === dest.country.toLowerCase()
     );
     if (!match) return dest;
+    const countryMatches = liveRows.filter((d) => d.country.toLowerCase() === dest.country.toLowerCase());
+    const combinedSlugs = Array.from(
+      new Set([
+        ...dest.relatedExpeditionSlugs,
+        ...countryMatches.flatMap((m) => m.relatedExpeditionSlugs.map(toNextExpeditionSlug)),
+      ])
+    );
     return {
       ...dest,
       heroImage: match.featuredImageUrl || dest.heroImage,
@@ -394,8 +519,59 @@ export async function getLiveDestinations(): Promise<Destination[]> {
       description: match.fullDescription || match.shortDescription || dest.description,
       highlights: match.highlights && match.highlights.length > 0 ? match.highlights : dest.highlights,
       gallery: match.gallery && match.gallery.length > 0 ? match.gallery : dest.gallery,
+      relatedExpeditionSlugs: combinedSlugs,
     };
   });
+
+  // Also include any brand-new destinations created in Admin
+  for (const d of liveRows) {
+    const cleanSlug = d.slug.toLowerCase();
+    if (!COVERED_REGIONAL_SUB_SLUGS.has(cleanSlug) && !merged.some((m) => m.slug === cleanSlug)) {
+      merged.push({
+        id: d.id,
+        slug: cleanSlug,
+        name: d.name,
+        country: d.country,
+        region: mapRegion(d.country),
+        tagline: d.shortDescription || `${d.name} (${d.country})`,
+        description: d.fullDescription || d.shortDescription || d.name,
+        heroImage: d.featuredImageUrl || '/images/expeditions/ladakh.jpg',
+        gallery: d.gallery && d.gallery.length > 0 ? d.gallery : [d.featuredImageUrl || '/images/expeditions/ladakh.jpg'],
+        bestSeason: d.bestSeason || 'Enquire for best season',
+        highlights: d.highlights && d.highlights.length > 0 ? d.highlights : [d.shortDescription || d.name],
+        relatedExpeditionSlugs: d.relatedExpeditionSlugs.map(toNextExpeditionSlug),
+      });
+    }
+  }
+
+  return merged;
+}
+
+export async function getLiveDestinationBySlug(slug: string): Promise<Destination | null> {
+  'use cache';
+  cacheLife({ revalidate: 15 });
+
+  const all = await getLiveDestinations();
+  const exact = all.find((d) => d.slug === slug);
+  if (exact) return exact;
+
+  const res = await fetchBackendJson<PublicDestinationDto>(`/public/destinations/${encodeURIComponent(slug)}`);
+  if (!res.data?.success || !res.data.data) return null;
+  const d = res.data.data;
+  return {
+    id: d.id,
+    slug: d.slug,
+    name: d.name,
+    country: d.country,
+    region: mapRegion(d.country),
+    tagline: d.shortDescription || `${d.name} (${d.country})`,
+    description: d.fullDescription || d.shortDescription || d.name,
+    heroImage: d.featuredImageUrl || '/images/expeditions/ladakh.jpg',
+    gallery: d.gallery && d.gallery.length > 0 ? d.gallery : [d.featuredImageUrl || '/images/expeditions/ladakh.jpg'],
+    bestSeason: d.bestSeason || 'Enquire for best season',
+    highlights: d.highlights && d.highlights.length > 0 ? d.highlights : [d.shortDescription || d.name],
+    relatedExpeditionSlugs: d.relatedExpeditionSlugs.map(toNextExpeditionSlug),
+  };
 }
 
 export async function getLiveFaqs(): Promise<FAQItem[]> {
@@ -444,6 +620,7 @@ export async function getLiveJournalPosts(): Promise<JournalPost[]> {
   const bySlug = new Map(staticJournalPosts.map((p) => [p.slug, p]));
   return res.data.data.map((b) => {
     const existing = bySlug.get(b.slug);
+    const meta = safeJson<{ date?: string; readTime?: string; image?: string; author?: string }>(b.metadataJson);
     const plain = (b.bodyHtml ?? '')
       .replace(/<\/p>/gi, '\n')
       .replace(/<[^>]+>/g, '')
@@ -455,11 +632,14 @@ export async function getLiveJournalPosts(): Promise<JournalPost[]> {
       slug: b.slug,
       title: b.title,
       excerpt: b.summary || existing?.excerpt || plain[0] || b.title,
-      date: existing?.date || 'Published Dispatch',
-      readTime: existing?.readTime || `${Math.max(2, Math.ceil(plain.join(' ').split(/\s+/).length / 180))} min read`,
+      date: meta?.date || existing?.date || 'Published Dispatch',
+      readTime:
+        meta?.readTime ||
+        existing?.readTime ||
+        `${Math.max(2, Math.ceil(plain.join(' ').split(/\s+/).length / 180))} min read`,
       category: b.subtitle || existing?.category || 'Expedition Dispatch',
-      image: existing?.image || '/images/hero/intro-expeditions.png',
-      author: existing?.author || 'Travelinkedd Editorial',
+      image: meta?.image || existing?.image || '/images/hero/intro-expeditions.png',
+      author: meta?.author || existing?.author || 'Travelinkedd Editorial',
       content: plain.length > 0 ? plain : existing?.content || [b.title],
     };
   });

@@ -18,9 +18,10 @@ public sealed class CustomersController(ICustomerAndCrmService service) : Contro
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] string? search = null,
+        [FromQuery] string? source = null,
         CancellationToken ct = default)
     {
-        var (items, meta) = await service.GetCustomersAsync(page, pageSize, search, ct);
+        var (items, meta) = await service.GetCustomersAsync(page, pageSize, search, source, ct);
         return Ok(ApiResponse<IReadOnlyCollection<CustomerDto>>.Ok(items, meta: meta));
     }
 
@@ -58,9 +59,12 @@ public sealed class CustomersController(ICustomerAndCrmService service) : Contro
 
     [HttpGet("export")]
     [RequirePermission(PermissionCodes.CustomersExport)]
-    public async Task<IActionResult> ExportCsv(CancellationToken ct = default)
+    public async Task<IActionResult> ExportCsv([FromQuery] string? source = null, CancellationToken ct = default)
     {
-        var csv = await service.ExportCustomersCsvAsync(ct);
-        return File(Encoding.UTF8.GetBytes(csv), "text/csv", "travelinkedd-customers.csv");
+        var csv = await service.ExportCustomersCsvAsync(source, ct);
+        var fileName = string.IsNullOrWhiteSpace(source)
+            ? "travelinkedd-customers.csv"
+            : $"travelinkedd-{source.Trim().ToLowerInvariant()}.csv";
+        return File(Encoding.UTF8.GetBytes(csv), "text/csv", fileName);
     }
 }

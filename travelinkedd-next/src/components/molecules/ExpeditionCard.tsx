@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight, Calendar, Clock, Compass, Gauge } from 'lucide-react';
 import { Expedition } from '@/types';
-import { cn } from '@/lib/utils';
+import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
 interface ExpeditionCardProps {
   expedition: Expedition;
@@ -19,14 +19,14 @@ export function ExpeditionCard({
   return (
     <article
       className={cn(
-        'group bg-white border border-[#DDD6C9] flex flex-col overflow-hidden transition-all duration-300 hover:border-[#14241B]/40 hover:shadow-lg',
+        'relative group bg-white border border-[#E8E2D9] rounded-2xl flex flex-col overflow-hidden shadow-[0_10px_30px_-14px_rgba(14,28,23,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D45526]/45 hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.22)]',
         className
       )}
     >
       <Link
         href={`/expeditions/${expedition.slug}`}
         className={cn(
-          'relative block overflow-hidden bg-[#14241B]',
+          'relative block overflow-hidden bg-[#0E1C17]',
           featuredLayout ? 'aspect-[16/10]' : 'aspect-[4/3]'
         )}
       >
@@ -34,71 +34,72 @@ export function ExpeditionCard({
           src={expedition.heroImage}
           alt={`${expedition.title} — ${expedition.destination}`}
           fill
+          unoptimized={isDynamicMediaUrl(expedition.heroImage)}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-          <span className="bg-[#14241B]/90 backdrop-blur-xs text-[#F8F6F1] px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/75 via-[#09130F]/15 to-transparent" />
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap gap-1.5">
+          <span className="bg-[#0E1C17]/88 backdrop-blur-xs text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
             {expedition.category}
           </span>
           {expedition.availabilityNote && (
-            <span className="bg-[#C85A28] text-white px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
+            <span className="bg-[#D45526] text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase shadow-sm">
               {expedition.availabilityNote}
             </span>
           )}
         </div>
-        <div className="absolute bottom-4 left-4 right-4 text-white">
-          <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#D9922B]">
+        <div className="absolute bottom-3.5 left-4 right-4 text-white">
+          <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
             {expedition.country}
           </p>
         </div>
       </Link>
 
-      <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+      <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
         <div>
-          <h3 className="font-display text-xl font-medium text-[#141714] group-hover:text-[#C85A28] transition-colors leading-snug">
+          <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors leading-snug">
             <Link href={`/expeditions/${expedition.slug}`}>{expedition.title}</Link>
           </h3>
-          <p className="mt-2.5 text-sm text-[#525852] line-clamp-2 leading-relaxed">
+          <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
             {expedition.summary}
           </p>
         </div>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-y-2 gap-x-3 pt-4 border-t border-[#DDD6C9]/80 text-xs text-[#525852]">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#C85A28]" />
-              {expedition.duration}
+          <div className="grid grid-cols-2 gap-y-2 gap-x-2 sm:gap-x-3 pt-4 border-t border-[#E8E2D9] text-[11px] sm:text-xs text-[#525E58]">
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <Clock className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+              <span className="truncate">{expedition.duration}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Gauge className="h-3.5 w-3.5 text-[#C85A28]" />
-              {expedition.difficulty}
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <Gauge className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+              <span className="truncate">{expedition.difficulty}</span>
             </span>
             {expedition.distance && (
-              <span className="inline-flex items-center gap-1.5">
-                <Compass className="h-3.5 w-3.5 text-[#C85A28]" />
-                {expedition.distance}
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <Compass className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                <span className="truncate">{expedition.distance}</span>
               </span>
             )}
             {expedition.departureDates[0] && (
-              <span className="inline-flex items-center gap-1.5 truncate">
-                <Calendar className="h-3.5 w-3.5 text-[#C85A28] shrink-0" />
+              <span className="inline-flex items-center gap-1.5 min-w-0">
+                <Calendar className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
                 <span className="truncate">{expedition.departureDates[0]}</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#14241B]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3 border-t border-[#E8E2D9]/60">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0E1C17] truncate">
               {expedition.priceNote}
             </span>
             <Link
               href={`/expeditions/${expedition.slug}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.14em] uppercase text-[#C85A28] hover:text-[#141714] transition-colors"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#D45526] hover:text-[#121A17] transition-colors shrink-0"
             >
               View Expedition
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
         </div>

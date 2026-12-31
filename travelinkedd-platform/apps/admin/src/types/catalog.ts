@@ -142,6 +142,11 @@ export interface ExpeditionDto {
   inclusionsJson?: string | null;
   exclusionsJson?: string | null;
   galleryJson?: string | null;
+  terrain?: string | null;
+  maxAltitude?: string | null;
+  weather?: string | null;
+  mealsInfo?: string | null;
+  categoryTagsJson?: string | null;
 }
 
 export interface UpsertExpeditionRequest {
@@ -173,6 +178,11 @@ export interface UpsertExpeditionRequest {
   inclusionsJson?: string | null;
   exclusionsJson?: string | null;
   galleryJson?: string | null;
+  terrain?: string | null;
+  maxAltitude?: string | null;
+  weather?: string | null;
+  mealsInfo?: string | null;
+  categoryTagsJson?: string | null;
 }
 
 export interface ExpeditionVersionDto {

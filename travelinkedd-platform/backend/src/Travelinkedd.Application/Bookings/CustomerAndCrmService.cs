@@ -10,12 +10,12 @@ namespace Travelinkedd.Application.Bookings;
 
 public interface ICustomerAndCrmService
 {
-    Task<(IReadOnlyCollection<CustomerDto> Items, PaginationMeta Meta)> GetCustomersAsync(int page, int pageSize, string? search, CancellationToken ct);
+    Task<(IReadOnlyCollection<CustomerDto> Items, PaginationMeta Meta)> GetCustomersAsync(int page, int pageSize, string? search, string? source, CancellationToken ct);
     Task<CustomerDto> GetCustomerAsync(Guid id, CancellationToken ct);
     Task<CustomerDto> CreateOrUpdateCustomerAsync(UpsertCustomerRequest req, CancellationToken ct);
     Task<CustomerDto> UpdateCustomerAsync(Guid id, UpsertCustomerRequest req, CancellationToken ct);
     Task<Customer> ResolveOrCreateNormalizedCustomerAsync(string fullName, string email, string? phone, string? country, string preferredCurrency, string? source, CancellationToken ct);
-    Task<string> ExportCustomersCsvAsync(CancellationToken ct);
+    Task<string> ExportCustomersCsvAsync(string? source, CancellationToken ct);
 
     Task<(IReadOnlyCollection<EnquiryDto> Items, PaginationMeta Meta)> GetEnquiriesAsync(int page, int pageSize, EnquiryStage? stage, string? search, CancellationToken ct);
     Task<EnquiryDto> CreateEnquiryAsync(UpsertEnquiryRequest req, CancellationToken ct);
@@ -34,11 +34,17 @@ public sealed class CustomerAndCrmService(
     IBookingService bookingService) : ICustomerAndCrmService
 {
     public async Task<(IReadOnlyCollection<CustomerDto> Items, PaginationMeta Meta)> GetCustomersAsync(
-        int page, int pageSize, string? search, CancellationToken ct)
+        int page, int pageSize, string? search, string? source, CancellationToken ct)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
         var query = db.Customers.AsNoTracking().Include(c => c.Bookings).AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(source))
+        {
+            var src = source.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Source != null && c.Source.ToLower() == src);
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -146,9 +152,15 @@ public sealed class CustomerAndCrmService(
         return created;
     }
 
-    public async Task<string> ExportCustomersCsvAsync(CancellationToken ct)
+    public async Task<string> ExportCustomersCsvAsync(string? source, CancellationToken ct)
     {
-        var rows = await db.Customers.AsNoTracking().OrderBy(c => c.FullName).ToListAsync(ct);
+        var query = db.Customers.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(source))
+        {
+            var src = source.Trim().ToLowerInvariant();
+            query = query.Where(c => c.Source != null && c.Source.ToLower() == src);
+        }
+        var rows = await query.OrderBy(c => c.FullName).ToListAsync(ct);
         var sb = new StringBuilder();
         sb.AppendLine("Id,FullName,Email,Phone,Country,PreferredCurrency,Source,ConsentRecordedAtUtc");
         foreach (var c in rows)

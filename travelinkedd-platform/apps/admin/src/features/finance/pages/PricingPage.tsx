@@ -113,7 +113,7 @@ export const PricingPage: React.FC = () => {
           <DataTable data={rulesRes?.data ?? []} columns={columns} isLoading={isLoading} />
         </div>
 
-        <div className="bg-surface border border-line rounded-2xl p-5 space-y-4 h-fit">
+        <div className="bg-surface border border-line rounded-lg p-5 space-y-4 h-fit">
           <div className="flex items-center gap-2">
             <Calculator className="h-4 w-4 text-primary" />
             <h3 className="text-sm font-semibold text-ink">Backend Quote Simulator</h3>

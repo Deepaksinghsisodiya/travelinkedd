@@ -17,3 +17,8 @@ export function sanitizeCmsHtml(html: string): string {
     .replace(/\son\w+=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/javascript:/gi, '');
 }
+
+export function isDynamicMediaUrl(src?: string | null): boolean {
+  if (!src) return false;
+  return src.startsWith('/api/') || /^https?:\/\//i.test(src);
+}

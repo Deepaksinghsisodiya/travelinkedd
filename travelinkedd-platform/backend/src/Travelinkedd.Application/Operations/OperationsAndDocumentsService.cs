@@ -9,8 +9,8 @@ using Travelinkedd.Domain.Exceptions;
 
 namespace Travelinkedd.Application.Operations;
 
-public sealed record EmployeeDto(Guid Id, string FullName, string Email, string? Phone, string Department, string RoleTitle, bool IsExpeditionLeader, bool IsActive, string? Notes);
-public sealed record UpsertEmployeeRequest(string FullName, string Email, string? Phone, string Department, string RoleTitle, bool IsExpeditionLeader, bool IsActive, string? Notes);
+public sealed record EmployeeDto(Guid Id, string FullName, string Email, string? Phone, string Department, string RoleTitle, bool IsExpeditionLeader, bool IsActive, string? Notes, string? ImageUrl = null);
+public sealed record UpsertEmployeeRequest(string FullName, string Email, string? Phone, string Department, string RoleTitle, bool IsExpeditionLeader, bool IsActive, string? Notes, string? ImageUrl = null);
 
 public sealed record OperationAssignmentDto(Guid Id, Guid DepartureId, Guid EmployeeId, string EmployeeName, string RoleOnExpedition, string? VehicleInfo, string? AccommodationInfo, string? SupplierInfo, string? EmergencyNotes);
 public sealed record AssignOperationRequest(Guid EmployeeId, string RoleOnExpedition, string? VehicleInfo, string? AccommodationInfo, string? SupplierInfo, string? EmergencyNotes);
@@ -68,9 +68,8 @@ public sealed class OperationsAndDocumentsService(
 {
     public async Task<IReadOnlyCollection<EmployeeDto>> GetEmployeesAsync(CancellationToken ct)
     {
-        return await db.Employees.AsNoTracking().OrderBy(e => e.FullName)
-            .Select(e => new EmployeeDto(e.Id, e.FullName, e.Email, e.Phone, e.Department, e.RoleTitle, e.IsExpeditionLeader, e.IsActive, e.Notes))
-            .ToListAsync(ct);
+        var list = await db.Employees.AsNoTracking().OrderBy(e => e.FullName).ToListAsync(ct);
+        return list.Select(MapEmployee).ToList();
     }
 
     public async Task<EmployeeDto> CreateEmployeeAsync(UpsertEmployeeRequest req, CancellationToken ct)
@@ -88,11 +87,12 @@ public sealed class OperationsAndDocumentsService(
             RoleTitle = req.RoleTitle.Trim(),
             IsExpeditionLeader = req.IsExpeditionLeader,
             IsActive = req.IsActive,
+            ImageUrl = req.ImageUrl?.Trim(),
             Notes = req.Notes?.Trim()
         };
         db.Employees.Add(emp);
         await db.SaveChangesAsync(ct);
-        return new EmployeeDto(emp.Id, emp.FullName, emp.Email, emp.Phone, emp.Department, emp.RoleTitle, emp.IsExpeditionLeader, emp.IsActive, emp.Notes);
+        return MapEmployee(emp);
     }
 
     public async Task<EmployeeDto> UpdateEmployeeAsync(Guid id, UpsertEmployeeRequest req, CancellationToken ct)
@@ -106,9 +106,18 @@ public sealed class OperationsAndDocumentsService(
         emp.RoleTitle = req.RoleTitle.Trim();
         emp.IsExpeditionLeader = req.IsExpeditionLeader;
         emp.IsActive = req.IsActive;
+        emp.ImageUrl = req.ImageUrl?.Trim() ?? emp.ImageUrl;
         emp.Notes = req.Notes?.Trim();
         await db.SaveChangesAsync(ct);
-        return new EmployeeDto(emp.Id, emp.FullName, emp.Email, emp.Phone, emp.Department, emp.RoleTitle, emp.IsExpeditionLeader, emp.IsActive, emp.Notes);
+        return MapEmployee(emp);
+    }
+
+    private static EmployeeDto MapEmployee(Employee e)
+    {
+        var resolvedImg = !string.IsNullOrWhiteSpace(e.ImageUrl)
+            ? e.ImageUrl
+            : (!string.IsNullOrWhiteSpace(e.Notes) && (e.Notes.StartsWith('/') || e.Notes.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ? e.Notes : null);
+        return new EmployeeDto(e.Id, e.FullName, e.Email, e.Phone, e.Department, e.RoleTitle, e.IsExpeditionLeader, e.IsActive, e.Notes, resolvedImg);
     }
 
     public async Task DeleteEmployeeAsync(Guid id, CancellationToken ct)

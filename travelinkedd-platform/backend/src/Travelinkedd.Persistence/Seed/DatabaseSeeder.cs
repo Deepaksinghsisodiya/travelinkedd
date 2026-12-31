@@ -126,6 +126,7 @@ public static class DatabaseSeeder
     {
         if (await db.ExpeditionCategories.AnyAsync(ct))
         {
+            await EnsureCatalogAlignmentAsync(db, ct);
             return;
         }
 
@@ -248,6 +249,26 @@ public static class DatabaseSeeder
             HighlightsJson = J("Boundless off-road steppe riding", "Traditional nomadic ger camp stays", "Full local guide & mechanical backup"),
             BestSeason = "June–September", DurationSummary = "11 Days / 10 Nights", Difficulty = DifficultyLevel.Challenging, Status = PublicationStatus.Published, IsFeatured = true
         };
+        var destRajasthan = new Destination
+        {
+            Name = "Rajasthan", Slug = "rajasthan", Country = "India", Region = "North India",
+            ShortDescription = "Epitome of Heritage — Ranthambore safaris, palaces & desert drives.",
+            FullDescription = "Journey through Rajasthan’s royal forts, Thar Desert dunes, and Ranthambore tiger country in curated heritage 4x4 and motorcycle convoys.",
+            FeaturedImageUrl = "/images/expeditions/rajasthan-full.jpg",
+            GalleryJson = J("/images/expeditions/rajasthan-full.jpg", "/images/expeditions/rajasthan.jpg"),
+            HighlightsJson = J("Heritage palaces & desert camps", "Ranthambore National Park safaris", "Tailor-made private & group drives"),
+            BestSeason = "October–March", DurationSummary = "7–10 Days (Customisable)", Difficulty = DifficultyLevel.Moderate, Status = PublicationStatus.Published, IsFeatured = false
+        };
+        var destKerala = new Destination
+        {
+            Name = "Kerala", Slug = "kerala", Country = "India", Region = "South India",
+            ShortDescription = "God’s Own Country — Munnar misty plantations, backwaters & Western Ghats.",
+            FullDescription = "Drive or ride through misty tea gardens in Munnar, lush Western Ghats ghats, and serene coastal backwaters across Kerala.",
+            FeaturedImageUrl = "/images/destinations/kerala-munnar.jpg",
+            GalleryJson = J("/images/destinations/kerala-munnar.jpg", "/images/destinations/kerala.jpg"),
+            HighlightsJson = J("Munnar tea estates & hill curves", "Spice trails & coastal heritage", "Tailor-made self-drive & boutique stays"),
+            BestSeason = "October–March", DurationSummary = "6–9 Days (Customisable)", Difficulty = DifficultyLevel.Moderate, Status = PublicationStatus.Published, IsFeatured = false
+        };
         var destThailand = new Destination
         {
             Name = "North Thailand", Slug = "thailand", Country = "Thailand", Region = "Southeast Asia",
@@ -259,7 +280,7 @@ public static class DatabaseSeeder
             BestSeason = "November–February", DurationSummary = "8–10 Days (Customisable)", Difficulty = DifficultyLevel.Moderate, Status = PublicationStatus.Draft, IsFeatured = false
         };
 
-        db.Destinations.AddRange(destLadakh, destSpiti, destZanskar, destSikkim, destMustang, destManang, destEbc, destBhutan, destTibet, destKyrgyz, destMongolia, destThailand);
+        db.Destinations.AddRange(destLadakh, destSpiti, destZanskar, destSikkim, destMustang, destManang, destEbc, destBhutan, destTibet, destKyrgyz, destMongolia, destRajasthan, destKerala, destThailand);
 
         var expLadakh = new Expedition
         {
@@ -677,6 +698,72 @@ public static class DatabaseSeeder
         );
 
         await db.SaveChangesAsync(ct);
+        await EnsureCatalogAlignmentAsync(db, ct);
+    }
+
+    private static async Task EnsureCatalogAlignmentAsync(AppDbContext db, CancellationToken ct)
+    {
+        var destSlugs = await db.Destinations.AsNoTracking().Select(d => d.Slug).ToListAsync(ct);
+        var slugSet = destSlugs.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (!slugSet.Contains("rajasthan"))
+        {
+            db.Destinations.Add(new Destination
+            {
+                Name = "Rajasthan", Slug = "rajasthan", Country = "India", Region = "North India",
+                ShortDescription = "Epitome of Heritage — Ranthambore safaris, palaces & desert drives.",
+                FullDescription = "Journey through Rajasthan’s royal forts, Thar Desert dunes, and Ranthambore tiger country in curated heritage 4x4 and motorcycle convoys.",
+                FeaturedImageUrl = "/images/expeditions/rajasthan-full.jpg",
+                GalleryJson = J("/images/expeditions/rajasthan-full.jpg", "/images/expeditions/rajasthan.jpg"),
+                HighlightsJson = J("Heritage palaces & desert camps", "Ranthambore National Park safaris", "Tailor-made private & group drives"),
+                BestSeason = "October–March", DurationSummary = "7–10 Days (Customisable)", Difficulty = DifficultyLevel.Moderate, Status = PublicationStatus.Published, IsFeatured = false
+            });
+        }
+
+        if (!slugSet.Contains("kerala"))
+        {
+            db.Destinations.Add(new Destination
+            {
+                Name = "Kerala", Slug = "kerala", Country = "India", Region = "South India",
+                ShortDescription = "God’s Own Country — Munnar misty plantations, backwaters & Western Ghats.",
+                FullDescription = "Drive or ride through misty tea gardens in Munnar, lush Western Ghats ghats, and serene coastal backwaters across Kerala.",
+                FeaturedImageUrl = "/images/destinations/kerala-munnar.jpg",
+                GalleryJson = J("/images/destinations/kerala-munnar.jpg", "/images/destinations/kerala.jpg"),
+                HighlightsJson = J("Munnar tea estates & hill curves", "Spice trails & coastal heritage", "Tailor-made self-drive & boutique stays"),
+                BestSeason = "October–March", DurationSummary = "6–9 Days (Customisable)", Difficulty = DifficultyLevel.Moderate, Status = PublicationStatus.Published, IsFeatured = false
+            });
+        }
+
+        var metaBySlug = new Dictionary<string, (string Terrain, string? Alt, string? Weather, string Meals, string[] Tags)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ladakh-motorcycle-expedition"] = ("High-altitude Himalayan passes, river crossings & mountain tarmac", "5,359m (Khardung La)", "Max: 21°C / 70°F, Min: 10°C / 50°F, Precipitation: ~21mm", "All meals included as per expedition schedule.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["spiti-valley-motorcycle-expedition"] = ("Cliffside mountain roads, winter snow stretches & high desert trails", "4,590m (Komic / Kunzum corridor)", "Crisp mountain air; sub-zero in winter editions", "All meals, tea, coffee, cold drinks & group trail snacks included.", ["4WD / AWD", "Motorcycle", "Guided"]),
+            ["zanskar-expedition"] = ("Remote cold-weather mountain passes, snow tracks & valley trails", "5,090m+ corridors", "Cold transition conditions; buffer days built into itinerary", "All group meals included.", ["4WD / AWD", "Motorcycle", "Guided"]),
+            ["sikkim-motorcycle-expedition"] = ("High-altitude Himalayan tarmac, hairpins & gravel stretches", "5,430m (Gurudongmar Lake region)", "Cold alpine conditions at high passes; mild in Gangtok", "All meals included as per expedition schedule.", ["Motorcycle", "Guided", "Curated"]),
+            ["upper-mustang-motorcycle-expedition"] = ("Red rock canyons, gravel tracks & trans-Himalayan trails", "4,200m+ Lo Manthang corridor", "Dry rain-shadow trans-Himalayan desert climate", "All group meals and tea breaks as per itinerary.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["manang-motorcycle-expedition"] = ("Dramatic river-valley cliff roads & alpine gravel trails", "3,519m+ Manang Valley", "Crisp Himalayan alpine conditions", "Group meals as per itinerary.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["bhutan-motorcycle-expedition"] = ("Winding Himalayan tarmac, pine forest valleys & high passes", "3,100m (Dochula Pass)", "Cool mountain air with clear valley sunshine", "All meals included (100% locally curated Bhutanese & continental options).", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["tibet-motorcycle-expedition"] = ("High Tibetan Plateau highways & trans-Himalayan mountain passes", "5,200m+ Tibetan Plateau & Everest North Base Camp", "Thin high-altitude alpine air; emergency oxygen supported", "All meals included across the journey.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["everest-base-camp-motorcycle-expedition"] = ("Trans-Himalayan highway & high-altitude plateau tracks", "5,150m+ Everest Base Camp North", "Sub-alpine high-plateau conditions", "All group meals included.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["kyrgyzstan-self-drive-expedition"] = ("Snow-covered mountain passes, alpine valleys & gravel tracks", "3,200m+ winter Tian Shan corridors", "Sub-zero winter conditions with snow-draped peaks", "All group meals included as per itinerary.", ["4WD / AWD", "Guided"]),
+            ["mongolia-motorcycle-expedition"] = ("Open steppe tracks, dirt trails & river crossings", "Mixed steppe elevation", "Continental steppe climate; cool nights", "Full camp & hotel meals included.", ["Motorcycle", "4WD / AWD", "Guided"]),
+            ["north-thailand-motorcycle-expedition"] = ("Twisty mountain tarmac & lush tropical passes", "Tropical highlands", "Warm days, cool misty mornings in northern hills", "Breakfasts and curated group dinners.", ["Motorcycle", "Guided", "Private"])
+        };
+
+        var expeditions = await db.Expeditions.ToListAsync(ct);
+        foreach (var exp in expeditions)
+        {
+            if (metaBySlug.TryGetValue(exp.Slug, out var meta))
+            {
+                exp.Terrain ??= meta.Terrain;
+                exp.MaxAltitude ??= meta.Alt;
+                exp.Weather ??= meta.Weather;
+                exp.MealsInfo ??= meta.Meals;
+                exp.CategoryTagsJson ??= JsonSerializer.Serialize(meta.Tags);
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     private static async Task SeedCmsAndSettingsAsync(AppDbContext db, CancellationToken ct)
@@ -789,25 +876,103 @@ public static class DatabaseSeeder
         EnsureCms(new CmsEntry
         {
             ContentType = "HomepageSection", Slug = "home-gallery",
-            Title = "Expedition Photography",
+            Title = "Glimpse of Our Experiences",
             Subtitle = "Travel Memories & Tour Glimpses",
             Summary = "Every frame captured from real Travelinkedd journeys across high passes, desert canyons, and alpine lakes.",
             MetadataJson = JsonSerializer.Serialize(new[]
             {
+                new { src = "/images/gallery/exp-1.webp", caption = "Travelinkedd expedition group" },
+                new { src = "/images/gallery/exp-2.webp", caption = "Mountain convoy stop" },
+                new { src = "/images/gallery/exp-3.webp", caption = "Motorcycle riders on pass" },
+                new { src = "/images/gallery/exp-4.webp", caption = "Trans-Himalayan highway" },
+                new { src = "/images/gallery/exp-5.webp", caption = "Winter Spiti 2.0 4x4 drive" },
+                new { src = "/images/gallery/exp-6.webp", caption = "Snow-capped mountain pass" },
+                new { src = "/images/gallery/exp-7.webp", caption = "Expedition camp moments" },
+                new { src = "/images/gallery/exp-8.webp", caption = "Overland trail exploration" },
                 new { src = "/images/hero/dsc1903.jpg", caption = "High-Altitude Himalayan Convoy" },
-                new { src = "/images/hero/ladakh-hero.jpg", caption = "Ladakh Motorcycle Expedition" },
                 new { src = "/images/expeditions/khardungla.jpg", caption = "Khardung La Pass" },
                 new { src = "/images/expeditions/pangong.jpg", caption = "Pangong Tso Shoreline" },
-                new { src = "/images/expeditions/upper-mustang.jpg", caption = "Upper Mustang Trails, Nepal" },
-                new { src = "/images/expeditions/bhutan.jpg", caption = "Bhutan Mountain Highways" },
-                new { src = "/images/expeditions/kyrgyzstan.jpg", caption = "Kyrgyzstan Winter 4x4" },
-                new { src = "/images/gallery/exp-1.webp", caption = "Expedition Fellowship" },
-                new { src = "/images/gallery/exp-2.webp", caption = "Mountain Valley Pitstop" },
-                new { src = "/images/gallery/exp-3.webp", caption = "Riders on the Ascent" },
-                new { src = "/images/gallery/exp-5.webp", caption = "Winter Spiti 2.0 Convoy" },
                 new { src = "/images/gallery/muktinath-peaks.png", caption = "Muktinath Himalayan Peaks" }
             }),
             Status = PublicationStatus.Published, DisplayOrder = 3, PublishedAtUtc = DateTime.UtcNow
+        });
+
+        EnsureCms(new CmsEntry
+        {
+            ContentType = "HomepageSection", Slug = "home-story-strip",
+            Title = "Quick Destination Stories",
+            Subtitle = "Circular Story Strip",
+            MetadataJson = JsonSerializer.Serialize(new[]
+            {
+                new { name = "Ladakh", img = "/images/expeditions/ladakh.jpg", href = "/expeditions/ladakh-expedition" },
+                new { name = "Tibet", img = "/images/hero/banner-4.webp", href = "/expeditions/tibet-expedition" },
+                new { name = "Spiti Valley", img = "/images/expeditions/spiti-drone.jpg", href = "/expeditions/spiti-valley-expedition" },
+                new { name = "Upper Mustang", img = "/images/expeditions/mustang-real.jpg", href = "/expeditions/upper-mustang-expedition" },
+                new { name = "Bhutan", img = "/images/expeditions/bhutan.jpg", href = "/expeditions/bhutan-motorcycle-expedition" },
+                new { name = "Manang", img = "/images/expeditions/manang-real.jpg", href = "/expeditions/manang-expedition" },
+                new { name = "Sikkim", img = "/images/expeditions/sikkim-full.jpg", href = "/expeditions/sikkim-luxury-motorcycle-expedition" },
+                new { name = "Zanskar", img = "/images/expeditions/zanskar-full.jpg", href = "/expeditions/zanskar-4wd-motorcycle-expedition" },
+                new { name = "Kyrgyzstan", img = "/images/expeditions/kyrgyzstan-clean.png", href = "/expeditions/kyrgyzstan-winter-4x4-expedition" },
+                new { name = "Mongolia", img = "/images/expeditions/mongolia-real.jpg", href = "/expeditions/mongolia-expedition" }
+            }),
+            Status = PublicationStatus.Published, DisplayOrder = 4, PublishedAtUtc = DateTime.UtcNow
+        });
+
+        EnsureCms(new CmsEntry
+        {
+            ContentType = "HomepageSection", Slug = "home-inbound-tours",
+            Title = "Curated Journeys Across India & Nepal",
+            Subtitle = "Travelinkedd Inbound",
+            Summary = "You choose your travel dates and we curate it for you—perfect travel plans tailored around your group.",
+            MetadataJson = JsonSerializer.Serialize(new[]
+            {
+                new { country = "India", title = "Kerala", subtitle = "God’s Own Country", image = "/images/destinations/kerala-munnar.jpg", href = "/destinations/india" },
+                new { country = "India", title = "Rajasthan", subtitle = "Epitome of Heritage", image = "/images/expeditions/rajasthan-full.jpg", href = "/destinations/india" },
+                new { country = "India", title = "Ladakh", subtitle = "The Land of High Passes", image = "/images/expeditions/ladakh.jpg", href = "/expeditions/ladakh-expedition" },
+                new { country = "Nepal", title = "Manang", subtitle = "The gateway to Thorong La Pass or Tilicho Lake", image = "/images/expeditions/manang-real.jpg", href = "/expeditions/manang-expedition" },
+                new { country = "Nepal", title = "Upper Mustang", subtitle = "The Forbidden Kingdom of Nepal", image = "/images/expeditions/mustang-real.jpg", href = "/expeditions/upper-mustang-expedition" }
+            }),
+            Status = PublicationStatus.Published, DisplayOrder = 5, PublishedAtUtc = DateTime.UtcNow
+        });
+
+        EnsureCms(new CmsEntry
+        {
+            ContentType = "HomepageSection", Slug = "home-glimpse-deck",
+            Title = "Catch a Glimpse Presentation Deck",
+            Subtitle = "Our Expeditions Presentation",
+            MetadataJson = JsonSerializer.Serialize(new[]
+            {
+                new { src = "/images/gallery/deck-2.jpg", title = "Travelinkedd Expeditions — Slide 1" },
+                new { src = "/images/gallery/deck-3.jpg", title = "Travelinkedd Expeditions — Slide 2" },
+                new { src = "/images/gallery/deck-4.jpg", title = "Travelinkedd Expeditions — Slide 3" },
+                new { src = "/images/gallery/deck-5.jpg", title = "Travelinkedd Expeditions — Slide 4" },
+                new { src = "/images/gallery/deck-6.jpg", title = "Travelinkedd Expeditions — Slide 5" },
+                new { src = "/images/gallery/deck-7.jpg", title = "Travelinkedd Expeditions — Slide 6" },
+                new { src = "/images/gallery/deck-8.jpg", title = "Travelinkedd Expeditions — Slide 7" },
+                new { src = "/images/gallery/deck-9.jpg", title = "Travelinkedd Expeditions — Slide 8" },
+                new { src = "/images/gallery/deck-10.jpg", title = "Travelinkedd Expeditions — Slide 9" }
+            }),
+            Status = PublicationStatus.Published, DisplayOrder = 6, PublishedAtUtc = DateTime.UtcNow
+        });
+
+        EnsureCms(new CmsEntry
+        {
+            ContentType = "HomepageSection", Slug = "home-travel-memories",
+            Title = "Inspiring Stories & Travel Memories",
+            Subtitle = "Travelinkedd Expeditions",
+            Summary = "On our tours, we ensure that you enjoy every stage of the journey and love to cherish and relive the moments again and again.",
+            MetadataJson = JsonSerializer.Serialize(new[]
+            {
+                new { title = "11 Days Upper Mustang SUV Trip, Nepal", image = "/images/expeditions/upper-mustang.jpg" },
+                new { title = "IMOK Pajero Group Tour", image = "/images/gallery/exp-1.webp" },
+                new { title = "Manang SUV Self-Drive Tour", image = "/images/expeditions/manang.jpg" },
+                new { title = "Kashmir SUV Self-Drive Tour", image = "/images/gallery/exp-2.webp" },
+                new { title = "Ranthambore Safari Tour", image = "/images/expeditions/rajasthan.jpg" },
+                new { title = "Lower Mustang, Muktinath Tour", image = "/images/gallery/muktinath-peaks.png" },
+                new { title = "Himachal SUV Self-Drive Tour", image = "/images/gallery/exp-5.webp" },
+                new { title = "Ladakh SUV Self-Drive Tour", image = "/images/expeditions/pangong.jpg" }
+            }),
+            Status = PublicationStatus.Published, DisplayOrder = 7, PublishedAtUtc = DateTime.UtcNow
         });
 
         // Navigation Trees
@@ -952,6 +1117,11 @@ public static class DatabaseSeeder
         EnsureSetting("Website", "FounderImage", "/images/founder/arpan-portrait.jpg", "Founder portrait path");
         EnsureSetting("Website", "FounderYoutubeId", "LHjqi0khw6Y", "Founder feature YouTube ID");
         EnsureSetting("Website", "AnnouncementBanner", "2027 Expeditions Open — Bhutan, Sikkim Heli-Bike, Kyrgyzstan Winter 4x4 & Zanskar", "Top website announcement");
+        EnsureSetting("Website", "BrandLogoUrl", "/images/logo/logo-travelinkedd.svg", "Header & footer logo asset");
+        EnsureSetting("Website", "ExperienceYears", "22", "Years of expedition & corporate travel experience");
+        EnsureSetting("Website", "AboutSectionImage", "/images/hero/intro-expeditions.png", "About Us page hero illustration");
+        EnsureSetting("Website", "AboutVideoPoster", "/images/hero/himalaya-trek.jpg", "Homepage video preview poster image");
+        EnsureSetting("Website", "TestimonialsBackdropImage", "/images/expeditions/pangong.jpg", "Homepage testimonials background photo");
 
         EnsureSetting("Social", "SocialInstagram", "https://www.instagram.com/travelinkedd/", "Instagram profile URL");
         EnsureSetting("Social", "SocialFacebook", "https://www.facebook.com/fbtravelinkedd", "Facebook page URL");
@@ -973,13 +1143,24 @@ public static class DatabaseSeeder
                 db.Employees.Add(emp);
         }
 
-        EnsureEmployee(new Employee { FullName = "Arpan Dasgupta (ADG)", Email = "info@travelinkedd.com", Phone = "+91-981-111-9890", Department = "Delhi, India", RoleTitle = "Founder & Curator-In-Chief", IsExpeditionLeader = true, IsActive = true, Notes = "/images/founder/arpan-portrait.jpg" });
-        EnsureEmployee(new Employee { FullName = "Aditya", Email = "aditya.uk@travelinkedd.com", Phone = "+44-794-386-6487", Department = "London, United Kingdom", RoleTitle = "International Associate — UK", IsExpeditionLeader = false, IsActive = true, Notes = "/images/team/aditya-uk.jpg" });
-        EnsureEmployee(new Employee { FullName = "Ashish Kumaar", Email = "ashish.nl@travelinkedd.com", Phone = "+31-685-744-757", Department = "Amsterdam Region, Netherlands", RoleTitle = "International Associate — Europe", IsExpeditionLeader = false, IsActive = true, Notes = "/images/team/ashish-nl.png" });
-        EnsureEmployee(new Employee { FullName = "Avinash", Email = "avinash.nz@travelinkedd.com", Phone = "+64-221-956-655", Department = "Auckland, New Zealand", RoleTitle = "International Associate — Oceania", IsExpeditionLeader = false, IsActive = true, Notes = "/images/team/avinash-nz.png" });
-        EnsureEmployee(new Employee { FullName = "Jags", Email = "jags.usa@travelinkedd.com", Phone = "+1-971-258-3838", Department = "Minneapolis, MN, USA", RoleTitle = "International Associate — North America", IsExpeditionLeader = false, IsActive = true, Notes = "/images/team/jags-usa.jpg" });
-        EnsureEmployee(new Employee { FullName = "Shariq Martin", Email = "shariq.au@travelinkedd.com", Phone = "+61-410-566-961", Department = "Perth, Australia", RoleTitle = "International Associate — Australia", IsExpeditionLeader = false, IsActive = true, Notes = "/images/team/shariq-au.png" });
-        EnsureEmployee(new Employee { FullName = "Aayush Gurung", Email = "aayush.np@travelinkedd.com", Phone = "+977-981-414-9809", Department = "Pokhara, Nepal", RoleTitle = "Expedition Associate — Nepal", IsExpeditionLeader = true, IsActive = true, Notes = "/images/team/aayush-nepal.png" });
+        EnsureEmployee(new Employee { FullName = "Arpan Dasgupta (ADG)", Email = "info@travelinkedd.com", Phone = "+91-981-111-9890", Department = "Delhi, India", RoleTitle = "Founder & Curator-In-Chief", IsExpeditionLeader = true, IsActive = true, ImageUrl = "/images/founder/arpan-portrait.jpg" });
+        EnsureEmployee(new Employee { FullName = "Aditya", Email = "aditya.uk@travelinkedd.com", Phone = "+44-794-386-6487", Department = "London, United Kingdom", RoleTitle = "International Associate — UK", IsExpeditionLeader = false, IsActive = true, ImageUrl = "/images/team/aditya-uk.jpg" });
+        EnsureEmployee(new Employee { FullName = "Ashish Kumaar", Email = "ashish.nl@travelinkedd.com", Phone = "+31-685-744-757", Department = "Amsterdam Region, Netherlands", RoleTitle = "International Associate — Europe", IsExpeditionLeader = false, IsActive = true, ImageUrl = "/images/team/ashish-nl.png" });
+        EnsureEmployee(new Employee { FullName = "Avinash", Email = "avinash.nz@travelinkedd.com", Phone = "+64-221-956-655", Department = "Auckland, New Zealand", RoleTitle = "International Associate — Oceania", IsExpeditionLeader = false, IsActive = true, ImageUrl = "/images/team/avinash-nz.png" });
+        EnsureEmployee(new Employee { FullName = "Jags", Email = "jags.usa@travelinkedd.com", Phone = "+1-971-258-3838", Department = "Minneapolis, MN, USA", RoleTitle = "International Associate — North America", IsExpeditionLeader = false, IsActive = true, ImageUrl = "/images/team/jags-usa.jpg" });
+        EnsureEmployee(new Employee { FullName = "Shariq Martin", Email = "shariq.au@travelinkedd.com", Phone = "+61-410-566-961", Department = "Perth, Australia", RoleTitle = "International Associate — Australia", IsExpeditionLeader = false, IsActive = true, ImageUrl = "/images/team/shariq-au.png" });
+        EnsureEmployee(new Employee { FullName = "Aayush Gurung", Email = "aayush.np@travelinkedd.com", Phone = "+977-981-414-9809", Department = "Pokhara, Nepal", RoleTitle = "Expedition Associate — Nepal", IsExpeditionLeader = true, IsActive = true, ImageUrl = "/images/team/aayush-nepal.png" });
+
+        // Migrate any legacy associate rows that stored photo path inside Notes
+        var legacyEmployees = await db.Employees.Where(e => e.ImageUrl == null && e.Notes != null).ToListAsync(ct);
+        foreach (var le in legacyEmployees)
+        {
+            if (le.Notes!.StartsWith('/') || le.Notes.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                le.ImageUrl = le.Notes;
+                le.Notes = null;
+            }
+        }
 
         await db.SaveChangesAsync(ct);
     }

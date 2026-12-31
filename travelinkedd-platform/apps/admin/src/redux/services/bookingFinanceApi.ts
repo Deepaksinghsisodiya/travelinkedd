@@ -26,10 +26,10 @@ import type {
 
 export const bookingFinanceApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCustomers: builder.query<ApiResponse<CustomerDto[]>, { page?: number; pageSize?: number; search?: string }>({
-      query: ({ page = 1, pageSize = 20, search }) => ({
+    getCustomers: builder.query<ApiResponse<CustomerDto[]>, { page?: number; pageSize?: number; search?: string; source?: string }>({
+      query: ({ page = 1, pageSize = 20, search, source }) => ({
         url: '/customers',
-        params: { page, pageSize, ...(search ? { search } : {}) },
+        params: { page, pageSize, ...(search ? { search } : {}), ...(source ? { source } : {}) },
       }),
       providesTags: ['Customers'],
     }),

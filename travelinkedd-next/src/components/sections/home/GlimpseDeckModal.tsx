@@ -1,34 +1,41 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
-const deckSlides = [
-  { src: '/images/gallery/deck-2.jpg', title: 'Travelinkedd Expeditions — Slide 1' },
-  { src: '/images/gallery/deck-3.jpg', title: 'Travelinkedd Expeditions — Slide 2' },
-  { src: '/images/gallery/deck-4.jpg', title: 'Travelinkedd Expeditions — Slide 3' },
-  { src: '/images/gallery/deck-5.jpg', title: 'Travelinkedd Expeditions — Slide 4' },
-  { src: '/images/gallery/deck-6.jpg', title: 'Travelinkedd Expeditions — Slide 5' },
-  { src: '/images/gallery/deck-7.jpg', title: 'Travelinkedd Expeditions — Slide 6' },
-  { src: '/images/gallery/deck-8.jpg', title: 'Travelinkedd Expeditions — Slide 7' },
-  { src: '/images/gallery/deck-9.jpg', title: 'Travelinkedd Expeditions — Slide 8' },
-  { src: '/images/gallery/deck-10.jpg', title: 'Travelinkedd Expeditions — Slide 9' },
-];
+import { DEFAULT_GLIMPSE_DECK_SLIDES, type DeckSlideItemData } from '@/lib/site-defaults';
+import { isDynamicMediaUrl } from '@/lib/utils';
 
 export function GlimpseDeckModal({
   open,
   onClose,
+  slides,
+  subtitle = 'Our Expeditions Presentation',
 }: {
   open: boolean;
   onClose: () => void;
+  slides?: DeckSlideItemData[];
+  subtitle?: string;
 }) {
   const [idx, setIdx] = useState(0);
-  const slide = deckSlides[idx] || deckSlides[0];
+  const deckSlides = slides && slides.length > 0 ? slides : DEFAULT_GLIMPSE_DECK_SLIDES;
+  const slide = deckSlides[idx % deckSlides.length] || deckSlides[0];
 
   const prev = () => setIdx((i) => (i - 1 + deckSlides.length) % deckSlides.length);
   const next = () => setIdx((i) => (i + 1) % deckSlides.length);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') setIdx((i) => (i - 1 + deckSlides.length) % deckSlides.length);
+      if (e.key === 'ArrowRight') setIdx((i) => (i + 1) % deckSlides.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose, deckSlides.length]);
 
   return (
     <AnimatePresence>
@@ -37,69 +44,81 @@ export function GlimpseDeckModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-[#09130F]/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-8"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ duration: 0.28 }}
+            exit={{ opacity: 0, scale: 0.95, y: 14 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#111315] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl"
+            className="bg-[#0E1C17] border border-white/15 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 text-white">
-              <div>
-                <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E5A13B]">
-                  Our Expeditions Presentation ({idx + 1} / {deckSlides.length})
+            <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/10 text-white">
+              <div className="min-w-0 pr-3">
+                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B] truncate">
+                  {subtitle} · {String((idx % deckSlides.length) + 1).padStart(2, '0')} / {String(deckSlides.length).padStart(2, '0')}
                 </p>
-                <h3 className="font-display text-base font-medium mt-0.5">{slide.title}</h3>
+                <h3 className="font-display text-base sm:text-lg font-semibold mt-0.5 truncate">{slide.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close presentation"
-                className="p-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="h-10 w-10 flex items-center justify-center rounded-full border border-white/15 text-white/80 hover:text-white hover:border-[#D45526] hover:bg-[#D45526] transition-colors cursor-pointer shrink-0"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="relative aspect-[16/9] bg-black">
-              <Image
-                src={slide.src}
-                alt={slide.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 900px"
-                className="object-contain"
-              />
+            <div className="relative aspect-[16/9] bg-black overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={slide.src}
+                  initial={{ opacity: 0, x: 18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -18 }}
+                  transition={{ duration: 0.25 }}
+                  className="absolute inset-0"
+                >
+                  <Image
+                    src={slide.src}
+                    alt={slide.title}
+                    fill
+                    unoptimized={isDynamicMediaUrl(slide.src)}
+                    sizes="(max-width: 1024px) 100vw, 900px"
+                    className="object-contain"
+                  />
+                </motion.div>
+              </AnimatePresence>
               <button
                 type="button"
                 onClick={prev}
                 aria-label="Previous slide"
-                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 hover:bg-[#D47422] text-white p-2.5 transition-colors cursor-pointer"
+                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 hover:bg-[#D45526] hover:border-[#D45526] text-white transition-colors cursor-pointer"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
               <button
                 type="button"
                 onClick={next}
                 aria-label="Next slide"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 hover:bg-[#D47422] text-white p-2.5 transition-colors cursor-pointer"
+                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 hover:bg-[#D45526] hover:border-[#D45526] text-white transition-colors cursor-pointer"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </div>
 
-            <div className="px-6 py-4 flex items-center justify-center gap-1.5 border-t border-white/10">
+            <div className="px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-center gap-2 border-t border-white/10">
               {deckSlides.map((s, i) => (
                 <button
                   key={s.src}
                   type="button"
                   onClick={() => setIdx(i)}
                   aria-label={`Go to slide ${i + 1}`}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    i === idx ? 'w-6 bg-[#D47422]' : 'w-2 bg-white/30 hover:bg-white/60'
+                  className={`h-1.5 transition-all duration-300 cursor-pointer rounded-full ${
+                    i === idx ? 'w-8 bg-[#D45526]' : 'w-2 bg-white/30 hover:bg-white/60'
                   }`}
                 />
               ))}

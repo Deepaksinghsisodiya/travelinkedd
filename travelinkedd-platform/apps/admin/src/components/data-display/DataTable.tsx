@@ -45,7 +45,7 @@ export function DataTable<TData>({
     return (
       <div className="saas-card p-5 space-y-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <ATMSkeleton key={i} className="h-11 w-full rounded-xl" />
+          <ATMSkeleton key={i} className="h-10 w-full rounded-md" />
         ))}
       </div>
     );
@@ -68,11 +68,11 @@ export function DataTable<TData>({
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="border-b border-line bg-ivory/75">
+              <tr key={hg.id} className="border-b border-line bg-ivory">
                 {hg.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted whitespace-nowrap"
+                    className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -82,14 +82,14 @@ export function DataTable<TData>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-line/80 text-sm">
+          <tbody className="divide-y divide-line text-[13px]">
             {table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
-                className="hover:bg-primary/[0.025] transition-colors"
+                className="hover:bg-ivory/70 transition-colors"
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="px-4 py-3.5 text-ink align-middle">
+                  <td key={cell.id} className="px-4 py-3 text-ink align-middle">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}
@@ -120,7 +120,7 @@ export function DataTable<TData>({
                 type="button"
                 disabled={page <= 1}
                 onClick={() => onPageChange(page - 1)}
-                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-surface border border-line disabled:opacity-40 hover:border-primary text-ink font-medium transition-colors"
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-surface border border-line disabled:opacity-40 hover:border-primary text-ink font-medium transition-colors cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Prev
@@ -129,7 +129,7 @@ export function DataTable<TData>({
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => onPageChange(page + 1)}
-                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-surface border border-line disabled:opacity-40 hover:border-primary text-ink font-medium transition-colors"
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-surface border border-line disabled:opacity-40 hover:border-primary text-ink font-medium transition-colors cursor-pointer"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

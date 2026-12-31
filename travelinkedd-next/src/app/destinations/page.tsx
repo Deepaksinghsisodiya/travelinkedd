@@ -2,10 +2,11 @@ import React, { Suspense } from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Calendar } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
-import { SectionHeading } from '@/components/shared/SectionHeading';
+import { PageBanner } from '@/components/shared/PageBanner';
 import { getLiveDestinations } from '@/lib/live-catalog';
+import { isDynamicMediaUrl } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Destinations',
@@ -17,35 +18,48 @@ async function LiveDestinationsGrid() {
   const destinations = await getLiveDestinations();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
       {destinations.map((dest) => (
         <Link
           key={dest.id}
           href={`/destinations/${dest.slug}`}
-          className="group bg-white border border-[#DDD6C9] overflow-hidden flex flex-col"
+          className="group bg-white border border-[#E8E2D9] hover:border-[#D45526]/50 rounded-2xl overflow-hidden flex flex-col shadow-[0_10px_28px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
         >
-          <div className="relative aspect-[16/10] overflow-hidden bg-[#14241B]">
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#0E1C17]">
             <Image
               src={dest.heroImage}
               alt={dest.name}
               fill
-              sizes="(max-width: 768px) 100vw, 33vw"
+              unoptimized={isDynamicMediaUrl(dest.heroImage)}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/70 via-transparent to-transparent" />
+            <span className="absolute top-3.5 left-3.5 bg-[#0E1C17]/88 text-white px-3 py-1 rounded-full text-[10px] font-semibold tracking-[0.14em] uppercase">
+              {dest.region}
+            </span>
+            <p className="absolute bottom-3 left-4 right-4 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#E2A23B]">
+              {dest.country}
+            </p>
           </div>
-          <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+          <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#C85A28]">
-                {dest.country} • {dest.region}
-              </p>
-              <h2 className="font-display text-xl font-medium mt-1 text-[#141714] group-hover:text-[#C85A28] transition-colors">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors">
                 {dest.name}
               </h2>
-              <p className="mt-2 text-sm text-[#525852] line-clamp-2">{dest.description}</p>
+              <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+                {dest.description}
+              </p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.14em] uppercase text-[#14241B]">
-              Explore Region <ArrowUpRight className="h-4 w-4 text-[#C85A28]" />
-            </span>
+            <div className="pt-3 border-t border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-[#525E58] truncate max-w-[65%]">
+                <Calendar className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                <span className="truncate">{dest.bestSeason}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#D45526] shrink-0">
+                Explore <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </div>
           </div>
         </Link>
       ))}
@@ -55,17 +69,29 @@ async function LiveDestinationsGrid() {
 
 export default function DestinationsPage() {
   return (
-    <div className="pt-36 pb-24 bg-[#F8F6F1]">
-      <Container className="space-y-12">
-        <SectionHeading
-          eyebrow="Across the Himalayas & Central Asia"
-          title="Our Expedition Destinations"
-          description="Select a region to explore route highlights, best riding/driving seasons, and curated expeditions."
-        />
-        <Suspense fallback={<div className="p-8 bg-white border border-[#DDD6C9]">Loading destinations...</div>}>
-          <LiveDestinationsGrid />
-        </Suspense>
-      </Container>
+    <div className="bg-[#FAF8F4]">
+      <PageBanner
+        image="/images/expeditions/pangong.jpg"
+        imageAlt="Pangong Tso lake in Ladakh"
+        eyebrow="Across the Himalayas & Central Asia"
+        title="Our Expedition Destinations"
+        description="Select a region to explore route highlights, best riding and driving seasons, and curated departures."
+        breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Destinations' }]}
+      />
+
+      <section className="py-8 sm:py-12 lg:py-14">
+        <Container>
+          <Suspense
+            fallback={
+              <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+                Loading destinations...
+              </div>
+            }
+          >
+            <LiveDestinationsGrid />
+          </Suspense>
+        </Container>
+      </section>
     </div>
   );
 }

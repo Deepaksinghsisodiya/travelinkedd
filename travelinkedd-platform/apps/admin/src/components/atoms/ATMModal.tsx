@@ -39,7 +39,7 @@ export const ATMModal: React.FC<ATMModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/45 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -48,25 +48,25 @@ export const ATMModal: React.FC<ATMModalProps> = ({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'w-full rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150',
+          'w-full rounded-lg bg-surface border border-line shadow-xl overflow-hidden',
           sizeClasses[size]
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 bg-ivory/45 border-b border-line">
-          <div>
-            <h3 className="text-base font-semibold text-ink">{title}</h3>
-            {subtitle && <p className="text-xs text-muted mt-0.5">{subtitle}</p>}
+        <div className="flex items-start justify-between gap-4 px-4 sm:px-5 py-3.5 bg-ivory/60 border-b border-line">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold text-ink truncate">{title}</h3>
+            {subtitle && <p className="text-xs text-muted mt-0.5 truncate">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-xl text-muted hover:text-ink hover:bg-surface border border-transparent hover:border-line transition-colors cursor-pointer"
+            className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-surface border border-transparent hover:border-line transition-colors cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-6 max-h-[80vh] overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-5 max-h-[82vh] overflow-y-auto">{children}</div>
       </div>
     </div>
   );

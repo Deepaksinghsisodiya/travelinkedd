@@ -54,6 +54,7 @@ export interface MediaFileDto {
   altText?: string | null;
   isPrivate: boolean;
   createdAtUtc: string;
+  publicUrl?: string | null;
 }
 
 export interface NotificationTemplateDto {
@@ -87,6 +88,7 @@ export interface EmployeeDto {
   isExpeditionLeader: boolean;
   isActive: boolean;
   notes?: string | null;
+  imageUrl?: string | null;
 }
 
 export type UpsertEmployeeRequest = Omit<EmployeeDto, 'id'>;

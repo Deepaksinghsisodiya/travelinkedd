@@ -309,7 +309,7 @@ export const EnquiriesPage: React.FC = () => {
       >
         {drawerEnq && (
           <div className="space-y-5">
-            <div className="p-4 rounded-2xl border border-line bg-ivory/60 space-y-2.5 text-xs">
+            <div className="p-4 rounded-lg border border-line bg-ivory/70 space-y-2.5 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-semibold text-ink">{drawerEnq.fullName}</p>

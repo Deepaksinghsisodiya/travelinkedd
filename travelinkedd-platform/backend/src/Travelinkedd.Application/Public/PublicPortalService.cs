@@ -28,6 +28,14 @@ public sealed record PublicDestinationDto(
     IReadOnlyCollection<string>? Highlights = null,
     IReadOnlyCollection<string>? Gallery = null);
 
+public sealed record PublicCategoryDto(
+    Guid Id,
+    string Name,
+    string Slug,
+    string? Description,
+    string? FeaturedImageUrl,
+    int DisplayOrder);
+
 public sealed record PublicItineraryDayDto(
     int DayNumber,
     string Title,
@@ -35,7 +43,9 @@ public sealed record PublicItineraryDayDto(
     string? StartingPoint,
     string? EndingPoint,
     int? DistanceKm,
-    string? Elevation);
+    string? Elevation,
+    string? Accommodation = null,
+    string? Meals = null);
 
 public sealed record PublicDepartureDto(
     Guid Id,
@@ -67,7 +77,12 @@ public sealed record PublicExpeditionSummaryDto(
     bool IsPriceOnRequest,
     int UpcomingDeparturesCount,
     int TotalAvailableSeats,
-    string? HeroImageUrl = null);
+    string? HeroImageUrl = null,
+    IReadOnlyCollection<string>? CategoryTags = null,
+    string? Terrain = null,
+    bool IsUpcoming = false,
+    string? NextDepartureLabel = null,
+    string? AvailabilityLabel = null);
 
 public sealed record PublicExpeditionDetailDto(
     Guid Id,
@@ -96,7 +111,12 @@ public sealed record PublicExpeditionDetailDto(
     IReadOnlyCollection<string>? Gallery = null,
     IReadOnlyCollection<string>? Highlights = null,
     IReadOnlyCollection<string>? Inclusions = null,
-    IReadOnlyCollection<string>? Exclusions = null);
+    IReadOnlyCollection<string>? Exclusions = null,
+    string? Terrain = null,
+    string? MaxAltitude = null,
+    string? Weather = null,
+    string? MealsInfo = null,
+    IReadOnlyCollection<string>? CategoryTags = null);
 
 public sealed record PublicUpcomingTourDto(
     Guid DepartureId,
@@ -216,6 +236,7 @@ public sealed class PublicNewsletterValidator : AbstractValidator<PublicNewslett
 
 public interface IPublicPortalService
 {
+    Task<IReadOnlyCollection<PublicCategoryDto>> GetPublishedCategoriesAsync(CancellationToken ct);
     Task<IReadOnlyCollection<PublicDestinationDto>> GetPublishedDestinationsAsync(CancellationToken ct);
     Task<PublicDestinationDto> GetPublishedDestinationBySlugAsync(string slug, CancellationToken ct);
     Task<IReadOnlyCollection<PublicExpeditionSummaryDto>> GetPublishedExpeditionsAsync(string? categorySlug, string? destinationSlug, CancellationToken ct);
@@ -249,6 +270,15 @@ public sealed class PublicPortalService(
         ["mongolia-expedition"] = "mongolia-motorcycle-expedition",
         ["north-thailand-expedition"] = "north-thailand-motorcycle-expedition"
     };
+
+    public async Task<IReadOnlyCollection<PublicCategoryDto>> GetPublishedCategoriesAsync(CancellationToken ct)
+    {
+        return await db.ExpeditionCategories.AsNoTracking()
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name)
+            .Select(c => new PublicCategoryDto(c.Id, c.Name, c.Slug, c.Description, c.FeaturedImageUrl, c.DisplayOrder))
+            .ToListAsync(ct);
+    }
 
     public async Task<IReadOnlyCollection<PublicDestinationDto>> GetPublishedDestinationsAsync(CancellationToken ct)
     {
@@ -295,12 +325,6 @@ public sealed class PublicPortalService(
             .Include(e => e.Departures)
             .AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(categorySlug))
-        {
-            var cat = categorySlug.Trim().ToLowerInvariant();
-            query = query.Where(e => e.Category.Slug == cat);
-        }
-
         if (!string.IsNullOrWhiteSpace(destinationSlug))
         {
             var dest = destinationSlug.Trim().ToLowerInvariant();
@@ -308,17 +332,48 @@ public sealed class PublicPortalService(
         }
 
         var items = await query.OrderBy(e => e.Name).ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(categorySlug))
+        {
+            var cat = categorySlug.Trim().ToLowerInvariant();
+            items = items.Where(e =>
+            {
+                if (e.Category.Slug.Equals(cat, StringComparison.OrdinalIgnoreCase) ||
+                    e.Category.Slug.Contains(cat, StringComparison.OrdinalIgnoreCase) ||
+                    e.Category.Name.Contains(cat, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+                var tags = ResolveCategoryTags(e);
+                return tags.Any(t =>
+                {
+                    var normTag = t.ToLowerInvariant().Replace(" / ", "-").Replace(" ", "-");
+                    return normTag == cat || normTag.Contains(cat) || t.ToLowerInvariant().Contains(cat.Replace("-", " "));
+                });
+            }).ToList();
+        }
+
         return items.Select(e =>
         {
             var upcoming = e.Departures
                 .Where(d => d.StartDateUtc >= now && d.Status is DepartureStatus.Scheduled or DepartureStatus.FillingFast)
+                .OrderBy(d => d.StartDateUtc)
                 .ToList();
+            var nextDep = upcoming.FirstOrDefault();
+            var totalAvail = upcoming.Sum(d => d.AvailableSeats);
+            var nextLabel = nextDep is not null
+                ? $"{nextDep.StartDateUtc:dd MMM yyyy} – {nextDep.EndDateUtc:dd MMM yyyy}"
+                : null;
+            var availLabel = totalAvail > 0
+                ? $"{totalAvail} Seats Available"
+                : null;
+
             return new PublicExpeditionSummaryDto(
                 e.Id, e.Name, e.Slug, e.Category.Name, e.Category.Slug,
                 e.Destination.Name, e.Destination.Slug, e.Destination.Country,
                 e.ShortDescription, e.DurationDays, e.DurationNights, e.DistanceKm,
                 e.Difficulty.ToString(), e.BasePrice, e.Currency, e.IsPriceOnRequest,
-                upcoming.Count, upcoming.Sum(d => d.AvailableSeats), e.HeroImageUrl);
+                upcoming.Count, totalAvail, e.HeroImageUrl,
+                ResolveCategoryTags(e), e.Terrain, upcoming.Count > 0, nextLabel, availLabel);
         }).ToList();
     }
 
@@ -336,7 +391,7 @@ public sealed class PublicPortalService(
 
         var now = clock.UtcNow;
         var days = exp.ItineraryDays.OrderBy(d => d.DayNumber)
-            .Select(d => new PublicItineraryDayDto(d.DayNumber, d.Title, d.Description, d.StartingPoint, d.EndingPoint, d.DistanceKm, d.Elevation))
+            .Select(d => new PublicItineraryDayDto(d.DayNumber, d.Title, d.Description, d.StartingPoint, d.EndingPoint, d.DistanceKm, d.Elevation, d.Accommodation, d.Meals))
             .ToList();
 
         var deps = exp.Departures
@@ -354,7 +409,8 @@ public sealed class PublicPortalService(
             exp.BestSeason, exp.BasePrice, exp.Currency, exp.IsPriceOnRequest,
             exp.AccommodationInfo, exp.TransportationInfo, days, deps,
             exp.HeroImageUrl, ParseStringList(exp.GalleryJson), ParseStringList(exp.ImportantInfo),
-            ParseStringList(exp.InclusionsJson), ParseStringList(exp.ExclusionsJson));
+            ParseStringList(exp.InclusionsJson), ParseStringList(exp.ExclusionsJson),
+            exp.Terrain, exp.MaxAltitude, exp.Weather, exp.MealsInfo, ResolveCategoryTags(exp));
     }
 
     public async Task<IReadOnlyCollection<PublicUpcomingTourDto>> GetUpcomingDeparturesAsync(CancellationToken ct)
@@ -403,11 +459,22 @@ public sealed class PublicPortalService(
             .Select(c => new PublicCmsEntryDto(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson))
             .ToListAsync(ct);
 
-        var associates = await db.Employees.AsNoTracking()
+        var associateRows = await db.Employees.AsNoTracking()
             .Where(e => e.IsActive)
             .OrderBy(e => e.CreatedAtUtc).ThenBy(e => e.FullName)
-            .Select(e => new PublicAssociateDto(e.Id, e.FullName, e.RoleTitle, e.Department, e.Phone, e.Notes))
             .ToListAsync(ct);
+
+        var associates = associateRows
+            .Select(e => new PublicAssociateDto(
+                e.Id,
+                e.FullName,
+                e.RoleTitle,
+                e.Department,
+                e.Phone,
+                !string.IsNullOrWhiteSpace(e.ImageUrl)
+                    ? e.ImageUrl
+                    : (!string.IsNullOrWhiteSpace(e.Notes) && (e.Notes.StartsWith('/') || e.Notes.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ? e.Notes : null)))
+            .ToList();
 
         return new PublicSiteConfigDto(
             settingDict,
@@ -416,6 +483,18 @@ public sealed class PublicPortalService(
             entries.Where(e => e.ContentType == "Navigation").ToList(),
             entries.Where(e => e.ContentType == "Legal").ToList(),
             associates);
+    }
+
+    private static IReadOnlyCollection<string> ResolveCategoryTags(Expedition e)
+    {
+        var parsed = ParseStringList(e.CategoryTagsJson);
+        if (parsed.Count > 0) return parsed;
+        if (e.Category is null) return ["Guided"];
+        var slug = e.Category.Slug.ToLowerInvariant();
+        if (slug.Contains("4wd")) return ["4WD / AWD", "Guided"];
+        if (slug.Contains("private")) return ["Private", "Curated"];
+        if (slug.Contains("motor")) return ["Motorcycle", "Guided"];
+        return [e.Category.Name];
     }
 
     private static IReadOnlyCollection<string> ParseStringList(string? raw)

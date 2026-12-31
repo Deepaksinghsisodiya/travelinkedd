@@ -21,6 +21,8 @@ export interface ItineraryDay {
   description: string;
   route?: string;
   altitude?: string;
+  accommodation?: string;
+  meals?: string;
 }
 
 export interface Expedition {

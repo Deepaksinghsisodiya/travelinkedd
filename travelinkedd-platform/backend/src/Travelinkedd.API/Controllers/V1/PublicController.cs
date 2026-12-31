@@ -2,16 +2,40 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Travelinkedd.Application.Common.Interfaces;
 using Travelinkedd.Application.Common.Models;
 using Travelinkedd.Application.Public;
+using Travelinkedd.Domain.Exceptions;
 
 namespace Travelinkedd.API.Controllers.V1;
 
 [ApiController]
 [Route("api/v1/public")]
 [AllowAnonymous]
-public sealed class PublicController(IPublicPortalService service) : ControllerBase
+public sealed class PublicController(
+    IPublicPortalService service,
+    IApplicationDbContext db,
+    IObjectStorageService storage) : ControllerBase
 {
+    [HttpGet("categories")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyCollection<PublicCategoryDto>>>> Categories(CancellationToken ct = default)
+    {
+        var items = await service.GetPublishedCategoriesAsync(ct);
+        return Ok(ApiResponse<IReadOnlyCollection<PublicCategoryDto>>.Ok(items));
+    }
+
+    [HttpGet("media/{id:guid}")]
+    public async Task<IActionResult> PublicMedia(Guid id, CancellationToken ct = default)
+    {
+        var file = await db.MediaFiles.AsNoTracking()
+            .FirstOrDefaultAsync(m => m.Id == id && !m.IsPrivate, ct)
+            ?? throw new NotFoundException("MediaFile", id);
+        var stream = await storage.OpenObjectAsync(file.StorageKey, ct)
+            ?? throw new NotFoundException("MediaObject", file.StorageKey);
+        Response.Headers.CacheControl = "public, max-age=31536000";
+        return File(stream, file.ContentType);
+    }
     [HttpGet("destinations")]
     public async Task<ActionResult<ApiResponse<IReadOnlyCollection<PublicDestinationDto>>>> Destinations(CancellationToken ct = default)
     {

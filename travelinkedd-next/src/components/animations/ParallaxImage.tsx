@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cn } from '@/lib/utils';
+import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,16 +12,22 @@ interface ParallaxImageProps {
   src: string;
   alt: string;
   className?: string;
+  imgClassName?: string;
   sizes?: string;
   priority?: boolean;
+  strength?: number;
+  children?: React.ReactNode;
 }
 
 export function ParallaxImage({
   src,
   alt,
   className,
+  imgClassName,
   sizes = '(max-width: 1024px) 100vw, 50vw',
   priority = false,
+  strength = 8,
+  children,
 }: ParallaxImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLDivElement>(null);
@@ -33,10 +39,10 @@ export function ParallaxImage({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         imgRef.current,
-        { yPercent: -6, scale: 1.12 },
+        { yPercent: -strength, scale: 1.16 },
         {
-          yPercent: 6,
-          scale: 1.12,
+          yPercent: strength,
+          scale: 1.16,
           ease: 'none',
           scrollTrigger: {
             trigger: containerRef.current,
@@ -49,13 +55,22 @@ export function ParallaxImage({
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [strength]);
 
   return (
-    <div ref={containerRef} className={cn('relative overflow-hidden bg-[#14241B]', className)}>
-      <div ref={imgRef} className="relative w-full h-full">
-        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+    <div ref={containerRef} className={cn('relative overflow-hidden bg-[#0E1C17]', className)}>
+      <div ref={imgRef} className="absolute inset-0 w-full h-full will-change-transform">
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          unoptimized={isDynamicMediaUrl(src)}
+          sizes={sizes}
+          className={cn('object-cover', imgClassName)}
+        />
       </div>
+      {children}
     </div>
   );
 }
