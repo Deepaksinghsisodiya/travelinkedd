@@ -52,8 +52,8 @@ export function FaqAccordion({
                 className={cn(
                   'shrink-0 px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer min-h-[38px]',
                   active
-                    ? 'bg-[#0E1C17] text-white border-[#0E1C17]'
-                    : 'bg-white text-[#121A17] border-[#E8E2D9] hover:border-[#D45526]'
+                    ? 'bg-[#0C1512] text-white border-[#0C1512]'
+                    : 'bg-white text-[#121A17] border-[#E2DAD0] hover:border-[#BE5224]'
                 )}
               >
                 {cat}
@@ -63,7 +63,7 @@ export function FaqAccordion({
         </div>
       )}
 
-      <div className="bg-white border border-[#E8E2D9] rounded-2xl divide-y divide-[#E8E2D9] overflow-hidden shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl divide-y divide-[#E2DAD0] overflow-hidden shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
         {filtered.map((faq) => {
           const isOpen = openId === faq.id;
           return (
@@ -72,10 +72,10 @@ export function FaqAccordion({
                 type="button"
                 onClick={() => setOpenId(isOpen ? null : faq.id)}
                 aria-expanded={isOpen}
-                className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-[#FAF8F4] transition-colors cursor-pointer"
+                className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-[#F4F0E8] transition-colors cursor-pointer"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="inline-block text-[10px] font-semibold tracking-[0.16em] uppercase text-[#D45526]">
+                  <span className="inline-block text-[10px] font-semibold tracking-[0.16em] uppercase text-[#BE5224]">
                     {faq.category}
                   </span>
                   <h2 className="font-display text-base sm:text-lg font-semibold text-[#121A17] leading-snug">
@@ -85,7 +85,7 @@ export function FaqAccordion({
                 <ChevronDown
                   className={cn(
                     'h-5 w-5 text-[#525E58] shrink-0 mt-1 sm:mt-0 transition-transform duration-300',
-                    isOpen && 'rotate-180 text-[#D45526]'
+                    isOpen && 'rotate-180 text-[#BE5224]'
                   )}
                 />
               </button>
@@ -99,7 +99,7 @@ export function FaqAccordion({
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                     className="overflow-hidden"
                   >
-                    <p className="px-4 sm:px-6 pb-5 pt-1 text-sm text-[#525E58] leading-relaxed bg-[#FAF8F4]/60">
+                    <p className="px-4 sm:px-6 pb-5 pt-1 text-sm text-[#525E58] leading-relaxed bg-[#F4F0E8]/60">
                       {faq.answer}
                     </p>
                   </motion.div>

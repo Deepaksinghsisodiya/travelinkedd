@@ -33,6 +33,7 @@ export function IntroCurtain() {
       {visible && (
         <motion.div
           aria-hidden="true"
+          data-no-print="true"
           initial={{ y: '0%' }}
           exit={{ y: '-100%' }}
           transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}

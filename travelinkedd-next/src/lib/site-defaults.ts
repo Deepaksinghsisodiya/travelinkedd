@@ -38,6 +38,8 @@ export interface HeroSectionData {
   primaryCtaHref: string;
   secondaryCtaLabel: string;
   secondaryCtaHref: string;
+  backgroundVideoUrl?: string;
+  backgroundVideoPoster?: string;
   slides: HeroSlideItem[];
   pillars: HeroPillarItem[];
 }

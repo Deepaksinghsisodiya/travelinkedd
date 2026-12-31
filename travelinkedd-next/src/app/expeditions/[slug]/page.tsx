@@ -15,6 +15,7 @@ import { Reveal } from '@/components/animations/Reveal';
 import { ExpeditionDetailHero } from '@/components/expeditions/ExpeditionDetailHero';
 import { ExpeditionSectionNav } from '@/components/expeditions/ExpeditionSectionNav';
 import { ExpeditionElevationProfile } from '@/components/expeditions/ExpeditionElevationProfile';
+import { ExpeditionShareActions } from '@/components/expeditions/ExpeditionShareActions';
 import { ItineraryAccordion } from '@/components/expeditions/ItineraryAccordion';
 import { StickyBookingCard } from '@/components/expeditions/StickyBookingCard';
 import { GalleryLightboxGrid } from '@/components/shared/GalleryLightboxGrid';
@@ -51,7 +52,7 @@ export default function ExpeditionDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F4] pt-20 md:pt-28 lg:pt-30" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F4F0E8] pt-20 md:pt-28 lg:pt-30" />}>
       <ExpeditionDetailContent params={params} />
     </Suspense>
   );
@@ -105,30 +106,60 @@ async function ExpeditionDetailContent({
   }));
 
   return (
-    <div className="bg-[#F4F0E8] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16">
+    <div className="bg-[#F4F0E8] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16 print:pb-0 print:bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(tripSchema) }}
       />
 
+      {/* Print-Only Expedition Dossier Header */}
+      <div className="hidden print:block px-8 pt-6 pb-4 border-b-2 border-[#0C1512] mb-6">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#BE5224]">
+              {siteData.brand.legalName} • Expedition Dossier
+            </p>
+            <h1 className="font-display text-3xl font-bold text-[#121A17] mt-1">
+              {exp.title}
+            </h1>
+            <p className="text-sm text-[#525E58] mt-1">{exp.subtitle}</p>
+          </div>
+          <div className="text-right text-[11px] text-[#525E58] shrink-0">
+            <p className="font-semibold text-[#121A17]">{siteData.brand.contact.phone}</p>
+            <p>{siteData.brand.contact.email}</p>
+            <p>GST: {siteData.brand.gstNumber}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-4 gap-4 mt-4 pt-3 border-t border-[#E2DAD0] text-xs">
+          <div><span className="block text-[10px] uppercase text-[#525E58]">Duration</span><strong>{exp.duration}</strong></div>
+          <div><span className="block text-[10px] uppercase text-[#525E58]">Difficulty</span><strong>{exp.difficulty}</strong></div>
+          <div><span className="block text-[10px] uppercase text-[#525E58]">Destination</span><strong>{exp.destination}</strong></div>
+          <div><span className="block text-[10px] uppercase text-[#525E58]">Max Altitude</span><strong>{exp.maxAltitude || 'Regional Profile'}</strong></div>
+        </div>
+      </div>
+
       {/* 1. Parallax Hero + Animated Key Specs Strip */}
-      <ExpeditionDetailHero
-        title={exp.title}
-        subtitle={exp.subtitle}
-        heroImage={exp.heroImage}
-        category={exp.category}
-        country={exp.country}
-        availabilityNote={exp.availabilityNote}
-        duration={exp.duration}
-        distance={exp.distance}
-        difficulty={exp.difficulty}
-        destination={exp.destination}
-        maxAltitude={exp.maxAltitude}
-        weather={exp.weather}
-      />
+      <div data-no-print="true">
+        <ExpeditionDetailHero
+          title={exp.title}
+          subtitle={exp.subtitle}
+          heroImage={exp.heroImage}
+          category={exp.category}
+          country={exp.country}
+          availabilityNote={exp.availabilityNote}
+          duration={exp.duration}
+          distance={exp.distance}
+          difficulty={exp.difficulty}
+          destination={exp.destination}
+          maxAltitude={exp.maxAltitude}
+          weather={exp.weather}
+        />
+      </div>
 
       {/* Sticky Section Jump Navigation */}
-      <ExpeditionSectionNav sections={jumpSections} />
+      <div data-no-print="true">
+        <ExpeditionSectionNav sections={jumpSections} />
+      </div>
 
       {/* Main Content + Sticky Desktop Booking Panel */}
       <Container className="pt-6 sm:pt-10 lg:pt-12">
@@ -137,26 +168,35 @@ async function ExpeditionDetailContent({
           <div className="lg:col-span-8 space-y-8 sm:space-y-10">
             {/* Overview & Highlights */}
             <section id="overview" className="scroll-mt-36 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Reveal>
+                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
+                    About the Expedition
+                  </h2>
+                </Reveal>
+                <ExpeditionShareActions
+                  title={exp.title}
+                  duration={exp.duration}
+                  country={exp.country}
+                />
+              </div>
               <Reveal>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
-                  About the Expedition
-                </h2>
-                <p className="mt-4 text-base text-[#525E58] leading-relaxed">{exp.summary}</p>
+                <p className="text-base text-[#525E58] leading-relaxed">{exp.summary}</p>
                 <p className="mt-3 text-base text-[#525E58] leading-relaxed">{exp.aboutDestination}</p>
               </Reveal>
-              <Reveal delay={0.06} className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 mt-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
+              <Reveal delay={0.06} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 mt-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
                 <h3 className="font-display text-xl font-semibold text-[#121A17] mb-4">Tour Highlights</h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#121A17]">
                   {exp.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-2.5">
-                      <Check className="h-4 w-4 text-[#D45526] shrink-0 mt-0.5" />
+                      <Check className="h-4 w-4 text-[#BE5224] shrink-0 mt-0.5" />
                       <span>{h}</span>
                     </li>
                   ))}
                 </ul>
               </Reveal>
-              <Reveal delay={0.1} className="bg-[#F2EDE4] border border-[#E8E2D9] rounded-2xl p-4 sm:p-5 text-sm text-[#121A17]">
-                <span className="font-semibold uppercase tracking-wider text-xs text-[#D45526]">
+              <Reveal delay={0.1} className="bg-[#EAE3D6] border border-[#E2DAD0] rounded-2xl p-4 sm:p-5 text-sm text-[#121A17]">
+                <span className="font-semibold uppercase tracking-wider text-xs text-[#BE5224]">
                   Terrain Profile:
                 </span>{' '}
                 {exp.terrain}
@@ -170,25 +210,51 @@ async function ExpeditionDetailContent({
                   Day-by-Day Itinerary
                 </h2>
               </Reveal>
-              <ExpeditionElevationProfile
-                days={exp.itinerary}
-                maxAltitude={exp.maxAltitude}
-                duration={exp.duration}
-                distance={exp.distance}
-              />
-              <ItineraryAccordion days={exp.itinerary} />
+              <div data-no-print="true" className="space-y-5">
+                <ExpeditionElevationProfile
+                  days={exp.itinerary}
+                  maxAltitude={exp.maxAltitude}
+                  duration={exp.duration}
+                  distance={exp.distance}
+                />
+                <ItineraryAccordion days={exp.itinerary} />
+              </div>
+
+              {/* Print-Only Complete Expanded Day-by-Day Itinerary */}
+              <div className="hidden print:block space-y-3">
+                {exp.itinerary.map((d) => (
+                  <div key={`print-day-${d.day}`} className="border-b border-[#E2DAD0] pb-2.5 print-keep">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#BE5224]">
+                      Day {String(d.day).padStart(2, '0')} — {d.title}
+                    </p>
+                    <p className="text-xs text-[#121A17] mt-1 leading-relaxed">{d.description}</p>
+                    {(d.route || d.altitude || d.accommodation || d.meals) && (
+                      <p className="text-[10px] text-[#525E58] mt-1">
+                        {[
+                          d.route ? `Route: ${d.route}` : null,
+                          d.altitude ? `Elevation: ${d.altitude}` : null,
+                          d.accommodation ? `Stay: ${d.accommodation}` : null,
+                          d.meals ? `Meals: ${d.meals}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </section>
 
             {/* Accommodation & Meals */}
             <section id="stays" className="scroll-mt-36 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-              <Reveal className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#D45526] flex items-center gap-2">
+              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
+                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
                   <BedDouble className="h-4 w-4" /> Accommodation
                 </p>
                 <p className="text-sm text-[#525E58] leading-relaxed">{exp.accommodation}</p>
               </Reveal>
-              <Reveal delay={0.08} className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#D45526] flex items-center gap-2">
+              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
+                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
                   <Utensils className="h-4 w-4" /> Meals
                 </p>
                 <p className="text-sm text-[#525E58] leading-relaxed">{exp.meals}</p>
@@ -197,28 +263,28 @@ async function ExpeditionDetailContent({
 
             {/* Inclusions & Exclusions */}
             <section id="inclusions" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-              <Reveal className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <h3 className="font-display text-xl font-semibold mb-4 text-[#0E1C17]">
+              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
+                <h3 className="font-display text-xl font-semibold mb-4 text-[#0C1512]">
                   Included Services
                 </h3>
                 <ul className="space-y-2.5 text-sm text-[#525E58]">
                   {exp.inclusions.map((inc) => (
                     <li key={inc} className="flex items-start gap-2.5">
-                      <Check className="h-4 w-4 text-[#0E1C17] shrink-0 mt-0.5" />
+                      <Check className="h-4 w-4 text-[#0C1512] shrink-0 mt-0.5" />
                       <span>{inc}</span>
                     </li>
                   ))}
                 </ul>
               </Reveal>
 
-              <Reveal delay={0.08} className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <h3 className="font-display text-xl font-semibold mb-4 text-[#D45526]">
+              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
+                <h3 className="font-display text-xl font-semibold mb-4 text-[#BE5224]">
                   Excluded Services
                 </h3>
                 <ul className="space-y-2.5 text-sm text-[#525E58]">
                   {exp.exclusions.map((exc) => (
                     <li key={exc} className="flex items-start gap-2.5">
-                      <XIcon className="h-4 w-4 text-[#D45526] shrink-0 mt-0.5" />
+                      <XIcon className="h-4 w-4 text-[#BE5224] shrink-0 mt-0.5" />
                       <span>{exc}</span>
                     </li>
                   ))}
@@ -262,6 +328,7 @@ async function ExpeditionDetailContent({
             title={exp.title}
             priceNote={exp.priceNote}
             departureDates={exp.departureDates}
+            liveDepartures={exp.liveDepartures}
             whatsappIndia={siteData.brand.contact.whatsappIndia}
             brandName={siteData.brand.name}
           />
@@ -269,7 +336,7 @@ async function ExpeditionDetailContent({
 
         {/* Related Expeditions */}
         {related.length > 0 && (
-          <section className="mt-10 sm:mt-14 pt-8 sm:pt-10 border-t border-[#E8E2D9]">
+          <section className="mt-10 sm:mt-14 pt-8 sm:pt-10 border-t border-[#E2DAD0]">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17] mb-8">
               Related Expeditions
             </h2>
@@ -283,14 +350,17 @@ async function ExpeditionDetailContent({
       </Container>
 
       {/* Mobile & Tablet Bottom Sticky Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#0E1C17] text-white border-t border-white/15 px-3.5 sm:px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+      <div
+        data-no-print="true"
+        className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#0C1512] text-white border-t border-white/15 px-3.5 sm:px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3"
+      >
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#E2A23B] truncate">{exp.duration}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6A24C] truncate">{exp.duration}</p>
           <p className="text-xs font-medium truncate">{exp.priceNote}</p>
         </div>
         <Link
           href={`/booking/${exp.slug}`}
-          className="rounded-full min-h-[40px] inline-flex items-center bg-[#D45526] hover:bg-[#B84319] text-white px-4 sm:px-5 py-2 text-xs font-semibold tracking-[0.12em] uppercase shrink-0 transition-colors"
+          className="rounded-full min-h-[40px] inline-flex items-center bg-[#BE5224] hover:bg-[#9E421B] text-white px-4 sm:px-5 py-2 text-xs font-semibold tracking-[0.12em] uppercase shrink-0 transition-colors"
         >
           Book / Enquire
         </Link>

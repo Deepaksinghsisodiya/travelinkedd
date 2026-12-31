@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { TextReveal } from '@/components/animations/TextReveal';
@@ -33,7 +33,12 @@ export function HeroSection({
 
   const [slideIdx, setSlideIdx] = useState(0);
   const [filmOpen, setFilmOpen] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+
+  const showAmbientVideo = Boolean(resolved.backgroundVideoUrl) && !videoFailed;
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
@@ -44,12 +49,24 @@ export function HeroSection({
   const contentOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.35]);
 
   useEffect(() => {
-    if (filmOpen) return;
+    if (filmOpen || showAmbientVideo) return;
     const timer = setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
-  }, [slideIdx, heroSlides.length, filmOpen]);
+  }, [slideIdx, heroSlides.length, filmOpen, showAmbientVideo]);
+
+  const toggleAmbientVideo = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+      setVideoPaused(false);
+    } else {
+      el.pause();
+      setVideoPaused(true);
+    }
+  };
 
   useEffect(() => {
     if (!filmOpen) return;
@@ -79,29 +96,44 @@ export function HeroSection({
         className="relative min-h-[80svh] sm:min-h-[86svh] lg:min-h-[92svh] flex flex-col justify-end pt-24 sm:pt-28 md:pt-32 pb-6 sm:pb-8 lg:pb-10 overflow-hidden"
       >
         <motion.div style={{ y: bgY }} className="absolute inset-0 will-change-transform">
-          <AnimatePresence mode="sync">
-            <motion.div
-              key={currentSlide.src}
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: 1.0, ease: 'easeOut' },
-                scale: { duration: 7.2, ease: 'easeOut' },
-              }}
-              className="absolute inset-0"
-            >
-              <Image
-                src={currentSlide.src}
-                alt={currentSlide.alt}
-                fill
-                priority
-                unoptimized={isDynamicMediaUrl(currentSlide.src)}
-                sizes="100vw"
-                className="object-cover object-center"
-              />
-            </motion.div>
-          </AnimatePresence>
+          {showAmbientVideo ? (
+            <video
+              ref={videoRef}
+              src={resolved.backgroundVideoUrl}
+              poster={resolved.backgroundVideoPoster || currentSlide.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              onError={() => setVideoFailed(true)}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+          ) : (
+            <AnimatePresence mode="sync">
+              <motion.div
+                key={currentSlide.src}
+                initial={{ opacity: 0, scale: 1.08 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  opacity: { duration: 1.0, ease: 'easeOut' },
+                  scale: { duration: 7.2, ease: 'easeOut' },
+                }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={currentSlide.src}
+                  alt={currentSlide.alt}
+                  fill
+                  priority
+                  unoptimized={isDynamicMediaUrl(currentSlide.src)}
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </motion.div>
+            </AnimatePresence>
+          )}
         </motion.div>
 
         {/* Refined Directional Gradient Scrims */}
@@ -170,85 +202,99 @@ export function HeroSection({
                 </motion.div>
               </div>
 
-              {/* Architectural Slide Thumbnail Switcher */}
-              <div className="flex flex-col gap-3 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:items-end lg:min-w-[300px]">
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 max-w-full">
-                  {heroSlides.map((slide, idx) => {
-                    const isActive = idx === currentIdx;
-                    return (
-                      <button
-                        key={slide.src}
-                        type="button"
-                        onClick={() => setSlideIdx(idx)}
-                        aria-label={`Show slide ${idx + 1}: ${slide.label}`}
-                        aria-current={isActive ? 'true' : undefined}
-                        className={cn(
-                          'relative shrink-0 w-14 h-10 sm:w-16 sm:h-11 rounded-md overflow-hidden transition-all duration-300 cursor-pointer bg-[#0C1512]',
-                          isActive
-                            ? 'opacity-100 scale-105 shadow-lg shadow-black/45'
-                            : 'opacity-55 hover:opacity-100'
-                        )}
-                      >
-                        <Image
-                          src={slide.src}
-                          alt={slide.label}
-                          fill
-                          unoptimized={isDynamicMediaUrl(slide.src)}
-                          sizes="64px"
-                          className="object-cover"
-                        />
-                        {isActive && (
-                          <motion.span
-                            layoutId="hero-thumb-active"
-                            transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                            className="absolute inset-0 rounded-md ring-2 ring-[#D6A24C] ring-inset pointer-events-none"
+              {/* Architectural Slide Thumbnail Switcher / Ambient Video Controls */}
+              {showAmbientVideo ? (
+                <div className="flex items-center lg:justify-end gap-3 pt-2 lg:pt-0">
+                  <button
+                    type="button"
+                    onClick={toggleAmbientVideo}
+                    aria-label={videoPaused ? 'Play background video' : 'Pause background video'}
+                    className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-[#0C1512]/70 backdrop-blur-md hover:border-[#D6A24C] hover:bg-[#BE5224] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-all cursor-pointer"
+                  >
+                    {videoPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+                    {videoPaused ? 'Resume Film' : 'Pause Film'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 border-t border-white/15 pt-4 lg:border-t-0 lg:pt-0 lg:items-end lg:min-w-[300px]">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 max-w-full">
+                    {heroSlides.map((slide, idx) => {
+                      const isActive = idx === currentIdx;
+                      return (
+                        <button
+                          key={slide.src}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Show slide ${idx + 1}: ${slide.label}`}
+                          aria-current={isActive ? 'true' : undefined}
+                          className={cn(
+                            'relative shrink-0 w-14 h-10 sm:w-16 sm:h-11 rounded-md overflow-hidden transition-all duration-300 cursor-pointer bg-[#0C1512]',
+                            isActive
+                              ? 'opacity-100 scale-105 shadow-lg shadow-black/45'
+                              : 'opacity-55 hover:opacity-100'
+                          )}
+                        >
+                          <Image
+                            src={slide.src}
+                            alt={slide.label}
+                            fill
+                            unoptimized={isDynamicMediaUrl(slide.src)}
+                            sizes="64px"
+                            className="object-cover"
                           />
-                        )}
+                          {isActive && (
+                            <motion.span
+                              layoutId="hero-thumb-active"
+                              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+                              className="absolute inset-0 rounded-md ring-2 ring-[#D6A24C] ring-inset pointer-events-none"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between lg:justify-end gap-3 sm:gap-4 w-full">
+                    <div className="text-left lg:text-right min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
+                        {String(currentIdx + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}
+                      </p>
+                      <p className="text-xs sm:text-sm font-medium text-white/95 mt-0.5 truncate">
+                        {currentSlide.label}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={prevSlide}
+                        aria-label="Previous hero slide"
+                        className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
                       </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between lg:justify-end gap-3 sm:gap-4 w-full">
-                  <div className="text-left lg:text-right min-w-0 flex-1">
-                    <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
-                      {String(currentIdx + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}
-                    </p>
-                    <p className="text-xs sm:text-sm font-medium text-white/95 mt-0.5 truncate">
-                      {currentSlide.label}
-                    </p>
+                      <button
+                        type="button"
+                        onClick={nextSlide}
+                        aria-label="Next hero slide"
+                        className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={prevSlide}
-                      aria-label="Previous hero slide"
-                      className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={nextSlide}
-                      aria-label="Next hero slide"
-                      className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
+                  <div className="w-full lg:w-64 h-[2px] bg-white/20 overflow-hidden">
+                    <motion.div
+                      key={currentIdx}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
+                      className="h-full w-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] origin-left"
+                    />
                   </div>
                 </div>
-
-                <div className="w-full lg:w-64 h-[2px] bg-white/20 overflow-hidden">
-                  <motion.div
-                    key={currentIdx}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
-                    className="h-full w-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] origin-left"
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Translucent Glass Quick Expedition Finder Dock */}

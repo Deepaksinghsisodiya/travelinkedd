@@ -210,12 +210,12 @@ export function HomeSectionsBottom({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-50 bg-[#09130F]/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#08100D]/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-8"
             onClick={() => setLightboxIdx(null)}
           >
             <div className="w-full max-w-5xl flex items-center justify-between text-white mb-4">
               <p className="text-xs sm:text-sm font-medium text-white/85 truncate pr-4">
-                <span className="text-[#E2A23B] font-mono mr-2">
+                <span className="text-[#D6A24C] font-mono mr-2">
                   {String((lightboxIdx % galleryImages.length) + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}
                 </span>
                 {activeLightbox.caption}
@@ -224,7 +224,7 @@ export function HomeSectionsBottom({
                 type="button"
                 aria-label="Close lightbox"
                 onClick={() => setLightboxIdx(null)}
-                className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer shrink-0"
+                className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer shrink-0"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -266,7 +266,7 @@ export function HomeSectionsBottom({
                         prev === null ? 0 : (prev - 1 + galleryImages.length) % galleryImages.length
                       )
                     }
-                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#08100D]/80 border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                   </button>
@@ -278,7 +278,7 @@ export function HomeSectionsBottom({
                         prev === null ? 0 : (prev + 1) % galleryImages.length
                       )
                     }
-                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#08100D]/80 border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
                   </button>
@@ -291,7 +291,7 @@ export function HomeSectionsBottom({
 
       {/* Full-Bleed Animated Testimonials Spotlight */}
       <section
-        className="relative py-9 sm:py-12 lg:py-16 bg-[#09130F] text-white overflow-hidden"
+        className="relative py-9 sm:py-12 lg:py-16 bg-[#08100D] text-white overflow-hidden"
         onMouseEnter={() => setTestimonialsPaused(true)}
         onMouseLeave={() => setTestimonialsPaused(false)}
       >
@@ -301,14 +301,14 @@ export function HomeSectionsBottom({
           sizes="100vw"
           imgClassName="opacity-20"
           strength={9}
-          className="absolute inset-0 w-full h-full bg-[#09130F]"
+          className="absolute inset-0 w-full h-full bg-[#08100D]"
         />
-        <div className="absolute inset-0 bg-[#09130F]/75 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#08100D]/75 pointer-events-none" />
 
         <Container className="relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <Reveal className="lg:col-span-4 space-y-3 border-b lg:border-b-0 lg:border-r border-white/15 pb-6 lg:pb-0 lg:pr-8">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
                 Field Dispatches
               </span>
               <TextReveal
@@ -327,7 +327,7 @@ export function HomeSectionsBottom({
                     setTestimonialIdx((i) => (i - 1 + activeList.length) % activeList.length)
                   }
                   aria-label="Previous testimonial"
-                  className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 hover:bg-[#D45526] hover:border-[#D45526] text-white transition-colors cursor-pointer"
+                  className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 hover:bg-[#BE5224] hover:border-[#BE5224] text-white transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -335,7 +335,7 @@ export function HomeSectionsBottom({
                   type="button"
                   onClick={() => setTestimonialIdx((i) => (i + 1) % activeList.length)}
                   aria-label="Next testimonial"
-                  className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 hover:bg-[#D45526] hover:border-[#D45526] text-white transition-colors cursor-pointer"
+                  className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 hover:bg-[#BE5224] hover:border-[#BE5224] text-white transition-colors cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -360,7 +360,7 @@ export function HomeSectionsBottom({
                   </blockquote>
                   <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <p className="font-display text-base sm:text-lg font-semibold text-[#E2A23B]">
+                      <p className="font-display text-base sm:text-lg font-semibold text-[#D6A24C]">
                         {activeTestimonial.name}
                       </p>
                       {activeTestimonial.trip && (
@@ -377,7 +377,7 @@ export function HomeSectionsBottom({
                           onClick={() => setTestimonialIdx(i)}
                           aria-label={`View testimonial ${i + 1}`}
                           className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                            i === safeIdx ? 'w-8 bg-[#D45526]' : 'w-2 bg-white/30 hover:bg-white/60'
+                            i === safeIdx ? 'w-8 bg-[#BE5224]' : 'w-2 bg-white/30 hover:bg-white/60'
                           }`}
                         />
                       ))}
@@ -394,7 +394,7 @@ export function HomeSectionsBottom({
                           duration: testimonialsPaused ? 0.2 : TESTIMONIAL_DURATION_MS / 1000,
                           ease: 'linear',
                         }}
-                        className="h-full w-full bg-gradient-to-r from-[#D45526] to-[#E2A23B] origin-left"
+                        className="h-full w-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] origin-left"
                       />
                     </div>
                   )}

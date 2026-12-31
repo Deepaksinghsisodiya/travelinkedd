@@ -25,11 +25,11 @@ export function TrustCredentialsBar({
   return (
     <section
       aria-label="Verified credentials"
-      className={`bg-white border-b border-[#E8E2D9] ${className}`}
+      className={`bg-white border-b border-[#E2DAD0] ${className}`}
     >
       <Container className="py-4 sm:py-5">
         <Reveal y={16}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E8E2D9]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E2DAD0]">
           <div className="pr-3 sm:px-4 lg:pl-0 pb-3 sm:pb-0 flex flex-col justify-center">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
               Authorised Tour Partner

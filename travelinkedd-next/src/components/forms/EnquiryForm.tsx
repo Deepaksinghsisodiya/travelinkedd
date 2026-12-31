@@ -66,9 +66,9 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
 
   if (submittedRef) {
     return (
-      <div className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-8 border border-white/15 space-y-4">
-        <CheckCircle2 className="h-9 w-9 text-[#E2A23B]" />
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+      <div className="bg-[#0C1512] text-white rounded-2xl p-6 sm:p-8 border border-white/15 space-y-4">
+        <CheckCircle2 className="h-9 w-9 text-[#D6A24C]" />
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
           Reference: {submittedRef}
         </p>
         <h3 className="font-display text-2xl sm:text-3xl font-semibold">Enquiry Received</h3>
@@ -93,7 +93,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="text"
             {...register('fullName')}
             placeholder="Your full name"
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
           {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>}
         </div>
@@ -105,7 +105,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="email"
             {...register('email')}
             placeholder="you@example.com"
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
           {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
         </div>
@@ -120,7 +120,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="tel"
             {...register('phone')}
             placeholder="+91 98111 19890"
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
           {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
         </div>
@@ -132,7 +132,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="text"
             {...register('country')}
             placeholder="India"
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
           {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country.message}</p>}
         </div>
@@ -147,7 +147,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="number"
             min={1}
             {...register('adults', { valueAsNumber: true })}
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
         </div>
         <div>
@@ -158,7 +158,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
             type="number"
             min={0}
             {...register('children', { valueAsNumber: true })}
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           />
         </div>
         <div className="col-span-2 sm:col-span-1">
@@ -167,7 +167,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
           </label>
           <select
             {...register('tourName')}
-            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E8E2D9] px-3 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+            className="w-full min-h-[44px] rounded-xl bg-white border border-[#E2DAD0] px-3 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
           >
             {tourTitles.map((title) => (
               <option key={title} value={title}>
@@ -187,7 +187,7 @@ export function EnquiryForm({ defaultTour = '' }: { defaultTour?: string }) {
           rows={4}
           {...register('message')}
           placeholder="Share your preferred dates, motorcycle/4x4 preference, or group size..."
-          className="w-full rounded-xl bg-white border border-[#E8E2D9] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+          className="w-full rounded-xl bg-white border border-[#E2DAD0] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
         />
         {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message.message}</p>}
       </div>

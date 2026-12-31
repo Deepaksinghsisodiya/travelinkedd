@@ -21,31 +21,31 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
     resolved.navItems.find((n) => n.children && n.children.length > 0)?.children?.slice(0, 6) ?? [];
 
   return (
-    <footer className="bg-[#0B1713] bg-topo-dark text-[#FAF8F4] border-t border-white/10 overflow-hidden">
+    <footer className="bg-[#0B1713] bg-topo-dark text-[#F4F0E8] border-t border-white/10 overflow-hidden">
       {/* Integrated Trust Credentials Strip */}
       <div className="border-b border-white/10">
         <Container className="py-4 sm:py-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 text-xs">
             <p className="text-white/85 font-medium leading-snug">
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#E2A23B] mb-0.5">
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#D6A24C] mb-0.5">
                 Royal Enfield
               </span>
               {brand.partnerBadge.replace(/^Authorised Tour Partner of Royal Enfield/i, 'Authorised Tour Partner')}
             </p>
             <p className="text-white/85 font-medium leading-snug">
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#E2A23B] mb-0.5">
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#D6A24C] mb-0.5">
                 Registered Entity
               </span>
               LLP &amp; GST Verified Operator
             </p>
             <p className="text-white/85 font-medium leading-snug">
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#E2A23B] mb-0.5">
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#D6A24C] mb-0.5">
                 Leadership
               </span>
               {brand.experienceYears}+ Years Led by {brand.founder.alias}
             </p>
             <p className="text-white/85 font-medium leading-snug">
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#E2A23B] mb-0.5">
+              <span className="block text-[10px] uppercase tracking-[0.16em] text-[#D6A24C] mb-0.5">
                 Global Presence
               </span>
               {Math.max(1, resolved.associates.length - 1)} International Regional Desks
@@ -81,7 +81,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                   className="object-contain p-1"
                 />
               </div>
-              <div className="inline-block border border-[#E2A23B]/40 bg-[#0E1C17] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#E2A23B] rounded-lg">
+              <div className="inline-block border border-[#D6A24C]/40 bg-[#0C1512] px-3.5 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#D6A24C] rounded-lg">
                 {brand.partnerBadge}
               </div>
             </div>
@@ -91,7 +91,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#D45526] hover:bg-[#D45526] hover:-translate-y-0.5 transition-all"
+                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#BE5224] hover:bg-[#BE5224] hover:-translate-y-0.5 transition-all"
               >
                 <InstagramIcon className="h-4 w-4" />
               </a>
@@ -100,7 +100,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#D45526] hover:bg-[#D45526] hover:-translate-y-0.5 transition-all"
+                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#BE5224] hover:bg-[#BE5224] hover:-translate-y-0.5 transition-all"
               >
                 <FacebookIcon className="h-4 w-4" />
               </a>
@@ -109,7 +109,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#D45526] hover:bg-[#D45526] hover:-translate-y-0.5 transition-all"
+                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#BE5224] hover:bg-[#BE5224] hover:-translate-y-0.5 transition-all"
               >
                 <YoutubeIcon className="h-4 w-4" />
               </a>
@@ -118,7 +118,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#D45526] hover:bg-[#D45526] hover:-translate-y-0.5 transition-all"
+                className="p-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:border-[#BE5224] hover:bg-[#BE5224] hover:-translate-y-0.5 transition-all"
               >
                 <LinkedinIcon className="h-4 w-4" />
               </a>
@@ -127,7 +127,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
 
           {/* Expeditions */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#E2A23B]">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#D6A24C]">
               Our Expeditions
             </h3>
             <ul className="space-y-2.5 text-sm text-white/75">
@@ -154,7 +154,7 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
 
           {/* Explore */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#E2A23B]">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#D6A24C]">
               Explore
             </h3>
             <ul className="space-y-2.5 text-sm text-white/75">
@@ -172,22 +172,22 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
 
           {/* Contact & Newsletter */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-5">
-            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#E2A23B]">
+            <h3 className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#D6A24C]">
               New Delhi Office &amp; Updates
             </h3>
             <div className="space-y-2.5 text-sm text-white/75">
               <p className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-[#D45526] shrink-0 mt-1" />
+                <MapPin className="h-4 w-4 text-[#BE5224] shrink-0 mt-1" />
                 <span className="break-words min-w-0">{brand.contact.address}</span>
               </p>
               <p className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#D45526] shrink-0" />
+                <Phone className="h-4 w-4 text-[#BE5224] shrink-0" />
                 <a href={`tel:${brand.contact.phone}`} className="hover:text-white break-words">
                   {brand.contact.phone}
                 </a>
               </p>
               <p className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#D45526] shrink-0" />
+                <Mail className="h-4 w-4 text-[#BE5224] shrink-0" />
                 <a href={`mailto:${brand.contact.email}`} className="hover:text-white break-all min-w-0">
                   {brand.contact.email}
                 </a>

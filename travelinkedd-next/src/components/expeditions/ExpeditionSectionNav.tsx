@@ -46,7 +46,7 @@ export function ExpeditionSectionNav({ sections }: { sections: SectionJumpItem[]
   };
 
   return (
-    <div className="sticky top-[60px] sm:top-[64px] md:top-[72px] z-30 bg-white/94 backdrop-blur-md border-b border-[#E8E2D9]">
+    <div className="sticky top-[60px] sm:top-[64px] md:top-[72px] z-30 bg-white/94 backdrop-blur-md border-b border-[#E2DAD0]">
       <Container>
         <nav
           aria-label="Expedition sections"
@@ -63,14 +63,14 @@ export function ExpeditionSectionNav({ sections }: { sections: SectionJumpItem[]
                   'relative shrink-0 px-3.5 sm:px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-full transition-colors cursor-pointer whitespace-nowrap min-h-[38px]',
                   isActive
                     ? 'text-white'
-                    : 'text-[#525E58] hover:text-[#121A17] hover:bg-[#FAF8F4]'
+                    : 'text-[#525E58] hover:text-[#121A17] hover:bg-[#F4F0E8]'
                 )}
               >
                 {isActive && (
                   <motion.span
                     layoutId="exp-detail-tab-indicator"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#D45526] shadow-sm shadow-[#D45526]/25"
+                    className="absolute inset-0 rounded-full bg-[#BE5224] shadow-sm shadow-[#BE5224]/25"
                   />
                 )}
                 <span className="relative z-10">{section.label}</span>

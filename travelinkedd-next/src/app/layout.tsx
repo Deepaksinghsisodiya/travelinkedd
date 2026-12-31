@@ -8,6 +8,7 @@ import { SmoothScroll } from '@/components/animations/SmoothScroll';
 import { ScrollProgress } from '@/components/animations/ScrollProgress';
 import { CursorPill } from '@/components/animations/CursorPill';
 import { IntroCurtain } from '@/components/animations/IntroCurtain';
+import { CompareProvider } from '@/components/expeditions/CompareProvider';
 import { Navbar } from '@/components/organisms/Navbar';
 import { Footer } from '@/components/organisms/Footer';
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton';
@@ -110,19 +111,21 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
         <SmoothScroll>
-          <IntroCurtain />
-          <CursorPill />
-          <ScrollProgress />
-          <Suspense fallback={<Navbar />}>
-            <LiveNavbar />
-          </Suspense>
-          <main className="flex-1">{children}</main>
-          <Suspense fallback={<Footer />}>
-            <LiveFooter />
-          </Suspense>
-          <Suspense fallback={<WhatsAppButton />}>
-            <LiveWhatsApp />
-          </Suspense>
+          <CompareProvider>
+            <IntroCurtain />
+            <CursorPill />
+            <ScrollProgress />
+            <Suspense fallback={<Navbar />}>
+              <LiveNavbar />
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <Suspense fallback={<Footer />}>
+              <LiveFooter />
+            </Suspense>
+            <Suspense fallback={<WhatsAppButton />}>
+              <LiveWhatsApp />
+            </Suspense>
+          </CompareProvider>
         </SmoothScroll>
         <Toaster position="bottom-right" richColors />
       </body>

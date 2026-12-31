@@ -25,7 +25,7 @@ async function LiveExpeditionsExplorer() {
 
 export default function ExpeditionsPage() {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/ladakh-hero.jpg"
         imageAlt="Travelinkedd Expeditions"
@@ -35,7 +35,7 @@ export default function ExpeditionsPage() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Expeditions' }]}
       />
 
-      <div className="bg-white border-b border-[#E8E2D9]">
+      <div className="bg-white border-b border-[#E2DAD0]">
         <Container className="py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {ASSURANCE_ITEMS.map((item) => (
             <div key={item.title}>
@@ -50,7 +50,7 @@ export default function ExpeditionsPage() {
         <Container>
           <Suspense
             fallback={
-              <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+              <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                 Loading live expeditions...
               </div>
             }

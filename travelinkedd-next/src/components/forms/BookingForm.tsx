@@ -219,13 +219,13 @@ export function BookingForm({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-10 border border-white/15 space-y-5 shadow-2xl"
+        className="bg-[#0C1512] text-white rounded-2xl p-6 sm:p-10 border border-white/15 space-y-5 shadow-2xl"
       >
-        <div className="h-14 w-14 rounded-full bg-[#E2A23B]/15 border border-[#E2A23B]/60 flex items-center justify-center">
+        <div className="h-14 w-14 rounded-full bg-[#D6A24C]/15 border border-[#D6A24C]/60 flex items-center justify-center">
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#E2A23B"
+            stroke="#D6A24C"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -240,7 +240,7 @@ export function BookingForm({
             />
           </svg>
         </div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
           {isSeatHold ? 'Provisional Seat Hold • 30 Minutes' : 'Custom Request Logged'} • Ref: {submission.reference}
         </p>
         <h2 className="font-display text-3xl sm:text-4xl font-semibold">
@@ -254,7 +254,7 @@ export function BookingForm({
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] bg-[#D45526] hover:bg-[#B84319] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] bg-[#BE5224] hover:bg-[#9E421B] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
           >
             <MessageCircle className="h-4 w-4" />
             Fast-Track on WhatsApp
@@ -268,8 +268,8 @@ export function BookingForm({
   }
 
   return (
-    <div className="bg-white border border-[#E8E2D9] rounded-2xl p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
-      <div className="space-y-3 pb-5 sm:pb-6 border-b border-[#E8E2D9]">
+    <div className="bg-white border border-[#E2DAD0] rounded-2xl p-4 sm:p-8 lg:p-10 space-y-6 sm:space-y-8">
+      <div className="space-y-3 pb-5 sm:pb-6 border-b border-[#E2DAD0]">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           {STEPS.map((label, idx) => (
             <div
@@ -277,10 +277,10 @@ export function BookingForm({
               className={cn(
                 'p-2.5 sm:p-3 border rounded-2xl text-xs transition-all duration-300',
                 idx === step
-                  ? 'border-[#D45526] bg-[#D45526]/5 text-[#121A17] font-semibold shadow-xs'
+                  ? 'border-[#BE5224] bg-[#BE5224]/5 text-[#121A17] font-semibold shadow-xs'
                   : idx < step
-                    ? 'border-[#0E1C17] bg-[#0E1C17] text-white'
-                    : 'border-[#E8E2D9] text-[#525E58]'
+                    ? 'border-[#0C1512] bg-[#0C1512] text-white'
+                    : 'border-[#E2DAD0] text-[#525E58]'
               )}
             >
               <span className="block text-[10px] font-mono uppercase tracking-wider opacity-75">
@@ -291,11 +291,11 @@ export function BookingForm({
           ))}
         </div>
         {/* Animated Progress Track */}
-        <div className="h-1 bg-[#E8E2D9] rounded-full overflow-hidden">
+        <div className="h-1 bg-[#E2DAD0] rounded-full overflow-hidden">
           <motion.div
             animate={{ scaleX: (step + 1) / STEPS.length }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="h-full w-full bg-gradient-to-r from-[#D45526] to-[#E2A23B] origin-left"
+            className="h-full w-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] origin-left"
           />
         </div>
       </div>
@@ -321,7 +321,7 @@ export function BookingForm({
                   setValue('expeditionSlug', e.target.value);
                   setValue('departureId', '');
                 }}
-                className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-3.5 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-3.5 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
               >
                 {expeditionOptions.map((exp) => (
                   <option key={exp.slug} value={exp.slug}>
@@ -356,8 +356,8 @@ export function BookingForm({
                         className={cn(
                           'text-left p-3.5 rounded-2xl border transition-colors cursor-pointer',
                           selected
-                            ? 'border-[#D45526] bg-[#D45526]/5'
-                            : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]',
+                            ? 'border-[#BE5224] bg-[#BE5224]/5'
+                            : 'border-[#E2DAD0] bg-[#F4F0E8]/60 hover:border-[#0C1512]',
                           soldOut && 'opacity-50 cursor-not-allowed'
                         )}
                       >
@@ -365,7 +365,7 @@ export function BookingForm({
                         <p className="text-xs text-[#525E58] mt-0.5">
                           {formatBatchDates(dep.startDateUtc, dep.endDateUtc)}
                         </p>
-                        <p className="text-xs font-semibold text-[#D45526] mt-1">
+                        <p className="text-xs font-semibold text-[#BE5224] mt-1">
                           {soldOut ? 'Sold Out' : `${dep.availableSeats} of ${dep.maxCapacity} seats available`}
                         </p>
                       </button>
@@ -379,7 +379,7 @@ export function BookingForm({
                     }}
                     className={cn(
                       'text-left p-3.5 rounded-2xl border transition-colors cursor-pointer',
-                      !values.departureId ? 'border-[#D45526] bg-[#D45526]/5' : 'border-[#E8E2D9]'
+                      !values.departureId ? 'border-[#BE5224] bg-[#BE5224]/5' : 'border-[#E2DAD0]'
                     )}
                   >
                     <p className="text-sm font-semibold text-[#121A17]">Flexible / Private Dates</p>
@@ -397,7 +397,7 @@ export function BookingForm({
                 type="text"
                 {...register('departureDate')}
                 placeholder="e.g. 12–20 February 2027 or Custom Dates"
-                className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
               />
               {errors.departureDate && (
                 <p className="text-xs text-red-600 mt-1">{errors.departureDate.message}</p>
@@ -422,7 +422,7 @@ export function BookingForm({
                   type="number"
                   min={1}
                   {...register('adults', { valueAsNumber: true })}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
               </div>
               <div>
@@ -433,7 +433,7 @@ export function BookingForm({
                   type="number"
                   min={0}
                   {...register('children', { valueAsNumber: true })}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
               </div>
             </div>
@@ -455,14 +455,14 @@ export function BookingForm({
                       className={cn(
                         'text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col gap-2 min-h-[96px]',
                         active
-                          ? 'border-[#D45526] bg-[#D45526]/6 shadow-sm ring-1 ring-[#D45526]/25'
-                          : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]/35 hover:bg-white'
+                          ? 'border-[#BE5224] bg-[#BE5224]/6 shadow-sm ring-1 ring-[#BE5224]/25'
+                          : 'border-[#E2DAD0] bg-[#F4F0E8]/60 hover:border-[#0C1512]/35 hover:bg-white'
                       )}
                     >
                       <span
                         className={cn(
                           'h-8 w-8 rounded-xl flex items-center justify-center transition-colors',
-                          active ? 'bg-[#D45526] text-white' : 'bg-white border border-[#E8E2D9] text-[#0E1C17]'
+                          active ? 'bg-[#BE5224] text-white' : 'bg-white border border-[#E2DAD0] text-[#0C1512]'
                         )}
                       >
                         <Icon className="h-4 w-4" />
@@ -494,14 +494,14 @@ export function BookingForm({
                       className={cn(
                         'text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center gap-3.5',
                         active
-                          ? 'border-[#D45526] bg-[#D45526]/6 shadow-sm ring-1 ring-[#D45526]/25'
-                          : 'border-[#E8E2D9] bg-[#FAF8F4]/60 hover:border-[#0E1C17]/35 hover:bg-white'
+                          ? 'border-[#BE5224] bg-[#BE5224]/6 shadow-sm ring-1 ring-[#BE5224]/25'
+                          : 'border-[#E2DAD0] bg-[#F4F0E8]/60 hover:border-[#0C1512]/35 hover:bg-white'
                       )}
                     >
                       <span
                         className={cn(
                           'h-10 w-10 rounded-xl shrink-0 flex items-center justify-center transition-colors',
-                          active ? 'bg-[#D45526] text-white' : 'bg-white border border-[#E8E2D9] text-[#0E1C17]'
+                          active ? 'bg-[#BE5224] text-white' : 'bg-white border border-[#E2DAD0] text-[#0C1512]'
                         )}
                       >
                         <Icon className="h-4.5 w-4.5" />
@@ -528,7 +528,7 @@ export function BookingForm({
                 <input
                   type="text"
                   {...register('fullName')}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
                 {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>}
               </div>
@@ -539,7 +539,7 @@ export function BookingForm({
                 <input
                   type="email"
                   {...register('email')}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
                 {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
               </div>
@@ -552,7 +552,7 @@ export function BookingForm({
                 <input
                   type="text"
                   {...register('country')}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
                 {errors.country && <p className="text-xs text-red-600 mt-1">{errors.country.message}</p>}
               </div>
@@ -563,7 +563,7 @@ export function BookingForm({
                 <input
                   type="tel"
                   {...register('phone')}
-                  className="w-full min-h-[44px] rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-2.5 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
                 />
                 {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone.message}</p>}
               </div>
@@ -576,14 +576,14 @@ export function BookingForm({
                 rows={3}
                 {...register('specialRequirements')}
                 placeholder="Dietary preferences, riding experience, or permit questions..."
-                className="w-full rounded-xl border border-[#E8E2D9] bg-[#FAF8F4] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#D45526]"
+                className="w-full rounded-xl border border-[#E2DAD0] bg-[#F4F0E8] px-4 py-3 text-base sm:text-sm text-[#121A17] focus:outline-none focus:border-[#BE5224]"
               />
             </div>
           </div>
         )}
 
         {step === 3 && (
-          <div className="bg-[#FAF8F4] border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-4 text-sm">
+          <div className="bg-[#F4F0E8] border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-4 text-sm">
             <h3 className="font-display text-2xl font-semibold text-[#121A17]">Review Your Booking Request</h3>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
@@ -611,7 +611,7 @@ export function BookingForm({
                 <dd className="font-medium text-[#121A17] mt-0.5 break-all">{values.email} • {values.country}</dd>
               </div>
             </dl>
-            <p className="text-xs text-[#525E58] pt-3 border-t border-[#E8E2D9]">
+            <p className="text-xs text-[#525E58] pt-3 border-t border-[#E2DAD0]">
               Submitting this form registers a provisional request with Travelinkedd Expeditions. Official confirmation and payment details are issued after desk verification.
             </p>
           </div>
@@ -619,7 +619,7 @@ export function BookingForm({
           </motion.div>
         </AnimatePresence>
 
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-4 border-t border-[#E8E2D9]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-4 border-t border-[#E2DAD0]">
           <Button
             type="button"
             variant="outline"

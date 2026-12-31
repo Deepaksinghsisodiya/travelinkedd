@@ -45,7 +45,7 @@ export function ExpeditionCarousel({ children, className }: ExpeditionCarouselPr
           onClick={() => emblaApi?.scrollPrev()}
           disabled={!canPrev}
           aria-label="Previous slide"
-          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E8E2D9] bg-white text-[#121A17] shadow-xs hover:bg-[#D45526] hover:border-[#D45526] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
+          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E2DAD0] bg-white text-[#121A17] shadow-xs hover:bg-[#BE5224] hover:border-[#BE5224] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -54,7 +54,7 @@ export function ExpeditionCarousel({ children, className }: ExpeditionCarouselPr
           onClick={() => emblaApi?.scrollNext()}
           disabled={!canNext}
           aria-label="Next slide"
-          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E8E2D9] bg-white text-[#121A17] shadow-xs hover:bg-[#D45526] hover:border-[#D45526] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
+          className="h-11 w-11 flex items-center justify-center rounded-full border border-[#E2DAD0] bg-white text-[#121A17] shadow-xs hover:bg-[#BE5224] hover:border-[#BE5224] hover:text-white disabled:opacity-35 transition-all cursor-pointer"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

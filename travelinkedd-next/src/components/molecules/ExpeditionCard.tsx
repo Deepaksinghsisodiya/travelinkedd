@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Calendar, Clock, Compass, Gauge } from 'lucide-react';
+import { ArrowUpRight, Calendar, Check, Clock, Compass, Gauge, GitCompareArrows } from 'lucide-react';
+import { useCompare } from '@/components/expeditions/CompareProvider';
 import { Expedition } from '@/types';
 import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
@@ -16,6 +19,9 @@ export function ExpeditionCard({
   featuredLayout = false,
   className,
 }: ExpeditionCardProps) {
+  const { isSelected, toggle } = useCompare();
+  const compared = isSelected(expedition.slug);
+
   return (
     <article
       className={cn(
@@ -39,19 +45,49 @@ export function ExpeditionCard({
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-108"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/75 via-[#09130F]/15 to-transparent" />
-        <div className="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap gap-1.5">
-          <span className="bg-[#0E1C17]/88 backdrop-blur-xs text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
-            {expedition.category}
-          </span>
-          {expedition.availabilityNote && (
-            <span className="bg-[#D45526] text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase shadow-sm">
-              {expedition.availabilityNote}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/75 via-[#08100D]/15 to-transparent" />
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5 min-w-0">
+            <span className="bg-[#0C1512]/88 backdrop-blur-xs text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
+              {expedition.category}
             </span>
-          )}
+            {expedition.availabilityNote && (
+              <span className="bg-[#BE5224] text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase shadow-sm">
+                {expedition.availabilityNote}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggle(expedition);
+            }}
+            aria-pressed={compared}
+            aria-label={compared ? `Remove ${expedition.title} from compare` : `Compare ${expedition.title}`}
+            className={cn(
+              'shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border backdrop-blur-xs transition-all cursor-pointer',
+              compared
+                ? 'bg-[#BE5224] border-[#BE5224] text-white shadow-sm'
+                : 'bg-[#08100D]/72 border-white/25 text-white/90 hover:bg-[#0C1512] hover:border-[#D6A24C]'
+            )}
+          >
+            {compared ? (
+              <>
+                <Check className="h-3 w-3" />
+                <span>Added</span>
+              </>
+            ) : (
+              <>
+                <GitCompareArrows className="h-3 w-3" />
+                <span>Compare</span>
+              </>
+            )}
+          </button>
         </div>
         <div className="absolute bottom-3.5 left-4 right-4 text-white">
-          <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
+          <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
             {expedition.country}
           </p>
         </div>
@@ -59,7 +95,7 @@ export function ExpeditionCard({
 
       <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
         <div>
-          <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors leading-snug">
+          <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug">
             <Link href={`/expeditions/${expedition.slug}`}>{expedition.title}</Link>
           </h3>
           <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
@@ -68,36 +104,36 @@ export function ExpeditionCard({
         </div>
 
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-y-2 gap-x-2 sm:gap-x-3 pt-4 border-t border-[#E8E2D9] text-[11px] sm:text-xs text-[#525E58]">
+          <div className="grid grid-cols-2 gap-y-2 gap-x-2 sm:gap-x-3 pt-4 border-t border-[#E2DAD0] text-[11px] sm:text-xs text-[#525E58]">
             <span className="inline-flex items-center gap-1.5 min-w-0">
-              <Clock className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+              <Clock className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
               <span className="truncate">{expedition.duration}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 min-w-0">
-              <Gauge className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+              <Gauge className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
               <span className="truncate">{expedition.difficulty}</span>
             </span>
             {expedition.distance && (
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Compass className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                <Compass className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                 <span className="truncate">{expedition.distance}</span>
               </span>
             )}
             {expedition.departureDates[0] && (
               <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Calendar className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                 <span className="truncate">{expedition.departureDates[0]}</span>
               </span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3 border-t border-[#E8E2D9]/60">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0E1C17] truncate">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3 border-t border-[#E2DAD0]/60">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C1512] truncate">
               {expedition.priceNote}
             </span>
             <Link
               href={`/expeditions/${expedition.slug}`}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#D45526] hover:text-[#121A17] transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#BE5224] hover:text-[#121A17] transition-colors shrink-0"
             >
               View Expedition
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

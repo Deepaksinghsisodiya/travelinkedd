@@ -43,6 +43,7 @@ export function CursorPill() {
   return (
     <motion.div
       aria-hidden="true"
+      data-no-print="true"
       style={{ x: springX, y: springY }}
       className="fixed top-0 left-0 z-[70] pointer-events-none select-none"
     >

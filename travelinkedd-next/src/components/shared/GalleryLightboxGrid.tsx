@@ -52,12 +52,12 @@ export function GalleryLightboxGrid({
         {photos.map((photo, idx) => (
           <figure
             key={`${photo.src}-${idx}`}
-            className="bg-white border border-[#E8E2D9] hover:border-[#D45526]/45 rounded-2xl overflow-hidden group shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
+            className="bg-white border border-[#E2DAD0] hover:border-[#BE5224]/45 rounded-2xl overflow-hidden group shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
           >
             <button
               type="button"
               onClick={() => setLightboxIdx(idx)}
-              className={`relative block w-full ${aspectClass} overflow-hidden bg-[#0E1C17] cursor-pointer text-left`}
+              className={`relative block w-full ${aspectClass} overflow-hidden bg-[#0C1512] cursor-pointer text-left`}
             >
               <Image
                 src={photo.src}
@@ -68,7 +68,7 @@ export function GalleryLightboxGrid({
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <span className="sr-only">Open {photo.caption}</span>
-              <span className="absolute top-3 right-3 h-8 w-8 rounded-full bg-[#09130F]/65 border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="absolute top-3 right-3 h-8 w-8 rounded-full bg-[#08100D]/65 border border-white/25 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Expand className="h-3.5 w-3.5" />
               </span>
             </button>
@@ -86,12 +86,12 @@ export function GalleryLightboxGrid({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-50 bg-[#09130F]/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#08100D]/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-8"
             onClick={() => setLightboxIdx(null)}
           >
             <div className="w-full max-w-5xl flex items-center justify-between text-white mb-3.5 gap-3">
               <p className="text-xs sm:text-sm font-medium text-white/90 truncate">
-                <span className="text-[#E2A23B] font-mono mr-2">
+                <span className="text-[#D6A24C] font-mono mr-2">
                   {String((lightboxIdx % photos.length) + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
                 </span>
                 {activePhoto.caption}
@@ -100,7 +100,7 @@ export function GalleryLightboxGrid({
                 type="button"
                 aria-label="Close lightbox"
                 onClick={() => setLightboxIdx(null)}
-                className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer shrink-0"
+                className="h-10 w-10 flex items-center justify-center rounded-full border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer shrink-0"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -144,7 +144,7 @@ export function GalleryLightboxGrid({
                         prev === null ? 0 : (prev - 1 + photos.length) % photos.length
                       )
                     }
-                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#08100D]/80 border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                   </button>
@@ -154,7 +154,7 @@ export function GalleryLightboxGrid({
                     onClick={() =>
                       setLightboxIdx((prev) => (prev === null ? 0 : (prev + 1) % photos.length))
                     }
-                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#09130F]/80 border border-white/20 text-white hover:bg-[#D45526] hover:border-[#D45526] transition-colors cursor-pointer"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-11 sm:w-11 flex items-center justify-center rounded-full bg-[#08100D]/80 border border-white/20 text-white hover:bg-[#BE5224] hover:border-[#BE5224] transition-colors cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
                   </button>

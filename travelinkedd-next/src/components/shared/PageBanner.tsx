@@ -53,7 +53,7 @@ export function PageBanner({
           className="object-cover object-center"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/92 via-[#09130F]/64 to-[#09130F]/38 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/64 to-[#08100D]/38 pointer-events-none" />
 
       <Container className="relative z-10">
         <motion.nav
@@ -72,7 +72,7 @@ export function PageBanner({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-[#E2A23B]">{crumb.label}</span>
+                  <span className="text-[#D6A24C]">{crumb.label}</span>
                 )}
               </li>
             ))}
@@ -88,7 +88,7 @@ export function PageBanner({
               className="flex flex-wrap items-center gap-2.5 mb-2.5"
             >
               {eyebrow && (
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
+                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
                   {eyebrow}
                 </p>
               )}

@@ -19,7 +19,7 @@ async function LiveFounderContent() {
   const cmsPage = site.pages['founder-story'];
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/ladakh.jpg"
         imageAlt="Himalayan road led by Arpan Dasgupta"
@@ -40,7 +40,7 @@ async function LiveFounderContent() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5">
-              <div className="relative aspect-[4/4.3] rounded-2xl overflow-hidden border border-[#E8E2D9] bg-[#0E1C17] shadow-[0_18px_40px_-16px_rgba(14,28,23,0.22)]">
+              <div className="relative aspect-[4/4.3] rounded-2xl overflow-hidden border border-[#E2DAD0] bg-[#0C1512] shadow-[0_18px_40px_-16px_rgba(14,28,23,0.22)]">
                 <Image
                   src={site.brand.founder.image}
                   alt={`${site.brand.founder.name} (${site.brand.founder.alias})`}
@@ -50,8 +50,8 @@ async function LiveFounderContent() {
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover object-top"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#09130F]/90 via-[#09130F]/40 to-transparent text-white">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+                <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#08100D]/90 via-[#08100D]/40 to-transparent text-white">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
                     {site.brand.founder.title}
                   </p>
                   <p className="font-display text-lg font-semibold mt-0.5">
@@ -62,7 +62,7 @@ async function LiveFounderContent() {
             </div>
 
             <div className="lg:col-span-7 space-y-6">
-              <blockquote className="font-editorial italic text-xl sm:text-2xl lg:text-[28px] text-[#0E1C17] leading-snug border-l-2 border-[#D45526] pl-5">
+              <blockquote className="font-editorial italic text-xl sm:text-2xl lg:text-[28px] text-[#0C1512] leading-snug border-l-2 border-[#BE5224] pl-5">
                 “It’s not just about the destination—it’s about the premium experience, safety, and camaraderie of getting there.”
               </blockquote>
 
@@ -82,9 +82,9 @@ async function LiveFounderContent() {
                 </div>
               )}
 
-              <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D45526]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#BE5224]">
                     Official Accreditation
                   </p>
                   <p className="text-sm font-semibold text-[#121A17] mt-0.5">

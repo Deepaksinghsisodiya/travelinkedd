@@ -24,7 +24,7 @@ async function LiveContactContent() {
   );
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/banner-3.webp"
         imageAlt="Travelinkedd expedition convoy"
@@ -35,20 +35,20 @@ async function LiveContactContent() {
       />
 
       {/* 3-Column Quick Direct Desk Strip */}
-      <div className="bg-white border-b border-[#E8E2D9]">
+      <div className="bg-white border-b border-[#E2DAD0]">
         <Container className="py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           <a
             href={`tel:${brand.contact.phone}`}
             className="flex items-center gap-3.5 group min-w-0"
           >
-            <span className="h-10 w-10 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] flex items-center justify-center text-[#D45526] shrink-0 group-hover:bg-[#D45526] group-hover:text-white transition-colors">
+            <span className="h-10 w-10 rounded-full bg-[#F4F0E8] border border-[#E2DAD0] flex items-center justify-center text-[#BE5224] shrink-0 group-hover:bg-[#BE5224] group-hover:text-white transition-colors">
               <Phone className="h-4 w-4" />
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
                 New Delhi Desk
               </p>
-              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#D45526] truncate">
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] truncate">
                 {brand.contact.phone}
               </p>
             </div>
@@ -77,14 +77,14 @@ async function LiveContactContent() {
             href={`mailto:${brand.contact.email}`}
             className="flex items-center gap-3.5 group min-w-0"
           >
-            <span className="h-10 w-10 rounded-full bg-[#FAF8F4] border border-[#E8E2D9] flex items-center justify-center text-[#D45526] shrink-0 group-hover:bg-[#D45526] group-hover:text-white transition-colors">
+            <span className="h-10 w-10 rounded-full bg-[#F4F0E8] border border-[#E2DAD0] flex items-center justify-center text-[#BE5224] shrink-0 group-hover:bg-[#BE5224] group-hover:text-white transition-colors">
               <Mail className="h-4 w-4" />
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
                 Email Desk
               </p>
-              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#D45526] truncate">
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] truncate">
                 {brand.contact.email}
               </p>
             </div>
@@ -95,7 +95,7 @@ async function LiveContactContent() {
       <section className="py-8 sm:py-12 lg:py-14">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-7 bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)]">
+            <div className="lg:col-span-7 bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)]">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17] mb-2">
                 Send an Enquiry
               </h2>
@@ -106,9 +106,9 @@ async function LiveContactContent() {
             </div>
 
             <aside className="lg:col-span-5 space-y-6">
-              <div className="bg-[#0E1C17] text-white rounded-2xl p-6 sm:p-7 space-y-5">
+              <div className="bg-[#0C1512] text-white rounded-2xl p-6 sm:p-7 space-y-5">
                 <div>
-                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E2A23B]">
+                  <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
                     Registered Office
                   </p>
                   <h3 className="font-display text-2xl font-semibold text-white mt-1">
@@ -121,19 +121,19 @@ async function LiveContactContent() {
 
                 <div className="space-y-3 text-sm text-white/85">
                   <p className="flex items-center gap-3">
-                    <Phone className="h-4 w-4 text-[#E2A23B] shrink-0" />
+                    <Phone className="h-4 w-4 text-[#D6A24C] shrink-0" />
                     <a href={`tel:${brand.contact.phone}`} className="hover:text-white transition-colors">
                       {brand.contact.phone}
                     </a>
                   </p>
                   <p className="flex items-center gap-3">
-                    <Mail className="h-4 w-4 text-[#E2A23B] shrink-0" />
+                    <Mail className="h-4 w-4 text-[#D6A24C] shrink-0" />
                     <a href={`mailto:${brand.contact.email}`} className="hover:text-white transition-colors break-all">
                       {brand.contact.email} / {brand.contact.supportEmail}
                     </a>
                   </p>
                   <p className="flex items-start gap-3">
-                    <MapPin className="h-4 w-4 text-[#E2A23B] shrink-0 mt-1" />
+                    <MapPin className="h-4 w-4 text-[#D6A24C] shrink-0 mt-1" />
                     <span className="break-words">{brand.contact.address}</span>
                   </p>
                 </div>
@@ -142,22 +142,22 @@ async function LiveContactContent() {
                   href={waIndia}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
+                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Chat on WhatsApp
                 </a>
               </div>
 
-              <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-4">
                 <h3 className="font-display text-lg font-semibold text-[#121A17]">
                   International Representatives
                 </h3>
-                <div className="divide-y divide-[#E8E2D9] text-sm">
+                <div className="divide-y divide-[#E2DAD0] text-sm">
                   {site.associates.slice(1).map((a) => (
                     <div key={a.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[#0E1C17] border border-[#E8E2D9]">
+                        <div className="relative w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[#0C1512] border border-[#E2DAD0]">
                           {a.image ? (
                             <Image
                               src={a.image}
@@ -182,7 +182,7 @@ async function LiveContactContent() {
                       </div>
                       <a
                         href={`tel:${a.phone.replace(/[^+\d]/g, '')}`}
-                        className="text-xs text-[#D45526] hover:text-[#121A17] font-semibold transition-colors shrink-0"
+                        className="text-xs text-[#BE5224] hover:text-[#121A17] font-semibold transition-colors shrink-0"
                       >
                         {a.phone}
                       </a>

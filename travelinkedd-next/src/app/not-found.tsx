@@ -15,10 +15,10 @@ export default function NotFound() {
         sizes="100vw"
         className="object-cover opacity-25"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/75 to-[#09130F]/55" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/75 to-[#08100D]/55" />
 
       <Container className="relative z-10 max-w-2xl text-center space-y-6">
-        <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E2A23B]">
+        <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#D6A24C]">
           404 — Off the Trail
         </p>
         <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
@@ -36,13 +36,13 @@ export default function NotFound() {
           </Button>
         </div>
         <div className="pt-4 border-t border-white/15 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/75">
-          <Link href="/upcoming-tours" className="hover:text-[#E2A23B] inline-flex items-center gap-1">
+          <Link href="/upcoming-tours" className="hover:text-[#D6A24C] inline-flex items-center gap-1">
             Upcoming Tours <ArrowRight className="h-3 w-3" />
           </Link>
-          <Link href="/destinations" className="hover:text-[#E2A23B] inline-flex items-center gap-1">
+          <Link href="/destinations" className="hover:text-[#D6A24C] inline-flex items-center gap-1">
             Destinations <ArrowRight className="h-3 w-3" />
           </Link>
-          <Link href="/contact" className="hover:text-[#E2A23B] inline-flex items-center gap-1">
+          <Link href="/contact" className="hover:text-[#D6A24C] inline-flex items-center gap-1">
             Contact Desk <ArrowRight className="h-3 w-3" />
           </Link>
         </div>

@@ -60,12 +60,12 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
       {/* Slim Scroll-Collapse Utility Dispatch Bar */}
       <div
         className={cn(
-          'hidden md:block bg-[#0B1713] text-[#FAF8F4]/80 overflow-hidden transition-all duration-300',
+          'hidden md:block bg-[#0B1713] text-[#F4F0E8]/80 overflow-hidden transition-all duration-300',
           scrolled ? 'max-h-0 opacity-0 border-b-0' : 'max-h-10 opacity-100 border-b border-white/10'
         )}
       >
         <Container className="flex items-center justify-between py-1.5 text-[11px] tracking-[0.04em]">
-          <p className="truncate pr-4 text-[#E2A23B] font-medium">
+          <p className="truncate pr-4 text-[#D6A24C] font-medium">
             {activeBrand.announcementBanner || activeBrand.partnerBadge}
           </p>
           <div className="flex items-center gap-5 shrink-0">
@@ -73,7 +73,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               href={`tel:${activeBrand.contact.phone}`}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
-              <Phone className="h-3 w-3 text-[#E2A23B]" />
+              <Phone className="h-3 w-3 text-[#D6A24C]" />
               {activeBrand.contact.phone}
             </a>
             <a
@@ -89,7 +89,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               href={`mailto:${activeBrand.contact.email}`}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
-              <Mail className="h-3 w-3 text-[#E2A23B]" />
+              <Mail className="h-3 w-3 text-[#D6A24C]" />
               {activeBrand.contact.email}
             </a>
           </div>
@@ -102,8 +102,8 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
         className={cn(
           'transition-all duration-300',
           solidHeader
-            ? 'bg-white/92 backdrop-blur-lg border-b border-[#E8E2D9] text-[#121A17] shadow-[0_6px_24px_-12px_rgba(14,28,23,0.14)]'
-            : 'bg-gradient-to-b from-[#09130F]/80 via-[#09130F]/38 to-transparent text-white'
+            ? 'bg-white/92 backdrop-blur-lg border-b border-[#E2DAD0] text-[#121A17] shadow-[0_6px_24px_-12px_rgba(14,28,23,0.14)]'
+            : 'bg-gradient-to-b from-[#08100D]/80 via-[#08100D]/38 to-transparent text-white'
         )}
       >
         <Container className="flex items-center justify-between h-15 sm:h-16 md:h-[72px] gap-3 sm:gap-4">
@@ -147,9 +147,9 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                     className={cn(
                       'relative inline-flex items-center gap-1 py-2 text-[12.5px] font-medium tracking-[0.03em] transition-colors whitespace-nowrap',
                       isActive
-                        ? 'text-[#D45526]'
+                        ? 'text-[#BE5224]'
                         : solidHeader
-                          ? 'text-[#121A17] hover:text-[#D45526]'
+                          ? 'text-[#121A17] hover:text-[#BE5224]'
                           : 'text-white/90 hover:text-white'
                     )}
                   >
@@ -166,7 +166,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                       <motion.span
                         layoutId="nav-active-bar"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#D45526]"
+                        className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#BE5224]"
                       />
                     )}
                   </Link>
@@ -180,13 +180,13 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50 w-[min(740px,calc(100vw-3rem))]"
                       >
-                        <div className="bg-white text-[#121A17] rounded-2xl border border-[#E8E2D9] shadow-[0_24px_56px_-18px_rgba(14,28,23,0.28)] overflow-hidden">
+                        <div className="bg-white text-[#121A17] rounded-2xl border border-[#E2DAD0] shadow-[0_24px_56px_-18px_rgba(14,28,23,0.28)] overflow-hidden">
                           <div className="grid grid-cols-12 gap-3 p-3.5">
                             {(() => {
                               const previewItem =
                                 hoveredSub ?? item.children?.find((c) => Boolean(c.image)) ?? null;
                               return (
-                                <div className="col-span-4 relative overflow-hidden bg-[#0E1C17] text-white rounded-xl p-5 flex flex-col justify-between gap-4 min-h-[220px]">
+                                <div className="col-span-4 relative overflow-hidden bg-[#0C1512] text-white rounded-xl p-5 flex flex-col justify-between gap-4 min-h-[220px]">
                                   {previewItem?.image && (
                                     <AnimatePresence mode="wait">
                                       <motion.div
@@ -208,9 +208,9 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                       </motion.div>
                                     </AnimatePresence>
                                   )}
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/92 via-[#09130F]/68 to-[#09130F]/40 pointer-events-none" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/68 to-[#08100D]/40 pointer-events-none" />
                                   <div className="relative z-10 space-y-2">
-                                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B]">
+                                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
                                       Curated Expeditions
                                     </p>
                                     <p className="font-display text-lg font-semibold leading-snug text-white">
@@ -227,7 +227,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                       setActiveMenu(null);
                                       setHoveredSub(null);
                                     }}
-                                    className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E2A23B] hover:text-white transition-colors"
+                                    className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D6A24C] hover:text-white transition-colors"
                                   >
                                     Explore {previewItem ? previewItem.label : 'All'}
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -247,10 +247,10 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                     setActiveMenu(null);
                                     setHoveredSub(null);
                                   }}
-                                  className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#FAF8F4] transition-colors group"
+                                  className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F4F0E8] transition-colors group"
                                 >
                                   {sub.image && (
-                                    <div className="relative w-14 h-11 rounded-lg shrink-0 overflow-hidden bg-[#0E1C17]">
+                                    <div className="relative w-14 h-11 rounded-lg shrink-0 overflow-hidden bg-[#0C1512]">
                                       <Image
                                         src={sub.image}
                                         alt={sub.label}
@@ -262,7 +262,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                     </div>
                                   )}
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#121A17] group-hover:text-[#D45526] transition-colors truncate">
+                                    <p className="text-xs font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors truncate">
                                       {sub.label}
                                     </p>
                                     {sub.description && (
@@ -276,16 +276,16 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                             </div>
                           </div>
 
-                          <div className="px-4 py-2.5 bg-[#FAF8F4] border-t border-[#E8E2D9] flex items-center justify-between text-[11px] text-[#525E58]">
-                            <span className="font-medium text-[#0E1C17]">
+                          <div className="px-4 py-2.5 bg-[#F4F0E8] border-t border-[#E2DAD0] flex items-center justify-between text-[11px] text-[#525E58]">
+                            <span className="font-medium text-[#0C1512]">
                               {activeBrand.partnerBadge}
                             </span>
                             <div className="flex items-center gap-4">
                               <a
                                 href={`tel:${activeBrand.contact.phone}`}
-                                className="inline-flex items-center gap-1 hover:text-[#D45526] font-medium"
+                                className="inline-flex items-center gap-1 hover:text-[#BE5224] font-medium"
                               >
-                                <Phone className="h-3 w-3 text-[#D45526]" />
+                                <Phone className="h-3 w-3 text-[#BE5224]" />
                                 {activeBrand.contact.phone}
                               </a>
                               <a
@@ -311,7 +311,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/booking/kyrgyzstan-winter-4x4-expedition"
-              className="group hidden sm:inline-flex items-center gap-2 rounded-full bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-2.5 text-[11px] font-semibold tracking-[0.11em] uppercase shadow-md shadow-[#D45526]/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
+              className="group hidden sm:inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-[11px] font-semibold tracking-[0.11em] uppercase shadow-md shadow-[#BE5224]/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
               Plan Your Trip
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -324,7 +324,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               className={cn(
                 'lg:hidden p-2.5 rounded-full transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center',
                 solidHeader
-                  ? 'text-[#121A17] hover:bg-[#F2EDE4] border border-[#E8E2D9]'
+                  ? 'text-[#121A17] hover:bg-[#EAE3D6] border border-[#E2DAD0]'
                   : 'text-white hover:bg-white/15 border border-white/25'
               )}
             >
@@ -343,7 +343,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="fixed inset-0 bg-[#09130F]/70 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#08100D]/70 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
@@ -351,9 +351,9 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-              className="fixed top-0 right-0 bottom-0 w-[88%] max-w-sm bg-[#FAF8F4] text-[#121A17] shadow-2xl border-l border-[#E8E2D9] flex flex-col overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 w-[88%] max-w-sm bg-[#F4F0E8] text-[#121A17] shadow-2xl border-l border-[#E2DAD0] flex flex-col overflow-y-auto"
             >
-              <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#E8E2D9]">
+              <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#E2DAD0]">
                 <div className="relative h-8 w-36">
                   <Image
                     src={activeBrand.logoUrl || '/images/logo/logo-travelinkedd.svg'}
@@ -367,13 +367,13 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="p-2 rounded-full text-[#121A17] border border-[#E8E2D9] hover:bg-[#F2EDE4] min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
+                  className="p-2 rounded-full text-[#121A17] border border-[#E2DAD0] hover:bg-[#EAE3D6] min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="flex-1 px-5 py-4 flex flex-col divide-y divide-[#E8E2D9]">
+              <div className="flex-1 px-5 py-4 flex flex-col divide-y divide-[#E2DAD0]">
                 {activeNav.map((item) => {
                   const hasChildren = Boolean(item.children?.length);
                   const isOpen = mobileExpanded === item.label;
@@ -383,7 +383,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                         <Link
                           href={item.href}
                           onClick={() => setMobileOpen(false)}
-                          className="py-2.5 text-sm font-semibold text-[#121A17] hover:text-[#D45526] transition-colors flex-1"
+                          className="py-2.5 text-sm font-semibold text-[#121A17] hover:text-[#BE5224] transition-colors flex-1"
                         >
                           {item.label}
                         </Link>
@@ -397,7 +397,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                             <ChevronDown
                               className={cn(
                                 'h-4 w-4 transition-transform duration-200',
-                                isOpen && 'rotate-180 text-[#D45526]'
+                                isOpen && 'rotate-180 text-[#BE5224]'
                               )}
                             />
                           </button>
@@ -418,10 +418,10 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className="flex items-center gap-3 p-2.5 bg-white border border-[#E8E2D9] rounded-xl hover:border-[#D45526] transition-colors"
+                                  className="flex items-center gap-3 p-2.5 bg-white border border-[#E2DAD0] rounded-xl hover:border-[#BE5224] transition-colors"
                                 >
                                   {sub.image && (
-                                    <div className="relative w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-[#0E1C17]">
+                                    <div className="relative w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-[#0C1512]">
                                       <Image
                                         src={sub.image}
                                         alt={sub.label}
@@ -449,11 +449,11 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                 })}
               </div>
 
-              <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E8E2D9] space-y-3">
+              <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E2DAD0] space-y-3">
                 <Link
                   href="/booking/kyrgyzstan-winter-4x4-expedition"
                   onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase shadow-md shadow-[#D45526]/25 transition-colors"
+                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase shadow-md shadow-[#BE5224]/25 transition-colors"
                 >
                   Plan Your Trip
                   <ArrowRight className="h-4 w-4" />
@@ -461,9 +461,9 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                 <div className="grid grid-cols-2 gap-2.5">
                   <a
                     href={`tel:${activeBrand.contact.phone}`}
-                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#E8E2D9] bg-[#FAF8F4] text-[#121A17] text-xs font-semibold rounded-full"
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] text-xs font-semibold rounded-full"
                   >
-                    <Phone className="h-3.5 w-3.5 text-[#D45526]" />
+                    <Phone className="h-3.5 w-3.5 text-[#BE5224]" />
                     Call Desk
                   </a>
                   <a

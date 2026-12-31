@@ -35,7 +35,7 @@ export function LegalPageLayout({
   children,
 }: LegalPageLayoutProps) {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/banner-4.webp"
         imageAlt={title}
@@ -52,10 +52,10 @@ export function LegalPageLayout({
       <section className="py-8 sm:py-12 lg:py-14">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-            <article className="lg:col-span-8 bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)] space-y-5">
-              <div className="pb-4 border-b border-[#E8E2D9] flex flex-wrap items-center justify-between gap-2 text-xs text-[#525E58]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0E1C17]">
-                  <ShieldCheck className="h-4 w-4 text-[#D45526]" />
+            <article className="lg:col-span-8 bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)] space-y-5">
+              <div className="pb-4 border-b border-[#E2DAD0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#525E58]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#0C1512]">
+                  <ShieldCheck className="h-4 w-4 text-[#BE5224]" />
                   {legalName}
                 </span>
                 <span>GST No. {gstNumber}</span>
@@ -67,11 +67,11 @@ export function LegalPageLayout({
             </article>
 
             <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-              <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-6 space-y-3">
+              <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-3">
                 <h2 className="font-display text-base font-semibold text-[#121A17]">
                   Legal &amp; Help Links
                 </h2>
-                <nav aria-label="Legal navigation" className="divide-y divide-[#E8E2D9]">
+                <nav aria-label="Legal navigation" className="divide-y divide-[#E2DAD0]">
                   {LEGAL_LINKS.map((item) => {
                     const active = item.href === activePath;
                     return (
@@ -81,7 +81,7 @@ export function LegalPageLayout({
                         className={cn(
                           'py-2.5 flex items-center justify-between text-sm transition-colors',
                           active
-                            ? 'font-semibold text-[#D45526]'
+                            ? 'font-semibold text-[#BE5224]'
                             : 'text-[#525E58] hover:text-[#121A17]'
                         )}
                       >
@@ -93,8 +93,8 @@ export function LegalPageLayout({
                 </nav>
               </div>
 
-              <div className="bg-[#0E1C17] text-white rounded-2xl p-5 sm:p-6 space-y-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B]">
+              <div className="bg-[#0C1512] text-white rounded-2xl p-5 sm:p-6 space-y-3">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
                   Need Clarification?
                 </p>
                 <p className="text-sm text-white/80 leading-relaxed">
@@ -102,11 +102,11 @@ export function LegalPageLayout({
                 </p>
                 <div className="pt-1 space-y-2 text-xs text-white/85">
                   <a href={`tel:${phone}`} className="flex items-center gap-2 hover:text-white">
-                    <Phone className="h-3.5 w-3.5 text-[#E2A23B]" />
+                    <Phone className="h-3.5 w-3.5 text-[#D6A24C]" />
                     {phone}
                   </a>
                   <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-white break-all">
-                    <Mail className="h-3.5 w-3.5 text-[#E2A23B] shrink-0" />
+                    <Mail className="h-3.5 w-3.5 text-[#D6A24C] shrink-0" />
                     {email}
                   </a>
                 </div>

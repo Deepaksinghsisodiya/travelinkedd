@@ -4,14 +4,42 @@ import React, { useState } from 'react';
 import { ArrowRight, Calendar } from 'lucide-react';
 import { Button } from '@/components/atoms/Button';
 import { cn, formatWhatsAppUrl } from '@/lib/utils';
+import type { LiveDepartureSlot } from '@/lib/site-defaults';
 
 interface StickyBookingCardProps {
   slug: string;
   title: string;
   priceNote: string;
   departureDates: string[];
+  liveDepartures?: LiveDepartureSlot[];
   whatsappIndia: string;
   brandName: string;
+}
+
+function formatUtcRange(startIso: string, endIso: string): string {
+  const s = new Date(startIso);
+  const e = new Date(endIso);
+  const fmt: Intl.DateTimeFormatOptions = {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  };
+  return `${s.toLocaleDateString('en-GB', fmt)} – ${e.toLocaleDateString('en-GB', fmt)}`;
+}
+
+function formatLivePrice(amount?: number | null, currency?: string): string | null {
+  if (!amount || amount <= 0) return null;
+  const code = currency || 'INR';
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: code,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  } catch {
+    return `${code} ${amount.toLocaleString('en-IN')}`;
+  }
 }
 
 export function StickyBookingCard({
@@ -19,19 +47,33 @@ export function StickyBookingCard({
   title,
   priceNote,
   departureDates,
+  liveDepartures,
   whatsappIndia,
   brandName,
 }: StickyBookingCardProps) {
+  const hasLive = Boolean(liveDepartures && liveDepartures.length > 0);
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const selectedDate = departureDates[selectedIdx] || 'On Request';
 
-  const bookingHref = departureDates.length > 0
-    ? `/booking/${slug}?date=${encodeURIComponent(selectedDate)}`
-    : `/booking/${slug}`;
+  const selectedLive = hasLive ? liveDepartures![selectedIdx] ?? liveDepartures![0] : null;
+  const selectedDateLabel = selectedLive
+    ? formatUtcRange(selectedLive.startDateUtc, selectedLive.endDateUtc)
+    : departureDates[selectedIdx] || 'On Request';
+
+  const selectedPriceDisplay = selectedLive
+    ? formatLivePrice(selectedLive.basePriceOverride, selectedLive.currency)
+    : null;
+
+  const isSelectedSoldOut = Boolean(selectedLive && selectedLive.availableSeats <= 0);
+
+  const bookingHref = selectedLive
+    ? `/booking/${slug}?departureId=${selectedLive.id}&date=${encodeURIComponent(selectedDateLabel)}`
+    : departureDates.length > 0
+      ? `/booking/${slug}?date=${encodeURIComponent(selectedDateLabel)}`
+      : `/booking/${slug}`;
 
   const whatsappUrl = formatWhatsAppUrl(
     whatsappIndia,
-    `Hi ${brandName}, I would like to reserve / enquire for ${title} (${selectedDate}). Please share confirmed itinerary and pricing.`
+    `Hi ${brandName}, I would like to reserve / enquire for ${title} (${selectedDateLabel}). Please share confirmed itinerary and pricing.`
   );
 
   return (
@@ -41,42 +83,96 @@ export function StickyBookingCard({
           <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
             Expedition Reservation
           </p>
-          <h2 className="font-display text-2xl font-semibold mt-1">{priceNote}</h2>
+          <h2 className="font-display text-2xl font-semibold mt-1">
+            {selectedPriceDisplay ? `From ${selectedPriceDisplay}` : priceNote}
+          </h2>
           <p className="text-xs text-white/75 mt-2 leading-relaxed">
-            Custom group &amp; private departure quotes are confirmed directly by our expedition desk.
+            {selectedPriceDisplay
+              ? `Live per-person rate for ${selectedLive?.departureName}. Final GST & inclusions confirmed by our desk.`
+              : 'Custom group & private departure quotes are confirmed directly by our expedition desk.'}
           </p>
         </div>
 
         <div className="space-y-3 pt-4 border-t border-white/15 text-sm">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D6A24C] flex items-center gap-2">
-            <Calendar className="h-4 w-4" /> Select Departure Window
+            <Calendar className="h-4 w-4" />
+            {hasLive ? 'Live Scheduled Batches' : 'Select Departure Window'}
           </p>
-          <div className="flex flex-wrap gap-2">
-            {departureDates.map((d, idx) => {
-              const isSelected = idx === selectedIdx;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setSelectedIdx(idx)}
-                  aria-pressed={isSelected}
-                  className={cn(
-                    'text-left px-3 py-2 rounded-md text-xs font-medium border transition-all cursor-pointer',
-                    isSelected
-                      ? 'bg-[#BE5224] border-[#BE5224] text-white shadow-sm'
-                      : 'bg-white/6 border-white/18 text-white/82 hover:border-[#D6A24C]'
-                  )}
-                >
-                  {d}
-                </button>
-              );
-            })}
-          </div>
+
+          {hasLive ? (
+            <div className="space-y-2.5">
+              {liveDepartures!.map((dep, idx) => {
+                const isSelected = idx === selectedIdx;
+                const soldOut = dep.availableSeats <= 0;
+                const rangeLabel = formatUtcRange(dep.startDateUtc, dep.endDateUtc);
+                const depPrice = formatLivePrice(dep.basePriceOverride, dep.currency);
+                return (
+                  <button
+                    key={dep.id}
+                    type="button"
+                    onClick={() => setSelectedIdx(idx)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      'w-full text-left p-3 rounded-md border transition-all cursor-pointer space-y-1',
+                      isSelected
+                        ? 'bg-[#BE5224]/20 border-[#BE5224] text-white'
+                        : 'bg-white/5 border-white/15 text-white/85 hover:border-[#D6A24C]'
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold truncate">{dep.departureName}</span>
+                      <span
+                        className={cn(
+                          'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0',
+                          soldOut
+                            ? 'bg-red-500/20 text-red-200'
+                            : 'bg-[#D6A24C]/20 text-[#D6A24C]'
+                        )}
+                      >
+                        {soldOut ? 'Sold Out' : `${dep.availableSeats}/${dep.maxCapacity} Seats`}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-white/75">
+                      <span>{rangeLabel}</span>
+                      {depPrice && <span className="font-semibold text-white">{depPrice}</span>}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {departureDates.map((d, idx) => {
+                const isSelected = idx === selectedIdx;
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setSelectedIdx(idx)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      'text-left px-3 py-2 rounded-md text-xs font-medium border transition-all cursor-pointer',
+                      isSelected
+                        ? 'bg-[#BE5224] border-[#BE5224] text-white shadow-sm'
+                        : 'bg-white/6 border-white/18 text-white/82 hover:border-[#D6A24C]'
+                    )}
+                  >
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="space-y-3 pt-2">
-          <Button href={bookingHref} variant="primary" size="lg" className="w-full">
-            Reserve This Batch
+          <Button
+            href={isSelectedSoldOut ? `/booking/${slug}` : bookingHref}
+            variant="primary"
+            size="lg"
+            className="w-full"
+          >
+            {isSelectedSoldOut ? 'Request Waitlist / Custom Dates' : 'Reserve This Batch'}
             <ArrowRight className="h-4 w-4" />
           </Button>
           <a

@@ -18,7 +18,7 @@ async function LiveGalleryContent() {
   const photos = site.gallerySection.items;
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/tibet-real.jpg"
         imageAlt="Tibet high plateau photography"

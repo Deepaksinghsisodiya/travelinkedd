@@ -47,7 +47,7 @@ export function ExpeditionDetailHero({
 
   return (
     <>
-      <section className="relative min-h-[44vh] sm:min-h-[52vh] lg:min-h-[58vh] flex items-end pt-24 md:pt-30 pb-7 sm:pb-11 bg-[#09130F] text-white overflow-hidden">
+      <section className="relative min-h-[44vh] sm:min-h-[52vh] lg:min-h-[58vh] flex items-end pt-24 md:pt-30 pb-7 sm:pb-11 bg-[#08100D] text-white overflow-hidden">
         <ParallaxImage
           src={heroImage}
           alt={title}
@@ -56,8 +56,8 @@ export function ExpeditionDetailHero({
           strength={8}
           className="absolute inset-0 w-full h-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09130F] via-[#09130F]/48 to-black/22 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09130F]/68 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08100D] via-[#08100D]/48 to-black/22 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#08100D]/68 via-transparent to-transparent pointer-events-none" />
 
         <Container className="relative z-10">
           <motion.div
@@ -66,14 +66,14 @@ export function ExpeditionDetailHero({
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-wrap items-center gap-2 mb-4"
           >
-            <span className="bg-[#D45526] text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase shadow-sm">
+            <span className="bg-[#BE5224] text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase shadow-sm">
               {category}
             </span>
             <span className="bg-white/15 backdrop-blur-xs border border-white/20 text-white rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase">
               {country}
             </span>
             {availabilityNote && (
-              <span className="bg-[#E2A23B] text-[#09130F] rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
+              <span className="bg-[#D6A24C] text-[#08100D] rounded-full px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase">
                 {availabilityNote}
               </span>
             )}
@@ -99,7 +99,7 @@ export function ExpeditionDetailHero({
       </section>
 
       {/* Animated Key Specs Strip */}
-      <section className="bg-[#0E1C17] text-white border-b border-white/15">
+      <section className="bg-[#0C1512] text-white border-b border-white/15">
         <Container className="py-4 sm:py-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 text-xs">
           {specs.map((spec, idx) => {
             const Icon = spec.icon;
@@ -115,7 +115,7 @@ export function ExpeditionDetailHero({
                 }}
                 className="min-w-0"
               >
-                <p className="text-[#E2A23B] uppercase tracking-[0.14em] flex items-center gap-1.5 text-[10px] font-semibold">
+                <p className="text-[#D6A24C] uppercase tracking-[0.14em] flex items-center gap-1.5 text-[10px] font-semibold">
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{spec.label}</span>
                 </p>

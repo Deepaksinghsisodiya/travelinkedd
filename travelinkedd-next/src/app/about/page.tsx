@@ -22,7 +22,7 @@ async function LiveAboutContent() {
   const associates = site.associates;
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/banner-2.webp"
         imageAlt="Travelinkedd Expeditions across the Himalayas"
@@ -77,7 +77,7 @@ async function LiveAboutContent() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#E8E2D9] bg-[#0E1C17] shadow-[0_18px_40px_-16px_rgba(14,28,23,0.22)]">
+              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#E2DAD0] bg-[#0C1512] shadow-[0_18px_40px_-16px_rgba(14,28,23,0.22)]">
                 <Image
                   src={site.brand.aboutSectionImage}
                   alt={`${site.brand.name} Expeditions`}
@@ -92,7 +92,7 @@ async function LiveAboutContent() {
         </Container>
       </section>
 
-      <section className="bg-[#0E1C17] text-white py-9 sm:py-12 lg:py-14">
+      <section className="bg-[#0C1512] text-white py-9 sm:py-12 lg:py-14">
         <Container className="space-y-6 sm:space-y-8">
           <SectionHeading
             light
@@ -104,7 +104,7 @@ async function LiveAboutContent() {
             {associates.map((person) => (
               <div
                 key={person.id}
-                className="bg-[#09130F]/75 border border-white/12 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5"
+                className="bg-[#08100D]/75 border border-white/12 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5"
               >
                 <div className="relative w-12 h-12 rounded-full shrink-0 overflow-hidden bg-[#1B4D3E] border border-white/20">
                   {person.image ? (
@@ -124,7 +124,7 @@ async function LiveAboutContent() {
                 </div>
                 <div className="min-w-0 space-y-0.5">
                   <p className="font-display text-base font-semibold text-white truncate">{person.name}</p>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E2A23B] leading-snug">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D6A24C] leading-snug">
                     {person.role}
                   </p>
                   <p className="text-xs text-white/75">
@@ -147,8 +147,8 @@ async function LiveAboutContent() {
 
       <section className="py-8 sm:py-12">
         <Container>
-          <div className="bg-white border border-[#E8E2D9] rounded-2xl p-6 sm:p-10 text-center space-y-4 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D45526]">
+          <div className="bg-white border border-[#E2DAD0] rounded-2xl p-6 sm:p-10 text-center space-y-4 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
+            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#BE5224]">
               {site.brand.partnerBadge}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17]">
@@ -175,7 +175,7 @@ async function LiveAboutContent() {
 function AboutFallback() {
   const site = getDefaultSiteConfig();
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/hero/banner-2.webp"
         imageAlt="Travelinkedd Expeditions"

@@ -85,7 +85,7 @@ export function ExpeditionExplorer({
       <Suspense fallback={null}>
         <ExplorerQuerySync categories={categories} onSync={handleQuerySync} />
       </Suspense>
-      <div className="bg-white border border-[#E8E2D9] rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-[0_10px_28px_-14px_rgba(14,28,23,0.1)]">
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5 shadow-[0_10px_28px_-14px_rgba(14,28,23,0.1)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="h-4 w-4 text-[#525E58] absolute left-4 top-1/2 -translate-y-1/2" />
@@ -94,7 +94,7 @@ export function ExpeditionExplorer({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search destination or expedition (e.g. Ladakh, Bhutan, 4x4)..."
-              className="w-full min-h-[44px] pl-11 pr-4 py-2.5 text-base sm:text-sm rounded-full border border-[#E8E2D9] bg-[#FAF8F4] text-[#121A17] placeholder:text-[#525E58]/70 focus:outline-none focus:border-[#D45526] focus:bg-white transition-colors"
+              className="w-full min-h-[44px] pl-11 pr-4 py-2.5 text-base sm:text-sm rounded-full border border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] placeholder:text-[#525E58]/70 focus:outline-none focus:border-[#BE5224] focus:bg-white transition-colors"
             />
           </div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#525E58]">
@@ -113,15 +113,15 @@ export function ExpeditionExplorer({
                 className={cn(
                   'relative shrink-0 min-h-[38px] px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer',
                   active
-                    ? 'text-white border-[#0E1C17]'
-                    : 'bg-[#FAF8F4] text-[#121A17] border-[#E8E2D9] hover:border-[#0E1C17]/40'
+                    ? 'text-white border-[#0C1512]'
+                    : 'bg-[#F4F0E8] text-[#121A17] border-[#E2DAD0] hover:border-[#0C1512]/40'
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="exp-cat-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#0E1C17] -z-0"
+                    className="absolute inset-0 rounded-full bg-[#0C1512] -z-0"
                   />
                 )}
                 <span className="relative z-10">{cat}</span>
@@ -130,7 +130,7 @@ export function ExpeditionExplorer({
           })}
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar sm:flex-wrap border-t border-[#E8E2D9]/80">
+        <div className="flex items-center gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar sm:flex-wrap border-t border-[#E2DAD0]/80">
           {regions.map((reg) => {
             const active = region === reg;
             return (
@@ -141,15 +141,15 @@ export function ExpeditionExplorer({
                 className={cn(
                   'relative shrink-0 min-h-[36px] px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer',
                   active
-                    ? 'text-white border-[#D45526]'
-                    : 'bg-white text-[#525E58] border-[#E8E2D9] hover:text-[#121A17] hover:border-[#D45526]/50'
+                    ? 'text-white border-[#BE5224]'
+                    : 'bg-white text-[#525E58] border-[#E2DAD0] hover:text-[#121A17] hover:border-[#BE5224]/50'
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="exp-reg-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#D45526] -z-0"
+                    className="absolute inset-0 rounded-full bg-[#BE5224] -z-0"
                   />
                 )}
                 <span className="relative z-10">{reg}</span>
@@ -160,7 +160,7 @@ export function ExpeditionExplorer({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#E8E2D9] rounded-2xl p-10 sm:p-12 text-center shadow-xs">
+        <div className="bg-white border border-[#E2DAD0] rounded-2xl p-10 sm:p-12 text-center shadow-xs">
           <p className="font-display text-2xl font-semibold text-[#121A17]">No expeditions match those filters.</p>
           <p className="text-sm text-[#525E58] mt-2">
             Try clearing your search or contact us for a custom private itinerary.

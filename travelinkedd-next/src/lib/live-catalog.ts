@@ -164,6 +164,8 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
       primaryCtaHref: heroMeta?.primaryCtaHref || base.hero.primaryCtaHref,
       secondaryCtaLabel: heroMeta?.secondaryCtaLabel || base.hero.secondaryCtaLabel,
       secondaryCtaHref: heroMeta?.secondaryCtaHref || base.hero.secondaryCtaHref,
+      backgroundVideoUrl: heroMeta?.backgroundVideoUrl || s.HeroVideoUrl || undefined,
+      backgroundVideoPoster: heroMeta?.backgroundVideoPoster || s.HeroVideoPoster || undefined,
       slides: heroMeta?.slides && heroMeta.slides.length > 0 ? heroMeta.slides : base.hero.slides,
       pillars: heroMeta?.pillars && heroMeta.pillars.length > 0 ? heroMeta.pillars : base.hero.pillars,
     },

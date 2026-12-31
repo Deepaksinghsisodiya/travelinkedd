@@ -22,7 +22,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#0E1C17] text-[#E2A23B] px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em]">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#0C1512] text-[#D6A24C] px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em]">
           <Compass className="h-3.5 w-3.5" />
           {days.length} Days Route
         </span>
@@ -31,7 +31,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
           <button
             type="button"
             onClick={toggleAll}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D45526] hover:text-[#121A17] transition-colors cursor-pointer min-h-[36px] px-2"
+            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BE5224] hover:text-[#121A17] transition-colors cursor-pointer min-h-[36px] px-2"
           >
             {allExpanded ? 'Collapse All Days' : 'Expand All Days'}
           </button>
@@ -43,7 +43,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
         {/* Vertical mountain route trail spine */}
         <div
           aria-hidden="true"
-          className="absolute left-[9px] sm:left-[13px] top-5 bottom-5 w-[2px] bg-[#E8E2D9] rounded-full"
+          className="absolute left-[9px] sm:left-[13px] top-5 bottom-5 w-[2px] bg-[#E2DAD0] rounded-full"
         />
 
         <div className="space-y-3">
@@ -57,7 +57,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                   className={cn(
                     'absolute -left-[22px] sm:-left-[29px] top-[22px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-300 z-10',
                     isOpen
-                      ? 'bg-[#D45526] border-[#FAF8F4] ring-4 ring-[#D45526]/22 scale-110'
+                      ? 'bg-[#BE5224] border-[#F4F0E8] ring-4 ring-[#BE5224]/22 scale-110'
                       : 'bg-white border-[#C8BFB1]'
                   )}
                 />
@@ -66,21 +66,21 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                   className={cn(
                     'border rounded-2xl bg-white overflow-hidden transition-all duration-300',
                     isOpen
-                      ? 'border-[#D45526]/45 shadow-[0_14px_34px_-18px_rgba(212,85,38,0.22)]'
-                      : 'border-[#E8E2D9] shadow-[0_6px_18px_-14px_rgba(14,28,23,0.12)] hover:border-[#0E1C17]/25'
+                      ? 'border-[#BE5224]/45 shadow-[0_14px_34px_-18px_rgba(212,85,38,0.22)]'
+                      : 'border-[#E2DAD0] shadow-[0_6px_18px_-14px_rgba(14,28,23,0.12)] hover:border-[#0C1512]/25'
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => toggleDay(item.day)}
                     aria-expanded={isOpen}
-                    className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 text-left hover:bg-[#FAF8F4]/70 transition-colors cursor-pointer"
+                    className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 text-left hover:bg-[#F4F0E8]/70 transition-colors cursor-pointer"
                   >
                     <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                       <span
                         className={cn(
                           'inline-flex items-center justify-center px-3 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase shrink-0 mt-0.5 sm:mt-0 transition-colors',
-                          isOpen ? 'bg-[#D45526] text-white' : 'bg-[#0E1C17] text-[#E2A23B]'
+                          isOpen ? 'bg-[#BE5224] text-white' : 'bg-[#0C1512] text-[#D6A24C]'
                         )}
                       >
                         Day {String(item.day).padStart(2, '0')}
@@ -92,7 +92,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                     <ChevronDown
                       className={cn(
                         'h-5 w-5 text-[#525E58] shrink-0 transition-transform duration-300',
-                        isOpen && 'rotate-180 text-[#D45526]'
+                        isOpen && 'rotate-180 text-[#BE5224]'
                       )}
                     />
                   </button>
@@ -106,31 +106,31 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-2 text-sm text-[#525E58] leading-relaxed bg-[#FAF8F4]/65 space-y-3 border-t border-[#E8E2D9]/70">
+                        <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-2 text-sm text-[#525E58] leading-relaxed bg-[#F4F0E8]/65 space-y-3 border-t border-[#E2DAD0]/70">
                           <p>{item.description}</p>
                           {(item.route || item.altitude || item.accommodation || item.meals) && (
-                            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#121A17]/88 pt-3 border-t border-[#E8E2D9]">
+                            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#121A17]/88 pt-3 border-t border-[#E2DAD0]">
                               {item.route && (
                                 <span className="inline-flex items-center gap-1.5">
-                                  <Compass className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                                  <Compass className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                                   <strong>Route:</strong> {item.route}
                                 </span>
                               )}
                               {item.altitude && (
                                 <span className="inline-flex items-center gap-1.5">
-                                  <Mountain className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                                  <Mountain className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                                   <strong>Elevation:</strong> {item.altitude}
                                 </span>
                               )}
                               {item.accommodation && (
                                 <span className="inline-flex items-center gap-1.5">
-                                  <BedDouble className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                                  <BedDouble className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                                   <strong>Stay:</strong> {item.accommodation}
                                 </span>
                               )}
                               {item.meals && (
                                 <span className="inline-flex items-center gap-1.5">
-                                  <Utensils className="h-3.5 w-3.5 text-[#D45526] shrink-0" />
+                                  <Utensils className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
                                   <strong>Meals:</strong> {item.meals}
                                 </span>
                               )}

@@ -26,7 +26,7 @@ async function LivePrivatePopularRoutes() {
 
 export default function PrivateExpeditionsPage() {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/spiti-drone.jpg"
         imageAlt="Spiti Valley private expedition landscape"
@@ -43,7 +43,7 @@ export default function PrivateExpeditionsPage() {
       <section className="py-8 sm:py-12 lg:py-14">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-7 bg-white border border-[#E8E2D9] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)]">
+            <div className="lg:col-span-7 bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-8 shadow-[0_8px_24px_-14px_rgba(14,28,23,0.08)]">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#121A17] mb-2">
                 Request a Private Expedition
               </h2>
@@ -58,7 +58,7 @@ export default function PrivateExpeditionsPage() {
               </h3>
               <Suspense
                 fallback={
-                  <div className="p-6 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+                  <div className="p-6 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                     Loading live routes...
                   </div>
                 }

@@ -37,6 +37,7 @@ export function WhatsAppButton({ phone }: { phone?: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      data-no-print="true"
       aria-label="Chat on WhatsApp with Travelinkedd"
       title="Chat on WhatsApp"
       className={cn(

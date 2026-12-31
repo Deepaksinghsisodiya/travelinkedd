@@ -58,7 +58,7 @@ export function ParallaxImage({
   }, [strength]);
 
   return (
-    <div ref={containerRef} className={cn('relative overflow-hidden bg-[#0E1C17]', className)}>
+    <div ref={containerRef} className={cn('relative overflow-hidden bg-[#0C1512]', className)}>
       <div ref={imgRef} className="absolute inset-0 w-full h-full will-change-transform">
         <Image
           src={src}

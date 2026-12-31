@@ -18,7 +18,7 @@ async function LiveMotorcycleExplorer() {
 
 export default function MotorcycleExpeditionsPage() {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/bhutan.jpg"
         imageAlt="Motorcycle expedition through Bhutan mountain passes"
@@ -32,7 +32,7 @@ export default function MotorcycleExpeditionsPage() {
         ]}
       />
 
-      <div className="bg-white border-b border-[#E8E2D9]">
+      <div className="bg-white border-b border-[#E2DAD0]">
         <Container className="py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           <div>
             <p className="text-xs font-semibold text-[#121A17]">Royal Enfield Fleet</p>
@@ -57,7 +57,7 @@ export default function MotorcycleExpeditionsPage() {
         <Container>
           <Suspense
             fallback={
-              <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+              <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                 Loading live expeditions...
               </div>
             }

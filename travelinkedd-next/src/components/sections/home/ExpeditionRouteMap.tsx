@@ -88,7 +88,7 @@ export function ExpeditionRouteMap() {
         preserveAspectRatio="xMidYMid slice"
         viewBox="0 0 1200 600"
       >
-        <g fill="none" stroke="#E2A23B" strokeWidth="1.2">
+        <g fill="none" stroke="#D6A24C" strokeWidth="1.2">
           <path d="M-80,140 C160,60 320,240 580,160 C840,80 990,210 1280,120" />
           <path d="M-80,210 C190,120 350,310 620,220 C880,130 1030,280 1280,190" />
           <path d="M-80,290 C210,190 390,370 660,290 C910,210 1060,340 1280,270" />
@@ -103,7 +103,7 @@ export function ExpeditionRouteMap() {
       <Container className="relative z-10 space-y-6 sm:space-y-8">
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/12">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
               Expedition Atlas
             </span>
             <TextReveal
@@ -130,7 +130,7 @@ export function ExpeditionRouteMap() {
                 className={cn(
                   'relative shrink-0 px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer min-h-[38px]',
                   isActive
-                    ? 'bg-[#D45526] border-[#D45526] text-white'
+                    ? 'bg-[#BE5224] border-[#BE5224] text-white'
                     : 'bg-white/5 border-white/15 text-white/80 hover:border-white/35'
                 )}
               >
@@ -142,14 +142,14 @@ export function ExpeditionRouteMap() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Interactive Overland Route Corridor SVG Canvas */}
-          <div className="lg:col-span-7 relative rounded-2xl border border-white/12 bg-[#0E1C17]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[16/9] lg:aspect-[920/420]">
+          <div className="lg:col-span-7 relative rounded-2xl border border-white/12 bg-[#0C1512]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[16/9] lg:aspect-[920/420]">
             {/* Grid lines */}
             <div
               aria-hidden="true"
               className="absolute inset-0 opacity-[0.07]"
               style={{
                 backgroundImage:
-                  'linear-gradient(to right, #E2A23B 1px, transparent 1px), linear-gradient(to bottom, #E2A23B 1px, transparent 1px)',
+                  'linear-gradient(to right, #D6A24C 1px, transparent 1px), linear-gradient(to bottom, #D6A24C 1px, transparent 1px)',
                 backgroundSize: '48px 48px',
               }}
             />
@@ -175,7 +175,7 @@ export function ExpeditionRouteMap() {
                     <motion.path
                       d={pin.routePath}
                       fill="none"
-                      stroke={isActive ? '#E2A23B' : 'rgba(255,255,255,0.28)'}
+                      stroke={isActive ? '#D6A24C' : 'rgba(255,255,255,0.28)'}
                       strokeWidth={isActive ? 3 : 1.75}
                       strokeDasharray={isActive ? 'none' : '6 6'}
                       strokeLinecap="round"
@@ -207,18 +207,18 @@ export function ExpeditionRouteMap() {
                   }}
                   aria-label={`Select destination ${pin.label}`}
                   aria-pressed={isActive}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E2A23B] rounded-full"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D6A24C] rounded-full"
                 >
                   <span className="relative flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center">
                     {isActive && (
-                      <span className="absolute inset-0 rounded-full bg-[#D45526] animate-pulse-ring" />
+                      <span className="absolute inset-0 rounded-full bg-[#BE5224] animate-pulse-ring" />
                     )}
                     <span
                       className={cn(
                         'relative rounded-full border-2 transition-all duration-300',
                         isActive
-                          ? 'h-4 w-4 sm:h-5 sm:w-5 bg-[#D45526] border-[#E2A23B] shadow-[0_0_20px_rgba(226,162,59,0.65)]'
-                          : 'h-3 w-3 sm:h-3.5 sm:w-3.5 bg-[#0E1C17] border-white/75 group-hover:bg-[#E2A23B] group-hover:border-white'
+                          ? 'h-4 w-4 sm:h-5 sm:w-5 bg-[#BE5224] border-[#D6A24C] shadow-[0_0_20px_rgba(226,162,59,0.65)]'
+                          : 'h-3 w-3 sm:h-3.5 sm:w-3.5 bg-[#0C1512] border-white/75 group-hover:bg-[#D6A24C] group-hover:border-white'
                       )}
                     />
                   </span>
@@ -226,8 +226,8 @@ export function ExpeditionRouteMap() {
                     className={cn(
                       'hidden sm:inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap transition-all duration-200',
                       isActive
-                        ? 'bg-[#D45526] text-white shadow-md'
-                        : 'bg-[#09130F]/80 text-white/80 group-hover:text-white'
+                        ? 'bg-[#BE5224] text-white shadow-md'
+                        : 'bg-[#08100D]/80 text-white/80 group-hover:text-white'
                     )}
                   >
                     {pin.label}
@@ -251,9 +251,9 @@ export function ExpeditionRouteMap() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="bg-[#0E1C17] border border-white/15 rounded-2xl overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col"
+                className="bg-[#0C1512] border border-white/15 rounded-2xl overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col"
               >
-                <div className="relative aspect-[16/10] bg-[#09130F] overflow-hidden">
+                <div className="relative aspect-[16/10] bg-[#08100D] overflow-hidden">
                   <motion.div
                     initial={{ scale: 1.07 }}
                     animate={{ scale: 1 }}
@@ -268,8 +268,8 @@ export function ExpeditionRouteMap() {
                       className="object-cover"
                     />
                   </motion.div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E1C17] via-[#0E1C17]/25 to-transparent" />
-                  <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#D45526] text-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0C1512] via-[#0C1512]/25 to-transparent" />
+                  <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]">
                     <MapPin className="h-3 w-3" />
                     {activeDest.country}
                   </span>
@@ -285,7 +285,7 @@ export function ExpeditionRouteMap() {
                     </p>
                   </div>
 
-                  <p className="text-xs text-[#E2A23B] flex items-start gap-2 leading-snug">
+                  <p className="text-xs text-[#D6A24C] flex items-start gap-2 leading-snug">
                     <Calendar className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                     <span>{activeDest.bestSeason}</span>
                   </p>
@@ -293,7 +293,7 @@ export function ExpeditionRouteMap() {
                   <ul className="space-y-1.5 pt-3 border-t border-white/12 text-xs sm:text-sm text-white/82">
                     {activeDest.highlights.slice(0, 2).map((h) => (
                       <li key={h} className="flex items-start gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#E2A23B] shrink-0 mt-1" />
+                        <Check className="h-3.5 w-3.5 text-[#D6A24C] shrink-0 mt-1" />
                         <span>{h}</span>
                       </li>
                     ))}

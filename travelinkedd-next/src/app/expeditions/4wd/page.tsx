@@ -18,7 +18,7 @@ async function LiveFourWDExplorer() {
 
 export default function FourWDExpeditionsPage() {
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/kyrgyzstan.jpg"
         imageAlt="4WD self-drive expedition across Kyrgyzstan alpine valleys"
@@ -32,7 +32,7 @@ export default function FourWDExpeditionsPage() {
         ]}
       />
 
-      <div className="bg-white border-b border-[#E8E2D9]">
+      <div className="bg-white border-b border-[#E2DAD0]">
         <Container className="py-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           <div>
             <p className="text-xs font-semibold text-[#121A17]">Self-Drive or Fleet</p>
@@ -57,7 +57,7 @@ export default function FourWDExpeditionsPage() {
         <Container>
           <Suspense
             fallback={
-              <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+              <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                 Loading live expeditions...
               </div>
             }

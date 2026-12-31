@@ -40,9 +40,9 @@ async function BookingAssuranceCard() {
 
   return (
     <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-      <div className="bg-[#0E1C17] text-white rounded-2xl p-6 space-y-5">
+      <div className="bg-[#0C1512] text-white rounded-2xl p-6 space-y-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
             Reservation Assurance
           </p>
           <h2 className="font-display text-xl font-semibold mt-1">
@@ -55,19 +55,19 @@ async function BookingAssuranceCard() {
 
         <ul className="space-y-2.5 text-xs text-white/85 pt-4 border-t border-white/15">
           <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-[#E2A23B] shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
             <span>30% deposit reserves your expedition slot</span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-[#E2A23B] shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
             <span>100% advance via bank transfer or check prior to departure</span>
           </li>
           <li className="flex items-start gap-2">
-            <Check className="h-4 w-4 text-[#E2A23B] shrink-0 mt-0.5" />
+            <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
             <span>Permits, support SUV, mechanic &amp; stays coordinated end-to-end</span>
           </li>
           <li className="flex items-start gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#E2A23B] shrink-0 mt-0.5" />
+            <ShieldCheck className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
             <span>{site.brand.legalName} • GST No. {site.brand.gstNumber}</span>
           </li>
         </ul>
@@ -77,22 +77,22 @@ async function BookingAssuranceCard() {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-2.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors"
+            className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-xs font-semibold tracking-[0.12em] uppercase transition-colors"
           >
             <MessageCircle className="h-4 w-4" />
             WhatsApp Desk
           </a>
           <a
             href={`tel:${site.brand.contact.phone}`}
-            className="w-full min-h-[42px] rounded-full inline-flex items-center justify-center gap-2 border border-white/25 hover:border-[#E2A23B] text-white px-5 py-2 text-xs font-medium transition-colors"
+            className="w-full min-h-[42px] rounded-full inline-flex items-center justify-center gap-2 border border-white/25 hover:border-[#D6A24C] text-white px-5 py-2 text-xs font-medium transition-colors"
           >
-            <Phone className="h-3.5 w-3.5 text-[#E2A23B]" />
+            <Phone className="h-3.5 w-3.5 text-[#D6A24C]" />
             {site.brand.contact.phone}
           </a>
         </div>
       </div>
 
-      <div className="bg-white border border-[#E8E2D9] rounded-2xl p-5 flex items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 flex items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
             Trusted by Travellers
@@ -143,7 +143,7 @@ export default function BookingPage({
             <div className="lg:col-span-8">
               <Suspense
                 fallback={
-                  <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+                  <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                     Loading booking form...
                   </div>
                 }

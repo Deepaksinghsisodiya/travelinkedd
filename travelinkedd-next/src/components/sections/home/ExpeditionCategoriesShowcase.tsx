@@ -117,14 +117,14 @@ export function ExpeditionCategoriesShowcase() {
                   className={cn(
                     'absolute inset-0 transition-opacity duration-500 pointer-events-none',
                     isActive
-                      ? 'bg-gradient-to-t from-[#09130F]/92 via-[#09130F]/35 to-black/15 opacity-100'
-                      : 'bg-gradient-to-t from-[#09130F]/92 via-[#09130F]/55 to-[#09130F]/30 opacity-100'
+                      ? 'bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/35 to-black/15 opacity-100'
+                      : 'bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/55 to-[#08100D]/30 opacity-100'
                   )}
                 />
 
                 {/* Top row: number & tag pill */}
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#E2A23B]">
+                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
                     {item.num}
                   </span>
                   <span
@@ -141,7 +141,7 @@ export function ExpeditionCategoriesShowcase() {
                 <div className="relative z-10 flex flex-col items-start">
                   <p
                     className={cn(
-                      'text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E2A23B] transition-all duration-300 whitespace-nowrap overflow-hidden',
+                      'text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C] transition-all duration-300 whitespace-nowrap overflow-hidden',
                       isActive ? 'opacity-100 max-h-6 mb-1.5' : 'opacity-0 max-h-0 mb-0'
                     )}
                   >
@@ -171,7 +171,7 @@ export function ExpeditionCategoriesShowcase() {
                     <p className="text-sm text-white/85 max-w-md leading-relaxed">
                       {item.subtitle}
                     </p>
-                    <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D45526] hover:bg-[#B84319] text-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
+                    <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
                       Explore Format
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
@@ -188,7 +188,7 @@ export function ExpeditionCategoriesShowcase() {
             <Link
               key={item.title}
               href={item.href}
-              className="group relative shrink-0 w-[82vw] max-w-[320px] sm:w-[46%] aspect-[4/5] rounded-2xl overflow-hidden bg-[#0E1C17] border border-[#E8E2D9] snap-start shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] flex flex-col justify-between p-5"
+              className="group relative shrink-0 w-[82vw] max-w-[320px] sm:w-[46%] aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C1512] border border-[#E2DAD0] snap-start shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] flex flex-col justify-between p-5"
             >
               <Image
                 src={item.image}
@@ -197,10 +197,10 @@ export function ExpeditionCategoriesShowcase() {
                 sizes="(max-width: 640px) 82vw, 46vw"
                 className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/92 via-[#09130F]/32 to-black/15 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/32 to-black/15 pointer-events-none" />
 
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#E2A23B]">
+                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
                   {item.num}
                 </span>
                 <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
@@ -209,7 +209,7 @@ export function ExpeditionCategoriesShowcase() {
               </div>
 
               <div className="relative z-10 space-y-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E2A23B]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
                   {item.eyebrow}
                 </p>
                 <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
@@ -218,7 +218,7 @@ export function ExpeditionCategoriesShowcase() {
                 <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-2">
                   {item.subtitle}
                 </p>
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#D45526] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
                   Explore
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>

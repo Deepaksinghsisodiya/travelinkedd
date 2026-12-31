@@ -18,7 +18,7 @@ async function LiveGlimpsesContent() {
   const glimpses = site.gallerySection.items;
 
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/zanskar-full.jpg"
         imageAlt="Zanskar Valley tour glimpses"

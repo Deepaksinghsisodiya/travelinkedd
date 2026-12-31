@@ -24,9 +24,9 @@ async function LivePastExpeditionsGrid() {
       {section.items.map((item) => (
         <div
           key={item.title}
-          className="group bg-white border border-[#E8E2D9] hover:border-[#D45526]/45 rounded-2xl overflow-hidden shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
+          className="group bg-white border border-[#E2DAD0] hover:border-[#BE5224]/45 rounded-2xl overflow-hidden shadow-[0_8px_24px_-14px_rgba(14,28,23,0.12)] hover:shadow-[0_18px_36px_-14px_rgba(14,28,23,0.2)] hover:-translate-y-1 transition-all duration-300"
         >
-          <div className="relative aspect-[4/3] overflow-hidden bg-[#0E1C17]">
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#0C1512]">
             <Image
               src={item.image}
               alt={item.title}
@@ -52,11 +52,11 @@ async function LiveTravelMemoriesVoices() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
       {testimonials.map((t) => (
-        <div key={t.id} className="bg-[#09130F]/75 border border-white/12 rounded-2xl p-6 space-y-4">
-          <p className="font-editorial italic text-lg sm:text-xl text-[#FAF8F4]/90 leading-relaxed">
+        <div key={t.id} className="bg-[#08100D]/75 border border-white/12 rounded-2xl p-6 space-y-4">
+          <p className="font-editorial italic text-lg sm:text-xl text-[#F4F0E8]/90 leading-relaxed">
             “{t.quote}”
           </p>
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-[#E2A23B]">
+          <p className="text-[11px] font-semibold tracking-wider uppercase text-[#D6A24C]">
             — {t.name}
           </p>
         </div>
@@ -68,7 +68,7 @@ async function LiveTravelMemoriesVoices() {
 export default function TravelMemoriesPage() {
   const defaults = getDefaultSiteConfig().travelMemoriesSection;
   return (
-    <div className="bg-[#FAF8F4]">
+    <div className="bg-[#F4F0E8]">
       <PageBanner
         image="/images/expeditions/mustang-wide.jpg"
         imageAlt="Upper Mustang valley expedition memories"
@@ -87,7 +87,7 @@ export default function TravelMemoriesPage() {
         <Container>
           <Suspense
             fallback={
-              <div className="p-8 bg-white border border-[#E8E2D9] rounded-2xl text-sm text-[#525E58]">
+              <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
                 Loading expedition memories...
               </div>
             }
@@ -97,7 +97,7 @@ export default function TravelMemoriesPage() {
         </Container>
       </section>
 
-      <section className="bg-[#0E1C17] text-white py-9 sm:py-12 lg:py-14">
+      <section className="bg-[#0C1512] text-white py-9 sm:py-12 lg:py-14">
         <Container className="space-y-6 sm:space-y-8">
           <SectionHeading
             light
@@ -108,11 +108,11 @@ export default function TravelMemoriesPage() {
             fallback={
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {defaultTestimonials.map((t) => (
-                  <div key={t.id} className="bg-[#09130F]/75 border border-white/12 rounded-2xl p-6 space-y-4">
-                    <p className="font-editorial italic text-lg sm:text-xl text-[#FAF8F4]/90 leading-relaxed">
+                  <div key={t.id} className="bg-[#08100D]/75 border border-white/12 rounded-2xl p-6 space-y-4">
+                    <p className="font-editorial italic text-lg sm:text-xl text-[#F4F0E8]/90 leading-relaxed">
                       “{t.quote}”
                     </p>
-                    <p className="text-[11px] font-semibold tracking-wider uppercase text-[#E2A23B]">
+                    <p className="text-[11px] font-semibold tracking-wider uppercase text-[#D6A24C]">
                       — {t.name}
                     </p>
                   </div>

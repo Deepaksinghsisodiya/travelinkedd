@@ -54,7 +54,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
     <div className="pt-8 sm:pt-10 border-t border-white/15">
       {/* Mobile & Tablet Compact Photo Stage + Tappable Chapters */}
       <div className="lg:hidden space-y-4">
-        <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-[#09130F] shadow-xl">
+        <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-[#08100D] shadow-xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeImage}
@@ -73,9 +73,9 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
               />
             </motion.div>
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/90 via-[#09130F]/25 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/90 via-[#08100D]/25 to-transparent pointer-events-none" />
           <div className="absolute bottom-4 left-4 right-4 z-10">
-            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#E2A23B]">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#D6A24C]">
               {String(safeIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
             </p>
             <p className="font-display text-lg font-semibold text-white mt-0.5 leading-snug">
@@ -95,11 +95,11 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                 className={cn(
                   'text-left p-4 rounded-2xl border transition-all cursor-pointer space-y-1.5',
                   isActive
-                    ? 'bg-white/10 border-[#E2A23B]/65 text-white'
+                    ? 'bg-white/10 border-[#D6A24C]/65 text-white'
                     : 'bg-white/[0.03] border-white/12 text-white/80 hover:border-white/30'
                 )}
               >
-                <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#E2A23B]">
+                <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#D6A24C]">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h3 className="font-display text-base font-semibold text-white leading-snug">
@@ -138,14 +138,14 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                   <motion.span
                     layoutId="why-chapter-bar"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-[#D45526]"
+                    className="absolute left-0 top-4 bottom-4 w-1 rounded-full bg-[#BE5224]"
                   />
                 )}
                 <div className="flex items-baseline gap-4">
                   <span
                     className={cn(
                       'font-mono text-xs font-semibold tracking-[0.2em] shrink-0 transition-colors',
-                      isActive ? 'text-[#E2A23B]' : 'text-white/40'
+                      isActive ? 'text-[#D6A24C]' : 'text-white/40'
                     )}
                   >
                     {String(idx + 1).padStart(2, '0')}
@@ -175,7 +175,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
         </div>
 
         <div className="lg:col-span-6 lg:sticky lg:top-28">
-          <div className="relative aspect-[4/3.2] rounded-2xl overflow-hidden border border-white/15 bg-[#09130F] shadow-2xl">
+          <div className="relative aspect-[4/3.2] rounded-2xl overflow-hidden border border-white/15 bg-[#08100D] shadow-2xl">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeImage}
@@ -194,10 +194,10 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                 />
               </motion.div>
             </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09130F]/90 via-[#09130F]/22 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/90 via-[#08100D]/22 to-transparent pointer-events-none" />
             <div className="absolute bottom-6 left-6 right-6 z-10 flex items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-xs font-semibold tracking-[0.2em] text-[#E2A23B]">
+                <p className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
                   {String(safeIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                 </p>
                 <p className="font-display text-2xl font-semibold text-white mt-1 leading-snug">
@@ -210,7 +210,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                     key={item.title}
                     className={cn(
                       'h-1.5 rounded-full transition-all duration-300',
-                      idx === safeIdx ? 'w-7 bg-[#D45526]' : 'w-2 bg-white/35'
+                      idx === safeIdx ? 'w-7 bg-[#BE5224]' : 'w-2 bg-white/35'
                     )}
                   />
                 ))}
