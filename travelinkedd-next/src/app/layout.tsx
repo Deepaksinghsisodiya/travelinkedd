@@ -14,19 +14,78 @@ import { Footer } from '@/components/organisms/Footer';
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton';
 import { getLiveSiteConfig } from '@/lib/live-catalog';
 
-async function LiveNavbar() {
-  const siteData = await getLiveSiteConfig();
-  return <Navbar siteData={siteData} />;
-}
+import Image from 'next/image';
+import { Phone, Mail, MessageCircle } from 'lucide-react';
+import { formatWhatsAppUrl, isDynamicMediaUrl } from '@/lib/utils';
 
-async function LiveFooter() {
+async function LiveSiteShell({ children }: { children: React.ReactNode }) {
   const siteData = await getLiveSiteConfig();
-  return <Footer siteData={siteData} />;
-}
+  const { features, brand } = siteData;
 
-async function LiveWhatsApp() {
-  const siteData = await getLiveSiteConfig();
-  return <WhatsAppButton phone={siteData.brand.contact.whatsappIndia} />;
+  if (features.maintenanceMode) {
+    const waUrl = formatWhatsAppUrl(
+      brand.contact.whatsappIndia,
+      `Hi ${brand.name}, I visited your website during maintenance and need assistance.`
+    );
+    return (
+      <div className="min-h-screen bg-[#0C1512] text-[#F4F0E8] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full text-center space-y-6 bg-[#08100D]/80 border border-white/15 rounded-2xl p-8 sm:p-10 shadow-2xl">
+          <div className="relative h-10 w-44 mx-auto">
+            <Image
+              src={brand.logoUrl || '/images/logo/logo-travelinkedd.svg'}
+              alt={`${brand.name} Expeditions`}
+              fill
+              unoptimized={isDynamicMediaUrl(brand.logoUrl)}
+              className="object-contain brightness-0 invert"
+            />
+          </div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D6A24C]">
+            Scheduled Maintenance
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-white">
+            We&apos;ll Be Back Shortly
+          </h1>
+          <p className="text-sm text-white/80 leading-relaxed">{features.maintenanceMessage}</p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp Desk
+            </a>
+            <a
+              href={`tel:${brand.contact.phone}`}
+              className="min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 border border-white/25 hover:border-[#D6A24C] text-white px-5 py-2.5 text-xs font-semibold transition-colors"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#D6A24C]" />
+              {brand.contact.phone}
+            </a>
+          </div>
+          <p className="text-xs text-white/55 inline-flex items-center justify-center gap-1.5">
+            <Mail className="h-3.5 w-3.5" />
+            {brand.contact.email}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <SmoothScroll>
+      <CompareProvider enabled={features.enableCompareFeature}>
+        {features.enableIntroCurtain && <IntroCurtain />}
+        <CursorPill />
+        <ScrollProgress />
+        <Navbar siteData={siteData} />
+        <main className="flex-1">{children}</main>
+        <Footer siteData={siteData} />
+        {features.enableWhatsAppButton && <WhatsAppButton phone={brand.contact.whatsappIndia} />}
+      </CompareProvider>
+    </SmoothScroll>
+  );
 }
 
 const sora = Sora({
@@ -54,48 +113,68 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: 'Travelinkedd | Guided Nepal, Tibet & Himalaya Bike/4x4 Tours',
-    template: '%s | Travelinkedd Expeditions',
-  },
-  description: siteConfig.description,
-  openGraph: {
-    type: 'website',
-    locale: 'en_IN',
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: 'Travelinkedd | Guided Nepal, Tibet & Himalaya Bike/4x4 Tours',
-    description: siteConfig.description,
-    images: [{ url: '/images/hero/ladakh-hero.jpg', width: 1024, height: 683, alt: 'Travelinkedd Expeditions' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Travelinkedd | Guided Nepal, Tibet & Himalaya Bike/4x4 Tours',
-    description: siteConfig.description,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteData = await getLiveSiteConfig();
+  const brand = siteData.brand;
+  const defaultTitle = `${brand.name} | ${brand.tagline}`;
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${brand.name} Expeditions`,
+    },
+    description: brand.description,
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      url: siteConfig.url,
+      siteName: brand.name,
+      title: defaultTitle,
+      description: brand.description,
+      images: [
+        {
+          url: siteData.hero.slides[0]?.src || '/images/hero/ladakh-hero.jpg',
+          width: 1024,
+          height: 683,
+          alt: `${brand.name} Expeditions`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: defaultTitle,
+      description: brand.description,
+    },
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+async function LiveOrgSchema() {
+  const siteData = await getLiveSiteConfig();
+  const brand = siteData.brand;
   const orgSchema = {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
-    name: siteConfig.legalName,
-    alternateName: siteConfig.name,
+    name: brand.legalName,
+    alternateName: brand.name,
     url: siteConfig.url,
-    telephone: siteConfig.contact.phone,
-    email: siteConfig.contact.email,
+    telephone: brand.contact.phone,
+    email: brand.contact.email,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Flat No 97, LIG Flat Pkt 1, Phase 2 Sector 14, Dwarka, N.S.I.T. Dwarka',
-      addressLocality: 'South West Delhi',
-      postalCode: '110078',
+      streetAddress: brand.contact.address,
       addressCountry: 'IN',
     },
-    sameAs: [siteConfig.social.instagram, siteConfig.social.facebook, siteConfig.social.youtube],
+    sameAs: [brand.social.instagram, brand.social.facebook, brand.social.youtube, brand.social.linkedin].filter(Boolean),
   };
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+    />
+  );
+}
 
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
@@ -106,27 +185,24 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#F4F0E8] text-[#121A17] selection:bg-[#BE5224]/20 selection:text-[#121A17]"
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-        />
-        <SmoothScroll>
-          <CompareProvider>
-            <IntroCurtain />
-            <CursorPill />
-            <ScrollProgress />
-            <Suspense fallback={<Navbar />}>
-              <LiveNavbar />
-            </Suspense>
-            <main className="flex-1">{children}</main>
-            <Suspense fallback={<Footer />}>
-              <LiveFooter />
-            </Suspense>
-            <Suspense fallback={<WhatsAppButton />}>
-              <LiveWhatsApp />
-            </Suspense>
-          </CompareProvider>
-        </SmoothScroll>
+        <Suspense fallback={null}>
+          <LiveOrgSchema />
+        </Suspense>
+        <Suspense
+          fallback={
+            <SmoothScroll>
+              <CompareProvider>
+                <ScrollProgress />
+                <Navbar />
+                <main className="flex-1">{children}</main>
+                <Footer />
+                <WhatsAppButton />
+              </CompareProvider>
+            </SmoothScroll>
+          }
+        >
+          <LiveSiteShell>{children}</LiveSiteShell>
+        </Suspense>
         <Toaster position="bottom-right" richColors />
       </body>
     </html>

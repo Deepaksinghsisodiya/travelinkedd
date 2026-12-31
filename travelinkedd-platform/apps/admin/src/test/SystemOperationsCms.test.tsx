@@ -8,6 +8,8 @@ import authReducer from '@/redux/slices/authSlice';
 import uiReducer from '@/redux/slices/uiSlice';
 import { baseApi } from '@/redux/services/baseApi';
 import { SettingsPage } from '@/features/system/pages/SettingsPage';
+import { PlatformConfigPage } from '@/features/system/pages/PlatformConfigPage';
+import { CommandPalette } from '@/components/shared/CommandPalette';
 import { ReportsPage } from '@/features/system/pages/ReportsPage';
 import { MediaLibraryPage } from '@/features/cms/pages/MediaLibraryPage';
 import { AuditLogsPage } from '@/features/system/pages/AuditLogsPage';
@@ -70,7 +72,7 @@ describe('Phase 7-9 CMS, Operations, Reports & Settings', () => {
     expect(screen.getByRole('heading', { name: /Customer CSV Import/i })).toBeInTheDocument();
   });
 
-  it('renders all 6 System Settings section tabs', () => {
+  it('renders all System Settings section tabs including Payment Methods & Email Control Center', () => {
     const store = makeStore(['settings.manage']);
     render(
       <Provider store={store}>
@@ -79,7 +81,16 @@ describe('Phase 7-9 CMS, Operations, Reports & Settings', () => {
         </MemoryRouter>
       </Provider>
     );
-    for (const sec of ['General', 'Business', 'Financial', 'Communication', 'Storage', 'Security']) {
+    for (const sec of [
+      'General',
+      'Payment Methods',
+      'Email & Notifications',
+      'Business',
+      'Financial',
+      'Communication',
+      'Storage',
+      'Security',
+    ]) {
       expect(screen.getByRole('button', { name: sec })).toBeInTheDocument();
     }
   });
@@ -139,7 +150,7 @@ describe('Phase 7-9 CMS, Operations, Reports & Settings', () => {
     expect(screen.getByRole('button', { name: 'Newsletter Subscribers' })).toBeInTheDocument();
   });
 
-  it('renders Website Studio & Live Customizer with all 5 configuration tabs', async () => {
+  it('renders Website Studio & Live Customizer with all 6 configuration tabs', async () => {
     const store = makeStore(['cms.publish', 'settings.manage']);
     render(
       <Provider store={store}>
@@ -155,8 +166,45 @@ describe('Phase 7-9 CMS, Operations, Reports & Settings', () => {
       'Navbar & Mega-Menu',
       'About, Founder & Legal',
       'Photography & Glimpses',
+      'Sections & Toggles',
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
+  });
+
+  it('renders dedicated Platform Setup & Configuration page with all 5 tabs', async () => {
+    const store = makeStore(['settings.manage']);
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <PlatformConfigPage />
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(await screen.findByRole('heading', { name: 'Platform Setup & Configuration' })).toBeInTheDocument();
+    for (const label of [
+      'Overview & Quick Switches',
+      'Brand & Contact',
+      'Website UI (ON/OFF)',
+      'Payment Methods',
+      'Email Service',
+    ]) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+    }
+  });
+
+  it('renders CommandPalette quick actions and search input when open', () => {
+    const store = makeStore(['settings.manage', 'bookings.create', 'cms.publish']);
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <CommandPalette open onClose={() => {}} />
+        </MemoryRouter>
+      </Provider>
+    );
+    expect(screen.getByRole('dialog', { name: 'Command Palette' })).toBeInTheDocument();
+    expect(screen.getByText('New Manual Booking')).toBeInTheDocument();
+    expect(screen.getByText('Configure Payment Methods')).toBeInTheDocument();
+    expect(screen.getByText('Configure Email Service & Alerts')).toBeInTheDocument();
   });
 });

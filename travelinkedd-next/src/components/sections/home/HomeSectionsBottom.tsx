@@ -80,6 +80,7 @@ export function HomeSectionsBottom({
   return (
     <>
       {/* Meet Arpan Dasgupta + Animated 01-04 Expedition Standards */}
+      {site.features.showFounderAndStandards && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0C1512] bg-topo-dark text-[#F4F0E8] overflow-hidden">
         <Container className="space-y-8 sm:space-y-10 lg:space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
@@ -163,8 +164,10 @@ export function HomeSectionsBottom({
           <WhyTravelinkeddShowcase items={whyItems} />
         </Container>
       </section>
+      )}
 
       {/* Travel Memories Scroll-Driven Horizontal Filmstrip */}
+      {site.features.showTravelMemories && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] overflow-hidden">
         <Container>
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0] mb-6 sm:mb-8">
@@ -201,6 +204,7 @@ export function HomeSectionsBottom({
           />
         </Container>
       </section>
+      )}
 
       {/* Animated Lightbox */}
       <AnimatePresence>
@@ -290,6 +294,7 @@ export function HomeSectionsBottom({
       </AnimatePresence>
 
       {/* Full-Bleed Animated Testimonials Spotlight */}
+      {site.features.showTestimonials && (
       <section
         className="relative py-9 sm:py-12 lg:py-16 bg-[#08100D] text-white overflow-hidden"
         onMouseEnter={() => setTestimonialsPaused(true)}
@@ -404,8 +409,10 @@ export function HomeSectionsBottom({
           </div>
         </Container>
       </section>
+      )}
 
       {/* Our International Associates — Refined Global Concierge Directory */}
+      {site.features.showAssociates && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
@@ -476,8 +483,10 @@ export function HomeSectionsBottom({
           </div>
         </Container>
       </section>
+      )}
 
       {/* Closing Pre-Footer Conversion Band */}
+      {site.features.showClosingCta && (
       <section className="relative py-9 sm:py-12 lg:py-16 bg-[#0C1512] text-white overflow-hidden">
         <ParallaxImage
           src={site.hero.slides[0]?.src || '/images/hero/ladakh-hero.jpg'}
@@ -492,28 +501,29 @@ export function HomeSectionsBottom({
         <Container className="relative z-10 text-center max-w-3xl mx-auto">
           <Reveal className="space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
-              Begin Your Journey
+              {site.closingCta.eyebrow}
             </span>
             <TextReveal
               as="h2"
-              text="Your Next Great Expedition Starts Here."
+              text={site.closingCta.title}
               className="font-display text-2xl min-[375px]:text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] sm:leading-[1.08] text-white"
             />
             <p className="text-sm sm:text-base text-white/80 max-w-xl mx-auto leading-relaxed">
-              Join our small-group motorcycle and 4WD self-drive convoys or let our expedition desk design a private departure tailored to your dates.
+              {site.closingCta.description}
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 pt-2">
-              <Button href="/expeditions" variant="primary" size="lg" className="group w-full sm:w-auto">
-                Explore Expeditions
+              <Button href={site.closingCta.primaryHref} variant="primary" size="lg" className="group w-full sm:w-auto">
+                {site.closingCta.primaryLabel}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
-              <Button href="/contact" variant="light" size="lg" className="w-full sm:w-auto">
-                Plan Your Journey
+              <Button href={site.closingCta.secondaryHref} variant="light" size="lg" className="w-full sm:w-auto">
+                {site.closingCta.secondaryLabel}
               </Button>
             </div>
           </Reveal>
         </Container>
       </section>
+      )}
     </>
   );
 }

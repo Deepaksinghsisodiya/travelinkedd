@@ -19,10 +19,12 @@ export function HeroSection({
   heroData,
   youtubeVideoId,
   expeditions,
+  showQuickFinder = true,
 }: {
   heroData?: HeroSectionData;
   youtubeVideoId?: string;
   expeditions?: Expedition[];
+  showQuickFinder?: boolean;
 }) {
   const defaults = getDefaultSiteConfig();
   const resolved = heroData ?? defaults.hero;
@@ -45,8 +47,8 @@ export function HeroSection({
     offset: ['start start', 'end start'],
   });
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.35]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '5%']);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.95], [1, 0.85]);
 
   useEffect(() => {
     if (filmOpen || showAmbientVideo) return;
@@ -93,7 +95,7 @@ export function HeroSection({
       {/* Taller Full-Viewport Cinematic Stage with Docked Glass Finder */}
       <div
         ref={stageRef}
-        className="relative min-h-[80svh] sm:min-h-[86svh] lg:min-h-[92svh] flex flex-col justify-end pt-24 sm:pt-28 md:pt-32 pb-6 sm:pb-8 lg:pb-10 overflow-hidden"
+        className="relative min-h-[78svh] sm:min-h-[86svh] lg:min-h-[92svh] flex flex-col justify-end pt-20 sm:pt-28 md:pt-32 pb-5 sm:pb-8 lg:pb-10 overflow-hidden"
       >
         <motion.div style={{ y: bgY }} className="absolute inset-0 will-change-transform">
           {showAmbientVideo ? (
@@ -140,12 +142,12 @@ export function HeroSection({
         <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/95 via-[#08100D]/32 to-black/18 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#08100D]/72 via-[#08100D]/22 to-transparent pointer-events-none" />
 
-        <motion.div
-          style={{ y: contentY, opacity: contentOpacity }}
-          className="relative z-10 will-change-transform"
-        >
-          <Container className="space-y-6 sm:space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-12">
+        <div className="relative z-10">
+          <Container className="space-y-5 sm:space-y-8">
+            <motion.div
+              style={{ y: contentY, opacity: contentOpacity }}
+              className="will-change-transform flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 lg:gap-12"
+            >
               <div className="max-w-3xl">
                 <motion.p
                   initial={{ opacity: 0, y: 12 }}
@@ -177,13 +179,21 @@ export function HeroSection({
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+                  className="mt-5 sm:mt-8 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
                 >
-                  <Button href={resolved.primaryCtaHref} variant="primary" size="lg" className="group w-full sm:w-auto">
+                  <Button href={resolved.primaryCtaHref} variant="primary" size="lg" className="group col-span-2 sm:w-auto">
                     {resolved.primaryCtaLabel}
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </Button>
-                  <Button href={resolved.secondaryCtaHref} variant="light" size="lg" className="w-full sm:w-auto">
+                  <Button
+                    href={resolved.secondaryCtaHref}
+                    variant="light"
+                    size="lg"
+                    className={cn(
+                      'sm:w-auto px-3 sm:px-6 text-[11px] sm:text-xs',
+                      videoId ? 'col-span-1' : 'col-span-2'
+                    )}
+                  >
                     {resolved.secondaryCtaLabel}
                   </Button>
                   {videoId && (
@@ -191,7 +201,7 @@ export function HeroSection({
                       type="button"
                       onClick={() => setFilmOpen(true)}
                       data-cursor="PLAY FILM"
-                      className="inline-flex items-center justify-center gap-2.5 rounded-full min-h-[48px] px-5 py-2.5 border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/18 hover:border-[#D6A24C] text-white text-xs font-semibold uppercase tracking-[0.13em] transition-all cursor-pointer w-full sm:w-auto"
+                      className="col-span-1 inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-full min-h-[48px] px-3 sm:px-5 py-2.5 border border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/18 hover:border-[#D6A24C] text-white text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] transition-all cursor-pointer sm:w-auto whitespace-nowrap"
                     >
                       <span className="h-6 w-6 rounded-full bg-[#BE5224] flex items-center justify-center shrink-0">
                         <Play className="h-3 w-3 ml-0.5 text-white" />
@@ -269,7 +279,7 @@ export function HeroSection({
                         type="button"
                         onClick={prevSlide}
                         aria-label="Previous hero slide"
-                        className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -277,7 +287,7 @@ export function HeroSection({
                         type="button"
                         onClick={nextSlide}
                         aria-label="Next hero slide"
-                        className="h-9 w-9 sm:h-10 sm:w-10 rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] rounded-md border border-white/25 bg-white/10 backdrop-blur-xs hover:bg-[#BE5224] hover:border-[#BE5224] text-white flex items-center justify-center transition-all cursor-pointer"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -295,18 +305,20 @@ export function HeroSection({
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Translucent Glass Quick Expedition Finder Dock */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <QuickExpeditionFinder expeditions={resolvedExpeditions} variant="hero-dock" />
             </motion.div>
+
+            {/* Translucent Glass Quick Expedition Finder Dock — Outside Scroll Fade */}
+            {showQuickFinder && (
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <QuickExpeditionFinder expeditions={resolvedExpeditions} variant="hero-dock" />
+              </motion.div>
+            )}
           </Container>
-        </motion.div>
+        </div>
       </div>
 
       {/* Expedition Film Modal */}

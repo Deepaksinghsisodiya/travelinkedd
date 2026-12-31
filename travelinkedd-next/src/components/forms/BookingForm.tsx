@@ -63,10 +63,14 @@ export function BookingForm({
   defaultSlug,
   defaultDepartureId,
   defaultDate,
+  enableWhatsAppHandoff = true,
+  seatHoldMinutes = 30,
 }: {
   defaultSlug?: string;
   defaultDepartureId?: string;
   defaultDate?: string;
+  enableWhatsAppHandoff?: boolean;
+  seatHoldMinutes?: number;
 }) {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -241,7 +245,7 @@ export function BookingForm({
           </svg>
         </div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
-          {isSeatHold ? 'Provisional Seat Hold • 30 Minutes' : 'Custom Request Logged'} • Ref: {submission.reference}
+          {isSeatHold ? `Provisional Seat Hold • ${seatHoldMinutes} Minutes` : 'Custom Request Logged'} • Ref: {submission.reference}
         </p>
         <h2 className="font-display text-3xl sm:text-4xl font-semibold">
           {isSeatHold ? 'Seats Temporarily Reserved' : 'Booking Request Received'}
@@ -250,15 +254,17 @@ export function BookingForm({
           Thank you, <span className="font-semibold text-white">{values.fullName}</span>. {submission.message}
         </p>
         <div className="flex flex-wrap gap-3 sm:gap-4 pt-2">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] bg-[#BE5224] hover:bg-[#9E421B] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Fast-Track on WhatsApp
-          </a>
+          {enableWhatsAppHandoff && (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full min-h-[44px] bg-[#BE5224] hover:bg-[#9E421B] text-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Fast-Track on WhatsApp
+            </a>
+          )}
           <Button variant="light" onClick={() => { setSubmission(null); setDirection(-1); setStep(0); }} className="w-full sm:w-auto">
             Submit Another Request
           </Button>

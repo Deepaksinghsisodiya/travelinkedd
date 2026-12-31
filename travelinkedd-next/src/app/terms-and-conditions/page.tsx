@@ -5,10 +5,17 @@ import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
 import { sanitizeCmsHtml } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'Terms & Conditions',
-  description: 'Terms and Conditions for Travelinkedd Odysseys LLP guided motorcycle and 4WD expeditions.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSiteConfig();
+  const cmsPage = site.pages['terms-and-conditions'];
+  return {
+    title: cmsPage?.seoTitle || cmsPage?.title || 'Terms & Conditions',
+    description:
+      cmsPage?.seoDescription ||
+      cmsPage?.summary ||
+      `Terms and Conditions for ${site.brand.legalName} guided motorcycle and 4WD expeditions.`,
+  };
+}
 
 async function LiveTermsContent() {
   const site = await getLiveSiteConfig();

@@ -14,6 +14,8 @@ interface StickyBookingCardProps {
   liveDepartures?: LiveDepartureSlot[];
   whatsappIndia: string;
   brandName: string;
+  showPricesPublicly?: boolean;
+  depositPercentage?: number;
 }
 
 function formatUtcRange(startIso: string, endIso: string): string {
@@ -50,6 +52,8 @@ export function StickyBookingCard({
   liveDepartures,
   whatsappIndia,
   brandName,
+  showPricesPublicly = true,
+  depositPercentage = 30,
 }: StickyBookingCardProps) {
   const hasLive = Boolean(liveDepartures && liveDepartures.length > 0);
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -59,9 +63,10 @@ export function StickyBookingCard({
     ? formatUtcRange(selectedLive.startDateUtc, selectedLive.endDateUtc)
     : departureDates[selectedIdx] || 'On Request';
 
-  const selectedPriceDisplay = selectedLive
-    ? formatLivePrice(selectedLive.basePriceOverride, selectedLive.currency)
-    : null;
+  const selectedPriceDisplay =
+    showPricesPublicly && selectedLive
+      ? formatLivePrice(selectedLive.basePriceOverride, selectedLive.currency)
+      : null;
 
   const isSelectedSoldOut = Boolean(selectedLive && selectedLive.availableSeats <= 0);
 
@@ -84,7 +89,11 @@ export function StickyBookingCard({
             Expedition Reservation
           </p>
           <h2 className="font-display text-2xl font-semibold mt-1">
-            {selectedPriceDisplay ? `From ${selectedPriceDisplay}` : priceNote}
+            {!showPricesPublicly
+              ? 'Enquire for Confirmed Pricing'
+              : selectedPriceDisplay
+                ? `From ${selectedPriceDisplay}`
+                : priceNote}
           </h2>
           <p className="text-xs text-white/75 mt-2 leading-relaxed">
             {selectedPriceDisplay
@@ -134,7 +143,7 @@ export function StickyBookingCard({
                     </div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-white/75">
                       <span>{rangeLabel}</span>
-                      {depPrice && <span className="font-semibold text-white">{depPrice}</span>}
+                      {showPricesPublicly && depPrice && <span className="font-semibold text-white">{depPrice}</span>}
                     </div>
                   </button>
                 );
@@ -186,7 +195,7 @@ export function StickyBookingCard({
         </div>
 
         <p className="text-[11px] text-white/65 leading-relaxed">
-          30% deposit reserves your slot; 100% advance required prior to departure via bank transfer or check.
+          {depositPercentage}% deposit reserves your slot; 100% advance required prior to departure via accepted payment modes.
         </p>
       </div>
     </aside>

@@ -5,10 +5,17 @@ import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
 import { sanitizeCmsHtml } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'Disclaimer',
-  description: 'Disclaimer and Terms of Use for Travelinkedd Expeditions.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSiteConfig();
+  const cmsPage = site.pages['disclaimer'];
+  return {
+    title: cmsPage?.seoTitle || cmsPage?.title || 'Disclaimer',
+    description:
+      cmsPage?.seoDescription ||
+      cmsPage?.summary ||
+      `Disclaimer and Terms of Use for ${site.brand.name} Expeditions.`,
+  };
+}
 
 async function LiveDisclaimerContent() {
   const site = await getLiveSiteConfig();

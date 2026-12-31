@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 
 interface Crumb {
@@ -22,7 +23,12 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   badge,
   actions,
 }) => (
-  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 border-b border-line mb-5">
+  <motion.div
+    initial={{ opacity: 0, y: 8 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-4 border-b border-line/80 mb-5"
+  >
     <div className="min-w-0">
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-muted mb-1">
@@ -34,18 +40,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                   {b.label}
                 </Link>
               ) : (
-                <span className="text-ink font-medium">{b.label}</span>
+                <span className="text-primary font-semibold">{b.label}</span>
               )}
             </React.Fragment>
           ))}
         </nav>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-lg sm:text-xl font-semibold text-ink tracking-tight">{title}</h1>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h1 className="text-xl sm:text-2xl font-display font-semibold text-ink tracking-tight">{title}</h1>
         {badge}
       </div>
-      {subtitle && <p className="text-xs sm:text-sm text-muted mt-0.5 max-w-2xl">{subtitle}</p>}
+      {subtitle && <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl leading-relaxed">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
-  </div>
+  </motion.div>
 );

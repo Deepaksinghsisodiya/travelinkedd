@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
 interface StandardItem {
   title: string;
   desc: string;
+  image?: string;
 }
 
 const CHAPTER_IMAGES = [
@@ -23,7 +24,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
 
   const safeIdx = items.length > 0 ? activeIdx % items.length : 0;
   const activeItem = items[safeIdx];
-  const activeImage = CHAPTER_IMAGES[safeIdx % CHAPTER_IMAGES.length];
+  const activeImage = activeItem?.image || CHAPTER_IMAGES[safeIdx % CHAPTER_IMAGES.length];
 
   useEffect(() => {
     if (typeof window === 'undefined' || window.innerWidth < 1024 || items.length === 0) return;
@@ -68,6 +69,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                 src={activeImage}
                 alt={activeItem.title}
                 fill
+                unoptimized={isDynamicMediaUrl(activeImage)}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -189,6 +191,7 @@ export function WhyTravelinkeddShowcase({ items }: { items: StandardItem[] }) {
                   src={activeImage}
                   alt={activeItem.title}
                   fill
+                  unoptimized={isDynamicMediaUrl(activeImage)}
                   sizes="48vw"
                   className="object-cover"
                 />

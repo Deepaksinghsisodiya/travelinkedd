@@ -5,10 +5,17 @@ import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
 import { sanitizeCmsHtml } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description: 'Privacy Policy and Data Protection practices for Travelinkedd Odysseys LLP.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSiteConfig();
+  const cmsPage = site.pages['privacy-policy'];
+  return {
+    title: cmsPage?.seoTitle || cmsPage?.title || 'Privacy Policy',
+    description:
+      cmsPage?.seoDescription ||
+      cmsPage?.summary ||
+      `Privacy Policy and Data Protection practices for ${site.brand.legalName}.`,
+  };
+}
 
 async function LivePrivacyContent() {
   const site = await getLiveSiteConfig();

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, Compass, Copy, Edit2, ExternalLink, History, Image as ImageIcon, ListChecks, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarClock, Compass, Copy, Edit2, ExternalLink, History, Image as ImageIcon, ListChecks, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -61,11 +62,13 @@ const slugify = (v: string) =>
     .replace(/^-|-$/g, '');
 
 export const ExpeditionsPage: React.FC = () => {
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [destinationFilter, setDestinationFilter] = useState('');
   const [expModalOpen, setExpModalOpen] = useState(false);
+  const [formTab, setFormTab] = useState<'overview' | 'route' | 'details' | 'media'>('overview');
   const [editingExp, setEditingExp] = useState<ExpeditionDto | null>(null);
   const [deletingExp, setDeletingExp] = useState<ExpeditionDto | null>(null);
   const [itineraryExp, setItineraryExp] = useState<ExpeditionDto | null>(null);
@@ -200,6 +203,14 @@ export const ExpeditionsPage: React.FC = () => {
             <ATMButton
               variant="outline"
               size="sm"
+              title="Manage Departures & Live Seats"
+              onClick={() => navigate(`/departures?expeditionId=${row.original.id}`)}
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+            </ATMButton>
+            <ATMButton
+              variant="outline"
+              size="sm"
               title="Day-wise Itinerary"
               onClick={() => {
                 setItineraryExp(row.original);
@@ -223,6 +234,7 @@ export const ExpeditionsPage: React.FC = () => {
                 title="Edit"
                 onClick={() => {
                   setEditingExp(row.original);
+                  setFormTab('overview');
                   setExpModalOpen(true);
                 }}
               >
@@ -271,7 +283,7 @@ export const ExpeditionsPage: React.FC = () => {
         ),
       },
     ],
-    [duplicateExp, setStatus]
+    [duplicateExp, navigate, setStatus]
   );
 
   return (
@@ -285,6 +297,7 @@ export const ExpeditionsPage: React.FC = () => {
               leftIcon={<Plus className="h-4 w-4" />}
               onClick={() => {
                 setEditingExp(null);
+                setFormTab('overview');
                 setExpModalOpen(true);
               }}
             >
@@ -413,205 +426,248 @@ export const ExpeditionsPage: React.FC = () => {
           }}
         >
           {({ values, errors, touched, handleChange, handleBlur, setFieldValue, isSubmitting }) => (
-            <Form className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextField
-                  label="Expedition Name"
-                  name="name"
-                  requiredMark
-                  value={values.name}
-                  onChange={(e) => {
-                    handleChange(e);
-                    if (!editingExp) setFieldValue('slug', slugify(e.target.value));
-                  }}
-                  onBlur={handleBlur}
-                  error={errors.name}
-                  touched={touched.name}
-                />
-                <ATMTextField
-                  label="Slug"
-                  name="slug"
-                  requiredMark
-                  value={values.slug}
-                  onChange={handleChange}
-                  error={errors.slug}
-                  touched={touched.slug}
-                />
-                <ATMSelectField
-                  label="Category"
-                  name="categoryId"
-                  requiredMark
-                  value={values.categoryId}
-                  onChange={handleChange}
-                  options={categories.map((c) => ({ value: c.id, label: c.name }))}
-                />
-                <ATMSelectField
-                  label="Destination"
-                  name="destinationId"
-                  requiredMark
-                  value={values.destinationId}
-                  onChange={handleChange}
-                  options={destinations.map((d) => ({ value: d.id, label: `${d.name} (${d.country})` }))}
-                />
-                <ATMTextField
-                  label="Duration Days"
-                  name="durationDays"
-                  type="number"
-                  value={String(values.durationDays)}
-                  onChange={(e) => setFieldValue('durationDays', Number(e.target.value))}
-                />
-                <ATMTextField
-                  label="Duration Nights"
-                  name="durationNights"
-                  type="number"
-                  value={String(values.durationNights)}
-                  onChange={(e) => setFieldValue('durationNights', Number(e.target.value))}
-                />
-                <ATMTextField
-                  label="Distance (km)"
-                  name="distanceKm"
-                  type="number"
-                  value={values.distanceKm ? String(values.distanceKm) : ''}
-                  onChange={(e) => setFieldValue('distanceKm', e.target.value ? Number(e.target.value) : null)}
-                />
-                <ATMSelectField
-                  label="Difficulty"
-                  name="difficulty"
-                  value={String(values.difficulty)}
-                  onChange={(e) => setFieldValue('difficulty', Number(e.target.value))}
-                  options={Object.entries(DIFFICULTY_LABELS).map(([k, v]) => ({ value: k, label: v }))}
-                />
-                <ATMTextField label="Starting Location" name="startingLocation" value={values.startingLocation} onChange={handleChange} />
-                <ATMTextField label="Ending Location" name="endingLocation" value={values.endingLocation} onChange={handleChange} />
-                <ATMTextField label="Min Participants" name="minParticipants" type="number" value={String(values.minParticipants)} onChange={(e) => setFieldValue('minParticipants', Number(e.target.value))} />
-                <ATMTextField label="Max Participants" name="maxParticipants" type="number" value={String(values.maxParticipants)} onChange={(e) => setFieldValue('maxParticipants', Number(e.target.value))} error={errors.maxParticipants} touched={touched.maxParticipants} />
-                <ATMTextField label="Currency (ISO 3)" name="currency" value={values.currency} onChange={handleChange} />
-                <ATMSelectField
-                  label="Status"
-                  name="status"
-                  value={String(values.status)}
-                  onChange={(e) => setFieldValue('status', Number(e.target.value))}
-                  options={Object.entries(PUBLICATION_STATUS_LABELS).map(([k, v]) => ({ value: k, label: v }))}
-                />
+            <Form className="space-y-4">
+              {/* 4-Tab Clean Editor Switcher */}
+              <div className="flex flex-wrap gap-1 bg-ivory/80 border border-line rounded-lg p-1">
+                {[
+                  { id: 'overview' as const, label: '1. Overview & Pricing' },
+                  { id: 'route' as const, label: '2. Route & Terrain' },
+                  { id: 'details' as const, label: '3. Highlights & Copy' },
+                  { id: 'media' as const, label: '4. Media & SEO' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setFormTab(t.id)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      formTab === t.id
+                        ? 'bg-primary text-white shadow-2xs'
+                        : 'text-muted hover:text-ink hover:bg-surface'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="p-3 rounded-xl border border-line bg-ivory/40 flex flex-wrap items-center justify-between gap-4">
-                <ATMCheckbox
-                  name="isPriceOnRequest"
-                  label="Price On Request (Enquire Now)"
-                  description="Check when public price is pending business confirmation."
-                  checked={values.isPriceOnRequest}
-                  onChange={(e) => setFieldValue('isPriceOnRequest', e.target.checked)}
-                />
-                {!values.isPriceOnRequest && (
-                  <div className="w-48">
+              <div className="max-h-[58vh] overflow-y-auto pr-1 space-y-4">
+                {formTab === 'overview' && (
+                  <>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <ATMTextField
+                        label="Expedition Name"
+                        name="name"
+                        requiredMark
+                        value={values.name}
+                        onChange={(e) => {
+                          handleChange(e);
+                          if (!editingExp) setFieldValue('slug', slugify(e.target.value));
+                        }}
+                        onBlur={handleBlur}
+                        error={errors.name}
+                        touched={touched.name}
+                      />
+                      <ATMTextField
+                        label="Slug"
+                        name="slug"
+                        requiredMark
+                        value={values.slug}
+                        onChange={handleChange}
+                        error={errors.slug}
+                        touched={touched.slug}
+                      />
+                      <ATMSelectField
+                        label="Category"
+                        name="categoryId"
+                        requiredMark
+                        value={values.categoryId}
+                        onChange={handleChange}
+                        options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                      />
+                      <ATMSelectField
+                        label="Destination"
+                        name="destinationId"
+                        requiredMark
+                        value={values.destinationId}
+                        onChange={handleChange}
+                        options={destinations.map((d) => ({ value: d.id, label: `${d.name} (${d.country})` }))}
+                      />
+                      <ATMTextField
+                        label="Duration Days"
+                        name="durationDays"
+                        type="number"
+                        value={String(values.durationDays)}
+                        onChange={(e) => setFieldValue('durationDays', Number(e.target.value))}
+                      />
+                      <ATMTextField
+                        label="Duration Nights"
+                        name="durationNights"
+                        type="number"
+                        value={String(values.durationNights)}
+                        onChange={(e) => setFieldValue('durationNights', Number(e.target.value))}
+                      />
+                      <ATMTextField label="Min Participants" name="minParticipants" type="number" value={String(values.minParticipants)} onChange={(e) => setFieldValue('minParticipants', Number(e.target.value))} />
+                      <ATMTextField label="Max Participants" name="maxParticipants" type="number" value={String(values.maxParticipants)} onChange={(e) => setFieldValue('maxParticipants', Number(e.target.value))} error={errors.maxParticipants} touched={touched.maxParticipants} />
+                      <ATMTextField label="Currency (ISO 3)" name="currency" value={values.currency} onChange={handleChange} />
+                      <ATMSelectField
+                        label="Status"
+                        name="status"
+                        value={String(values.status)}
+                        onChange={(e) => setFieldValue('status', Number(e.target.value))}
+                        options={Object.entries(PUBLICATION_STATUS_LABELS).map(([k, v]) => ({ value: k, label: v }))}
+                      />
+                    </div>
+
+                    <div className="p-3 rounded-lg border border-line bg-ivory/40 flex flex-wrap items-center justify-between gap-4">
+                      <ATMCheckbox
+                        name="isPriceOnRequest"
+                        label="Price On Request (Enquire Now)"
+                        description="Check when public price is pending business confirmation."
+                        checked={values.isPriceOnRequest}
+                        onChange={(e) => setFieldValue('isPriceOnRequest', e.target.checked)}
+                      />
+                      {!values.isPriceOnRequest && (
+                        <div className="w-48">
+                          <ATMTextField
+                            label="Base Price"
+                            name="basePrice"
+                            type="number"
+                            value={values.basePrice ? String(values.basePrice) : ''}
+                            onChange={(e) => setFieldValue('basePrice', e.target.value ? Number(e.target.value) : null)}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-3 rounded-lg border border-line bg-ivory/40 space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                        Website Filter Tags (Show tour in multiple Website category tabs)
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {['Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'].map((tag) => {
+                          const active = values.categoryTags.includes(tag);
+                          return (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() =>
+                                setFieldValue(
+                                  'categoryTags',
+                                  active ? values.categoryTags.filter((t) => t !== tag) : [...values.categoryTags, tag]
+                                )
+                              }
+                              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-primary text-white border-primary'
+                                  : 'bg-surface border-line text-muted hover:text-ink'
+                              }`}
+                            >
+                              {tag}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {formTab === 'route' && (
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <ATMTextField
-                      label="Base Price"
-                      name="basePrice"
+                      label="Distance (km)"
+                      name="distanceKm"
                       type="number"
-                      value={values.basePrice ? String(values.basePrice) : ''}
-                      onChange={(e) => setFieldValue('basePrice', e.target.value ? Number(e.target.value) : null)}
+                      value={values.distanceKm ? String(values.distanceKm) : ''}
+                      onChange={(e) => setFieldValue('distanceKm', e.target.value ? Number(e.target.value) : null)}
                     />
+                    <ATMSelectField
+                      label="Difficulty"
+                      name="difficulty"
+                      value={String(values.difficulty)}
+                      onChange={(e) => setFieldValue('difficulty', Number(e.target.value))}
+                      options={Object.entries(DIFFICULTY_LABELS).map(([k, v]) => ({ value: k, label: v }))}
+                    />
+                    <ATMTextField label="Starting Location" name="startingLocation" value={values.startingLocation} onChange={handleChange} />
+                    <ATMTextField label="Ending Location" name="endingLocation" value={values.endingLocation} onChange={handleChange} />
+                    <ATMTextField label="Best Season" name="bestSeason" value={values.bestSeason} onChange={handleChange} placeholder="e.g. May to October" />
+                    <ATMTextField label="Max Altitude" name="maxAltitude" value={values.maxAltitude} onChange={handleChange} placeholder="e.g. 5,359m (Khardung La)" />
+                    <ATMTextField label="Terrain Profile" name="terrain" value={values.terrain} onChange={handleChange} placeholder="e.g. High-altitude Himalayan passes & gravel" />
+                    <ATMTextField label="Weather Info" name="weather" value={values.weather} onChange={handleChange} placeholder="e.g. Max 21°C / Min 10°C" />
+                    <ATMTextField label="Meals Info" name="mealsInfo" value={values.mealsInfo} onChange={handleChange} placeholder="e.g. All meals included as per itinerary" />
+                    <ATMTextField label="Accommodation Info" name="accommodationInfo" value={values.accommodationInfo} onChange={handleChange} />
+                    <div className="sm:col-span-2">
+                      <ATMTextField label="Transportation / Backup Info" name="transportationInfo" value={values.transportationInfo} onChange={handleChange} />
+                    </div>
+                  </div>
+                )}
+
+                {formTab === 'details' && (
+                  <div className="space-y-4">
+                    <ATMTextarea label="Short Description" name="shortDescription" rows={2} value={values.shortDescription} onChange={handleChange} />
+                    <ATMTextarea label="Detailed Overview" name="detailedDescription" rows={3} value={values.detailedDescription} onChange={handleChange} />
+                    <ATMTextarea label="Highlights (one per line)" name="highlightsText" rows={4} value={values.highlightsText} onChange={handleChange} />
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <ATMTextarea label="Inclusions (one per line)" name="inclusionsText" rows={4} value={values.inclusionsText} onChange={handleChange} />
+                      <ATMTextarea label="Exclusions (one per line)" name="exclusionsText" rows={4} value={values.exclusionsText} onChange={handleChange} />
+                    </div>
+                  </div>
+                )}
+
+                {formTab === 'media' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-end gap-3">
+                      <div className="flex-1 min-w-[200px]">
+                        <ATMTextField label="Hero Image URL" name="heroImageUrl" value={values.heroImageUrl} onChange={handleChange} placeholder="/images/expeditions/..." />
+                      </div>
+                      <ATMButton
+                        type="button"
+                        variant="outline"
+                        leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                        onClick={() => setPickerCb(() => (url: string) => setFieldValue('heroImageUrl', url))}
+                      >
+                        Pick Image
+                      </ATMButton>
+                      {values.heroImageUrl && (
+                        <img
+                          src={resolvePublicAssetPreviewUrl(values.heroImageUrl)}
+                          alt={values.name || 'Preview'}
+                          className="h-10 w-16 rounded-md object-cover border border-line shrink-0"
+                        />
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium text-ink">Gallery Image Paths (one per line)</span>
+                        <ATMButton
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
+                          onClick={() =>
+                            setPickerCb(() => (url: string) =>
+                              setFieldValue(
+                                'galleryText',
+                                values.galleryText ? `${values.galleryText}\n${url}` : url
+                              )
+                            )
+                          }
+                        >
+                          + Append Image
+                        </ATMButton>
+                      </div>
+                      <ATMTextarea name="galleryText" rows={5} value={values.galleryText} onChange={handleChange} />
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-line">
+                      <ATMTextField label="SEO Title" name="seoTitle" value={values.seoTitle} onChange={handleChange} />
+                      <ATMTextField label="SEO Description" name="seoDescription" value={values.seoDescription} onChange={handleChange} />
+                    </div>
                   </div>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl border border-line bg-ivory/40 space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  Website Filter Tags (Show tour in multiple Website category tabs)
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {['Motorcycle', '4WD / AWD', 'Guided', 'Private', 'Curated'].map((tag) => {
-                    const active = values.categoryTags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() =>
-                          setFieldValue(
-                            'categoryTags',
-                            active ? values.categoryTags.filter((t) => t !== tag) : [...values.categoryTags, tag]
-                          )
-                        }
-                        className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                          active
-                            ? 'bg-primary text-white border-primary'
-                            : 'bg-surface border-line text-muted hover:text-ink'
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextField label="Best Season" name="bestSeason" value={values.bestSeason} onChange={handleChange} placeholder="e.g. May to October" />
-                <div className="flex items-end gap-2">
-                  <div className="flex-1">
-                    <ATMTextField label="Hero Image URL" name="heroImageUrl" value={values.heroImageUrl} onChange={handleChange} placeholder="/images/expeditions/..." />
-                  </div>
-                  <ATMButton
-                    type="button"
-                    variant="outline"
-                    leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
-                    onClick={() => setPickerCb(() => (url: string) => setFieldValue('heroImageUrl', url))}
-                  >
-                    Pick
-                  </ATMButton>
-                </div>
-              </div>
-
-              <ATMTextarea label="Short Description" name="shortDescription" rows={2} value={values.shortDescription} onChange={handleChange} />
-              <ATMTextarea label="Detailed Overview" name="detailedDescription" rows={3} value={values.detailedDescription} onChange={handleChange} />
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextField label="Terrain Profile" name="terrain" value={values.terrain} onChange={handleChange} placeholder="e.g. High-altitude Himalayan passes & gravel" />
-                <ATMTextField label="Max Altitude" name="maxAltitude" value={values.maxAltitude} onChange={handleChange} placeholder="e.g. 5,359m (Khardung La)" />
-                <ATMTextField label="Weather Info" name="weather" value={values.weather} onChange={handleChange} placeholder="e.g. Max 21°C / Min 10°C" />
-                <ATMTextField label="Meals Info" name="mealsInfo" value={values.mealsInfo} onChange={handleChange} placeholder="e.g. All meals included as per itinerary" />
-                <ATMTextField label="Accommodation Info" name="accommodationInfo" value={values.accommodationInfo} onChange={handleChange} />
-                <ATMTextField label="Transportation / Backup Info" name="transportationInfo" value={values.transportationInfo} onChange={handleChange} />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextarea label="Highlights (one per line)" name="highlightsText" rows={4} value={values.highlightsText} onChange={handleChange} />
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-ink">Gallery Image Paths (one per line)</span>
-                    <ATMButton
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      leftIcon={<ImageIcon className="h-3.5 w-3.5" />}
-                      onClick={() =>
-                        setPickerCb(() => (url: string) =>
-                          setFieldValue(
-                            'galleryText',
-                            values.galleryText ? `${values.galleryText}\n${url}` : url
-                          )
-                        )
-                      }
-                    >
-                      + Append Image
-                    </ATMButton>
-                  </div>
-                  <ATMTextarea name="galleryText" rows={4} value={values.galleryText} onChange={handleChange} />
-                </div>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextarea label="Inclusions (one per line)" name="inclusionsText" rows={4} value={values.inclusionsText} onChange={handleChange} />
-                <ATMTextarea label="Exclusions (one per line)" name="exclusionsText" rows={4} value={values.exclusionsText} onChange={handleChange} />
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <ATMTextField label="SEO Title" name="seoTitle" value={values.seoTitle} onChange={handleChange} />
-                <ATMTextField label="SEO Description" name="seoDescription" value={values.seoDescription} onChange={handleChange} />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-3 border-t border-line">
                 <ATMButton variant="secondary" onClick={() => setExpModalOpen(false)}>
                   Cancel
                 </ATMButton>
@@ -630,6 +686,9 @@ export const ExpeditionsPage: React.FC = () => {
         title={`Itinerary — ${itineraryExp?.name ?? ''}`}
       >
         <div className="space-y-6">
+          <div className="rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2.5 text-xs text-ink">
+            Tip: Fill the <strong>Elevation</strong> field (e.g. <code>5,359 m</code>) on days to automatically plot the live interactive SVG Elevation Profile on the website.
+          </div>
           <div className="space-y-2.5">
             {days.map((d, idx) => (
               <div key={d.id} className="p-3.5 rounded-xl border border-line bg-ivory/40 flex items-start justify-between gap-3">

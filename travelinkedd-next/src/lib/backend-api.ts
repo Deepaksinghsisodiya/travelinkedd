@@ -150,6 +150,8 @@ export interface PublicCmsEntryDto {
   summary?: string | null;
   bodyHtml?: string | null;
   metadataJson?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 }
 
 export interface PublicAssociateDto {

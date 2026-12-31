@@ -41,7 +41,7 @@ export const DeparturesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [view, setView] = useState<'table' | 'calendar'>('table');
   const [page, setPage] = useState(1);
-  const [expeditionFilter, setExpeditionFilter] = useState('');
+  const [expeditionFilter, setExpeditionFilter] = useState(() => searchParams.get('expeditionId') ?? '');
   const [statusFilter, setStatusFilter] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<DepartureDto | null>(null);

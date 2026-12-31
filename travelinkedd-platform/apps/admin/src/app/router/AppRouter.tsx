@@ -32,6 +32,7 @@ const DocumentsPage = lazy(() => import('@/features/operations/pages/DocumentsPa
 const ReportsPage = lazy(() => import('@/features/system/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const AuditLogsPage = lazy(() => import('@/features/system/pages/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })));
 const SettingsPage = lazy(() => import('@/features/system/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const PlatformConfigPage = lazy(() => import('@/features/system/pages/PlatformConfigPage').then((m) => ({ default: m.PlatformConfigPage })));
 
 const RouteFallback = () => (
   <div className="space-y-4">
@@ -81,6 +82,7 @@ export const AppRouter: React.FC = () => (
             <Route path="/media" element={<MediaLibraryPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/audit-logs" element={<AuditLogsPage />} />
+            <Route path="/configuration" element={<PlatformConfigPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>

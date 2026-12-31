@@ -10,12 +10,27 @@ import { ATMTextField } from '@/components/atoms/ATMTextField';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { ATMCheckbox } from '@/components/atoms/ATMCheckbox';
 import { ATMModal } from '@/components/atoms/ATMModal';
+import { PaymentMethodsPanel } from '@/components/settings/PaymentMethodsPanel';
+import { EmailNotificationsPanel } from '@/components/settings/EmailNotificationsPanel';
 import { extractApiError } from '@/utils/apiError';
 import { triggerWebsiteRevalidate } from '@/utils/websiteSync';
 import { useGetSettingsQuery, useUpsertSettingMutation } from '@/redux/services/cmsOperationsSystemApi';
 import type { SystemSettingDto } from '@/types/cmsOperationsSystem';
 
-const SECTIONS = ['General', 'Business', 'Financial', 'Communication', 'Storage', 'Security'];
+const SECTIONS = [
+  'General',
+  'Payment Methods',
+  'Email & Notifications',
+  'Website',
+  'Features',
+  'Payments',
+  'Social',
+  'Business',
+  'Financial',
+  'Communication',
+  'Storage',
+  'Security',
+];
 
 export const SettingsPage: React.FC = () => {
   const [section, setSection] = useState('General');
@@ -46,24 +61,32 @@ export const SettingsPage: React.FC = () => {
 
       <div className="saas-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 border-primary/20">
         <p className="text-xs text-ink">
-          Website branding, contact desk numbers, founder bio, social URLs, hero slides, and navigation are managed visually in Website Studio.
+          Looking for the guided first-time setup hub for Website UI ON/OFF, Payment Methods, and Email Service?
         </p>
-        <Link
-          to="/website-builder"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline shrink-0"
-        >
-          <Globe className="h-3.5 w-3.5" />
-          Open Website Studio →
-        </Link>
+        <div className="flex flex-wrap items-center gap-4 shrink-0">
+          <Link
+            to="/configuration"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+          >
+            Open Setup &amp; Config →
+          </Link>
+          <Link
+            to="/website-builder"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            Website Studio →
+          </Link>
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 bg-surface border border-line rounded-xl p-1.5 w-fit">
+      <div className="flex flex-wrap gap-1.5 bg-surface border border-line rounded-xl p-1.5 w-full sm:w-fit">
         {SECTIONS.map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setSection(s)}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+            className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
               section === s ? 'bg-primary text-white shadow-2xs' : 'text-muted hover:text-ink'
             }`}
           >
@@ -72,42 +95,48 @@ export const SettingsPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="space-y-3">
-        {!isLoading &&
-          (data?.data ?? []).map((s) => (
-            <div
-              key={s.id}
-              className="saas-card p-4 flex flex-wrap items-center justify-between gap-4"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-sm font-semibold text-ink font-mono">{s.key}</p>
-                  {s.isSecret && (
-                    <ATMBadge variant="warning">
-                      <Lock className="h-3 w-3 mr-1" />
-                      Secret Masked
-                    </ATMBadge>
-                  )}
+      {section === 'Payment Methods' ? (
+        <PaymentMethodsPanel />
+      ) : section === 'Email & Notifications' ? (
+        <EmailNotificationsPanel />
+      ) : (
+        <div className="space-y-3">
+          {!isLoading &&
+            (data?.data ?? []).map((s) => (
+              <div
+                key={s.id}
+                className="saas-card p-4 flex flex-wrap items-center justify-between gap-4"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-ink font-mono">{s.key}</p>
+                    {s.isSecret && (
+                      <ATMBadge variant="warning">
+                        <Lock className="h-3 w-3 mr-1" />
+                        Secret Masked
+                      </ATMBadge>
+                    )}
+                  </div>
+                  {s.description && <p className="text-xs text-muted mt-0.5">{s.description}</p>}
                 </div>
-                {s.description && <p className="text-xs text-muted mt-0.5">{s.description}</p>}
+                <div className="flex items-center gap-3">
+                  <p className="text-sm text-primary font-medium max-w-xs truncate">{s.value}</p>
+                  <ATMButton
+                    variant="ghost"
+                    size="sm"
+                    title="Edit Setting"
+                    onClick={() => {
+                      setEditing(s);
+                      setModalOpen(true);
+                    }}
+                  >
+                    <Edit2 className="h-3.5 w-3.5" />
+                  </ATMButton>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
-                <p className="text-sm text-primary font-medium max-w-xs truncate">{s.value}</p>
-                <ATMButton
-                  variant="ghost"
-                  size="sm"
-                  title="Edit Setting"
-                  onClick={() => {
-                    setEditing(s);
-                    setModalOpen(true);
-                  }}
-                >
-                  <Edit2 className="h-3.5 w-3.5" />
-                </ATMButton>
-              </div>
-            </div>
-          ))}
-      </div>
+            ))}
+        </div>
+      )}
 
       <ATMModal
         open={modalOpen}
@@ -127,7 +156,7 @@ export const SettingsPage: React.FC = () => {
             try {
               await upsertSetting(values).unwrap();
               toast.success('System setting updated.');
-              if (['General', 'Website', 'Social'].includes(values.section)) {
+              if (['General', 'Website', 'Social', 'Features', 'Payments', 'Communication'].includes(values.section)) {
                 void triggerWebsiteRevalidate();
               }
               setModalOpen(false);

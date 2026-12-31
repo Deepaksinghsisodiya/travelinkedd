@@ -193,19 +193,21 @@ export function Footer({ siteData }: { siteData?: LiveSiteData }) {
                 </a>
               </p>
             </div>
-            <div className="pt-1">
-              <p className="text-xs text-white/65 mb-2.5">
-                Get 2027 departure announcements directly:
-              </p>
-              <NewsletterForm dark />
-            </div>
+            {resolved.features.enableNewsletter && (
+              <div className="pt-1">
+                <p className="text-xs text-white/65 mb-2.5">
+                  Get 2027 departure announcements directly:
+                </p>
+                <NewsletterForm dark />
+              </div>
+            )}
           </div>
           </div>
         </Reveal>
 
         <div className="mt-7 sm:mt-10 pt-5 sm:pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-y-2.5 gap-x-4 text-xs text-white/55">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>© {brand.legalName} | 2026</span>
+            <span>© {brand.legalName} | {brand.copyrightYear}</span>
             <span>GST No. {brand.gstNumber}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">

@@ -10,11 +10,17 @@ import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
 import { isDynamicMediaUrl, sanitizeCmsHtml } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'About Us',
-  description:
-    'Founded by Arpan Dasgupta (ADG) after 22 years in the corporate world, Travelinkedd curates luxury motorcycle and 4x4 expeditions across India and Asia.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSiteConfig();
+  const cmsPage = site.pages['about-us'];
+  return {
+    title: cmsPage?.seoTitle || 'About Us',
+    description:
+      cmsPage?.seoDescription ||
+      cmsPage?.summary ||
+      'Founded by Arpan Dasgupta (ADG) after 22 years in the corporate world, Travelinkedd curates luxury motorcycle and 4x4 expeditions across India and Asia.',
+  };
+}
 
 async function LiveAboutContent() {
   const site = await getLiveSiteConfig();

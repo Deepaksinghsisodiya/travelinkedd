@@ -147,7 +147,9 @@ public sealed record PublicCmsEntryDto(
     string? Subtitle,
     string? Summary,
     string? BodyHtml,
-    string? MetadataJson = null);
+    string? MetadataJson = null,
+    string? SeoTitle = null,
+    string? SeoDescription = null);
 
 public sealed record PublicAssociateDto(
     Guid Id,
@@ -436,14 +438,20 @@ public sealed class PublicPortalService(
         return await db.CmsEntries.AsNoTracking()
             .Where(c => c.Status == PublicationStatus.Published && c.ContentType == contentType)
             .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Title)
-            .Select(c => new PublicCmsEntryDto(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson))
+            .Select(c => new PublicCmsEntryDto(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson, c.SeoTitle, c.SeoDescription))
             .ToListAsync(ct);
     }
 
     public async Task<PublicSiteConfigDto> GetSiteConfigAsync(CancellationToken ct)
     {
         var settings = await db.SystemSettings.AsNoTracking()
-            .Where(s => !s.IsSecret && (s.Section == "General" || s.Section == "Website" || s.Section == "Social"))
+            .Where(s => !s.IsSecret && (
+                s.Section == "General" ||
+                s.Section == "Website" ||
+                s.Section == "Social" ||
+                s.Section == "Features" ||
+                s.Section == "Payments" ||
+                s.Section == "Communication"))
             .ToListAsync(ct);
 
         var settingDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -456,7 +464,7 @@ public sealed class PublicPortalService(
         var entries = await db.CmsEntries.AsNoTracking()
             .Where(c => c.Status == PublicationStatus.Published && cmsTypes.Contains(c.ContentType))
             .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Title)
-            .Select(c => new PublicCmsEntryDto(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson))
+            .Select(c => new PublicCmsEntryDto(c.Id, c.ContentType, c.Slug, c.Title, c.Subtitle, c.Summary, c.BodyHtml, c.MetadataJson, c.SeoTitle, c.SeoDescription))
             .ToListAsync(ct);
 
         var associateRows = await db.Employees.AsNoTracking()

@@ -8,8 +8,9 @@ import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
 import { TextReveal } from '@/components/animations/TextReveal';
-import { destinations } from '@/data/destinations';
-import { cn } from '@/lib/utils';
+import { destinations as staticDestinations } from '@/data/destinations';
+import { cn, isDynamicMediaUrl } from '@/lib/utils';
+import type { Destination } from '@/types';
 
 interface PinCoord {
   slug: string;
@@ -73,11 +74,17 @@ const MAP_PINS: PinCoord[] = [
   },
 ];
 
-export function ExpeditionRouteMap() {
+export function ExpeditionRouteMap({
+  liveDestinations,
+}: {
+  liveDestinations?: Destination[];
+}) {
   const [activeSlug, setActiveSlug] = useState('india');
+  const destinationList =
+    liveDestinations && liveDestinations.length > 0 ? liveDestinations : staticDestinations;
 
   const activeDest =
-    destinations.find((d) => d.slug === activeSlug) ?? destinations[0];
+    destinationList.find((d) => d.slug === activeSlug) ?? destinationList[0];
 
   return (
     <section className="relative py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#0B1713] text-white overflow-hidden">
@@ -142,7 +149,12 @@ export function ExpeditionRouteMap() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           {/* Interactive Overland Route Corridor SVG Canvas */}
-          <div className="lg:col-span-7 relative rounded-2xl border border-white/12 bg-[#0C1512]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[16/9] lg:aspect-[920/420]">
+          <div className="lg:col-span-7 relative rounded-lg border border-white/12 bg-[#0C1512]/85 backdrop-blur-xs overflow-hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] aspect-[16/9] lg:aspect-[920/420]">
+            {/* Mobile Active Corridor Pill Badge */}
+            <div className="sm:hidden absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#0C1512]/90 backdrop-blur-xs border border-white/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D6A24C] pointer-events-none">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#BE5224]" />
+              India Hub → {activeDest.country}
+            </div>
             {/* Grid lines */}
             <div
               aria-hidden="true"
@@ -207,7 +219,7 @@ export function ExpeditionRouteMap() {
                   }}
                   aria-label={`Select destination ${pin.label}`}
                   aria-pressed={isActive}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D6A24C] rounded-full"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group flex flex-col items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D6A24C] rounded-full p-2.5 sm:p-1 -m-2 sm:-m-1"
                 >
                   <span className="relative flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center">
                     {isActive && (
@@ -251,7 +263,7 @@ export function ExpeditionRouteMap() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                className="bg-[#0C1512] border border-white/15 rounded-2xl overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col"
+                className="bg-[#0C1512] border border-white/15 rounded-lg overflow-hidden shadow-[0_24px_56px_-20px_rgba(0,0,0,0.55)] flex flex-col"
               >
                 <div className="relative aspect-[16/10] bg-[#08100D] overflow-hidden">
                   <motion.div
@@ -264,6 +276,7 @@ export function ExpeditionRouteMap() {
                       src={activeDest.heroImage}
                       alt={activeDest.name}
                       fill
+                      unoptimized={isDynamicMediaUrl(activeDest.heroImage)}
                       sizes="(max-width: 1024px) 100vw, 40vw"
                       className="object-cover"
                     />

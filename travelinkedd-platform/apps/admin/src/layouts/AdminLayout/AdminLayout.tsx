@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
   CalendarClock,
@@ -15,6 +16,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   TicketCheck,
   User as UserIcon,
   X,
@@ -25,38 +27,43 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { clearCredentials } from '@/redux/slices/authSlice';
 import {
-  setGlobalSearch,
   setMobileSidebarOpen,
   toggleSidebarCollapsed,
 } from '@/redux/slices/uiSlice';
 import { useLogoutMutation } from '@/redux/services/authApi';
 import {
+  useGetDashboardSummaryQuery,
   useGetNotificationHistoryQuery,
-  useGlobalSearchQuery,
 } from '@/redux/services/cmsOperationsSystemApi';
+import { CommandPalette } from '@/components/shared/CommandPalette';
 import { cn } from '@/utils/cn';
 import { getPublicWebsiteUrl, triggerWebsiteRevalidate } from '@/utils/websiteSync';
 
 export const AdminLayout: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAppSelector((s) => s.auth);
-  const { sidebarCollapsed, mobileSidebarOpen, globalSearch } = useAppSelector((s) => s.ui);
+  const { sidebarCollapsed, mobileSidebarOpen } = useAppSelector((s) => s.ui);
   const [logout] = useLogoutMutation();
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [searchFocused, setSearchFocused] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [syncingSite, setSyncingSite] = useState(false);
+  const [groupOpenOverrides, setGroupOpenOverrides] = useState<Record<string, boolean>>({});
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchBoxRef = useRef<HTMLDivElement>(null);
   const rightActionsRef = useRef<HTMLDivElement>(null);
 
-  const trimmedSearch = globalSearch.trim();
-  const { data: searchRes } = useGlobalSearchQuery(trimmedSearch, { skip: trimmedSearch.length < 2 });
+  const { data: dashRes } = useGetDashboardSummaryQuery({});
   const { data: notifRes } = useGetNotificationHistoryQuery(undefined, { skip: !notifOpen });
+
+  const badgeCounts: Record<string, number> = {
+    pendingBookings: dashRes?.data?.pendingBookings ?? 0,
+    newEnquiries: dashRes?.data?.newEnquiries ?? 0,
+    pendingDocuments: dashRes?.data?.pendingDocuments ?? 0,
+  };
 
   const permissions = user?.permissions ?? [];
   const hasPermission = (p?: string) => !p || permissions.includes(p);
@@ -65,20 +72,16 @@ export const AdminLayout: React.FC = () => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
-        setSearchFocused(true);
+        setPaletteOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setProfileOpen(false);
         setNotifOpen(false);
         setQuickOpen(false);
-        setSearchFocused(false);
+        setPaletteOpen(false);
       }
     };
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
-        setSearchFocused(false);
-      }
       if (rightActionsRef.current && !rightActionsRef.current.contains(target)) {
         setProfileOpen(false);
         setNotifOpen(false);
@@ -133,45 +136,128 @@ export const AdminLayout: React.FC = () => {
       icon: Globe,
       permission: PERMISSIONS.CMS_PUBLISH,
     },
+    {
+      label: 'Platform Setup & Config',
+      desc: 'Toggle UI, payments & email',
+      to: '/configuration',
+      icon: SlidersHorizontal,
+      permission: PERMISSIONS.SETTINGS_MANAGE,
+    },
   ].filter((q) => hasPermission(q.permission));
 
+  const GROUP_DOT_COLORS: Record<string, string> = {
+    Home: 'bg-[#D6A24C]',
+    'Daily Desk': 'bg-[#BE5224]',
+    'Trips & Pricing': 'bg-emerald-400',
+    'Website & Ops': 'bg-amber-300',
+    System: 'bg-stone-400',
+  };
+
   const renderSidebarLinks = (mobile: boolean) => (
-    <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-5">
+    <div className="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-3">
       {adminNavGroups.map((group) => {
         const visibleItems = group.items.filter(
           (item) => !item.permission || permissions.includes(item.permission)
         );
         if (visibleItems.length === 0) return null;
 
+        const hasActiveChild = visibleItems.some(
+          (item) => location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
+        );
+        const isOpen =
+          sidebarCollapsed && !mobile
+            ? true
+            : hasActiveChild
+              ? (groupOpenOverrides[group.title] ?? true)
+              : (groupOpenOverrides[group.title] ?? group.defaultOpen ?? true);
+
         return (
           <div key={group.title} className="space-y-0.5">
             {(!sidebarCollapsed || mobile) && (
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40 mb-1.5">
-                {group.title}
-              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setGroupOpenOverrides((prev) => ({
+                    ...prev,
+                    [group.title]: !isOpen,
+                  }))
+                }
+                className="w-full px-3 py-1 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400 hover:text-[#D6A24C] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      GROUP_DOT_COLORS[group.title] || 'bg-[#D6A24C]'
+                    )}
+                  />
+                  {group.title}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'h-3 w-3 transition-transform duration-200',
+                    !isOpen && '-rotate-90'
+                  )}
+                />
+              </button>
             )}
-            {visibleItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  title={sidebarCollapsed && !mobile ? item.label : undefined}
-                  onClick={() => mobile && dispatch(setMobileSidebarOpen(false))}
-                  className={({ isActive }) =>
-                    cn(
-                      'group relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium transition-colors border-l-2 rounded-r-md',
-                      isActive
-                        ? 'border-accent bg-white/[0.08] text-white'
-                        : 'border-transparent text-white/65 hover:text-white hover:bg-white/[0.04]'
-                    )
-                  }
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden space-y-0.5 pt-0.5"
                 >
-                  <Icon className="h-4 w-4 shrink-0 opacity-85" />
-                  {(!sidebarCollapsed || mobile) && <span className="truncate">{item.label}</span>}
-                </NavLink>
-              );
-            })}
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const badgeCount = item.badgeKey ? badgeCounts[item.badgeKey] ?? 0 : 0;
+                    const isActive =
+                      location.pathname === item.path ||
+                      location.pathname.startsWith(`${item.path}/`);
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        title={sidebarCollapsed && !mobile ? item.label : undefined}
+                        onClick={() => mobile && dispatch(setMobileSidebarOpen(false))}
+                        className={cn(
+                          'group relative flex items-center justify-between gap-2 px-3 py-2 text-[13px] font-medium transition-colors rounded-xl',
+                          isActive
+                            ? 'text-white'
+                            : 'text-stone-300/85 hover:text-white hover:bg-white/[0.06]'
+                        )}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId={mobile ? 'admin-sidebar-active-mob' : 'admin-sidebar-active'}
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#BE5224] to-[#D46233] shadow-md shadow-[#BE5224]/30"
+                          />
+                        )}
+                        <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          {(!sidebarCollapsed || mobile) && <span className="truncate">{item.label}</span>}
+                        </span>
+                        {(!sidebarCollapsed || mobile) && badgeCount > 0 && (
+                          <span
+                            className={cn(
+                              'relative z-10 px-1.5 py-0.5 min-w-[20px] text-center rounded-full text-[10px] font-bold leading-none tabular-nums shadow-sm',
+                              isActive
+                                ? 'bg-[#D6A24C] text-[#08100D]'
+                                : 'bg-gradient-to-r from-[#BE5224] to-[#D46233] text-white'
+                            )}
+                          >
+                            {badgeCount}
+                          </span>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}
@@ -228,13 +314,13 @@ export const AdminLayout: React.FC = () => {
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex flex-col bg-[#111815] text-white border-r border-white/10 transition-all duration-200 shrink-0 sticky top-0 h-screen',
-          sidebarCollapsed ? 'w-[72px]' : 'w-60'
+          'hidden lg:flex flex-col bg-gradient-to-b from-[#0C1512] via-[#12221B] to-[#08100D] text-white border-r border-white/10 transition-all duration-200 shrink-0 sticky top-0 h-screen shadow-xl shadow-[#08100D]/20',
+          sidebarCollapsed ? 'w-[72px]' : 'w-64'
         )}
       >
         <div className="h-14 px-3.5 flex items-center justify-between border-b border-white/10 shrink-0">
           <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-md bg-white/[0.06] border border-white/15 text-accent font-display font-semibold flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#BE5224] via-[#D46233] to-[#D6A24C] text-white font-display font-bold flex items-center justify-center shrink-0 shadow-lg shadow-[#BE5224]/30">
               T
             </div>
             {!sidebarCollapsed && (
@@ -242,8 +328,8 @@ export const AdminLayout: React.FC = () => {
                 <span className="font-display font-semibold text-sm tracking-tight block leading-none truncate">
                   Travelinkedd
                 </span>
-                <span className="text-[9px] uppercase tracking-[0.16em] text-white/45 block mt-0.5">
-                  Operations OS
+                <span className="text-[9px] uppercase tracking-[0.16em] text-[#D6A24C]/85 block mt-0.5">
+                  Admin Studio
                 </span>
               </div>
             )}
@@ -268,10 +354,10 @@ export const AdminLayout: React.FC = () => {
             className="fixed inset-0 bg-ink/50 backdrop-blur-xs"
             onClick={() => dispatch(setMobileSidebarOpen(false))}
           />
-          <aside className="relative w-72 max-w-[85%] bg-[#111815] text-white flex flex-col z-10 h-full shadow-2xl">
+          <aside className="relative w-72 max-w-[85%] bg-gradient-to-b from-[#0C1512] via-[#12221B] to-[#08100D] text-white flex flex-col z-10 h-full shadow-2xl">
             <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-md bg-white/[0.06] border border-white/15 text-accent font-display font-semibold flex items-center justify-center">
+                <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#BE5224] via-[#D46233] to-[#D6A24C] text-white font-display font-bold flex items-center justify-center shadow-lg shadow-[#BE5224]/30">
                   T
                 </div>
                 <span className="font-display font-semibold text-sm">Travelinkedd</span>
@@ -293,7 +379,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 bg-surface border-b border-line px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2.5 sticky top-0 z-30">
+        <header className="h-14 bg-white/88 backdrop-blur-md border-b border-line px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-2.5 sticky top-0 z-30 shadow-[0_1px_12px_-6px_rgba(12,21,18,0.1)]">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <button
               type="button"
@@ -304,52 +390,19 @@ export const AdminLayout: React.FC = () => {
               <Menu className="h-4 w-4" />
             </button>
 
-            <div ref={searchBoxRef} className="relative w-full max-w-sm">
-              <Search className="h-3.5 w-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={globalSearch}
-                onFocus={() => setSearchFocused(true)}
-                onChange={(e) => {
-                  dispatch(setGlobalSearch(e.target.value));
-                  setSearchFocused(true);
-                }}
-                placeholder="Search TLK ref, rider, expedition..."
-                className="w-full h-8 py-1.5 pl-9 pr-12 rounded-md bg-ivory/75 border border-line text-xs sm:text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:bg-surface focus:ring-2 focus:ring-primary/15 focus:border-primary transition-colors"
-              />
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-muted bg-surface border border-line rounded absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="relative w-full max-w-sm h-9 px-3 rounded-lg bg-ivory/80 hover:bg-ivory border border-line flex items-center justify-between gap-2 text-xs text-muted hover:text-ink transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Search or jump to any task...</span>
+              </span>
+              <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-muted bg-surface border border-line rounded shrink-0">
                 Ctrl K
               </kbd>
-
-              {searchFocused && trimmedSearch.length >= 2 && (searchRes?.data?.length ?? 0) > 0 && (
-                <div className="absolute left-0 right-0 mt-1.5 rounded-lg bg-surface border border-line shadow-lg py-1.5 z-50 max-h-80 overflow-y-auto">
-                  <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
-                    Quick Jump Results
-                  </p>
-                  {searchRes!.data.map((hit) => (
-                    <button
-                      key={`${hit.module}-${hit.id}`}
-                      type="button"
-                      onClick={() => {
-                        dispatch(setGlobalSearch(''));
-                        setSearchFocused(false);
-                        navigate(hit.route);
-                      }}
-                      className="w-full text-left px-3 py-2 hover:bg-ivory flex items-center justify-between gap-2 text-xs transition-colors"
-                    >
-                      <span className="truncate">
-                        <span className="font-semibold text-ink">{hit.title}</span>{' '}
-                        <span className="text-muted">• {hit.subtitle}</span>
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold uppercase shrink-0">
-                        {hit.module}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            </button>
           </div>
 
           <div ref={rightActionsRef} className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -368,35 +421,43 @@ export const AdminLayout: React.FC = () => {
                   <span className="hidden sm:inline">Quick Create</span>
                   <ChevronDown className="h-3 w-3 opacity-80" />
                 </button>
-                {quickOpen && (
-                  <div className="absolute right-0 mt-1.5 w-64 rounded-lg bg-surface border border-line shadow-lg py-1.5 z-40">
-                    <p className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
-                      Fast Workflows
-                    </p>
-                    {quickActions.map((qa) => {
-                      const Icon = qa.icon;
-                      return (
-                        <button
-                          key={qa.to}
-                          type="button"
-                          onClick={() => {
-                            setQuickOpen(false);
-                            navigate(qa.to);
-                          }}
-                          className="w-full text-left px-3.5 py-2 hover:bg-ivory flex items-start gap-2.5 transition-colors cursor-pointer"
-                        >
-                          <div className="h-7 w-7 rounded-md bg-ivory border border-line text-primary flex items-center justify-center shrink-0 mt-0.5">
-                            <Icon className="h-3.5 w-3.5" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-semibold text-ink">{qa.label}</p>
-                            <p className="text-[11px] text-muted">{qa.desc}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <AnimatePresence>
+                  {quickOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute right-0 mt-1.5 w-64 rounded-lg bg-surface border border-line shadow-lg py-1.5 z-40"
+                    >
+                      <p className="px-3.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                        Fast Workflows
+                      </p>
+                      {quickActions.map((qa) => {
+                        const Icon = qa.icon;
+                        return (
+                          <button
+                            key={qa.to}
+                            type="button"
+                            onClick={() => {
+                              setQuickOpen(false);
+                              navigate(qa.to);
+                            }}
+                            className="w-full text-left px-3.5 py-2 hover:bg-ivory flex items-start gap-2.5 transition-colors cursor-pointer"
+                          >
+                            <div className="h-7 w-7 rounded-md bg-ivory border border-line text-primary flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon className="h-3.5 w-3.5" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-ink">{qa.label}</p>
+                              <p className="text-[11px] text-muted">{qa.desc}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )}
 
@@ -443,34 +504,42 @@ export const AdminLayout: React.FC = () => {
                   <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-accent" />
                 )}
               </button>
-              {notifOpen && (
-                <div className="absolute right-0 mt-1.5 w-72 sm:w-80 rounded-lg bg-surface border border-line shadow-lg py-1.5 z-40">
-                  <div className="px-3.5 py-2 border-b border-line flex items-center justify-between">
-                    <p className="text-xs font-semibold text-ink">Notification Center</p>
-                    <Link
-                      to="/cms"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-[11px] font-medium text-primary hover:underline"
-                    >
-                      Templates
-                    </Link>
-                  </div>
-                  <div className="max-h-64 overflow-y-auto divide-y divide-line">
-                    {(notifRes?.data ?? []).length === 0 ? (
-                      <p className="px-4 py-5 text-xs text-muted text-center">No recent notifications queued.</p>
-                    ) : (
-                      (notifRes?.data ?? []).slice(0, 6).map((n) => (
-                        <div key={n.id} className="px-3.5 py-2 text-xs hover:bg-ivory/60 transition-colors">
-                          <p className="font-medium text-ink truncate">{n.subject}</p>
-                          <p className="text-muted mt-0.5">
-                            {n.channel} → {n.recipient} ({n.status})
-                          </p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
+              <AnimatePresence>
+                {notifOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 mt-1.5 w-72 sm:w-80 rounded-lg bg-surface border border-line shadow-lg py-1.5 z-40"
+                  >
+                    <div className="px-3.5 py-2 border-b border-line flex items-center justify-between">
+                      <p className="text-xs font-semibold text-ink">Notification Center</p>
+                      <Link
+                        to="/cms"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-[11px] font-medium text-primary hover:underline"
+                      >
+                        Templates
+                      </Link>
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-line">
+                      {(notifRes?.data ?? []).length === 0 ? (
+                        <p className="px-4 py-5 text-xs text-muted text-center">No recent notifications queued.</p>
+                      ) : (
+                        (notifRes?.data ?? []).slice(0, 6).map((n) => (
+                          <div key={n.id} className="px-3.5 py-2 text-xs hover:bg-ivory/60 transition-colors">
+                            <p className="font-medium text-ink truncate">{n.subject}</p>
+                            <p className="text-muted mt-0.5">
+                              {n.channel} → {n.recipient} ({n.status})
+                            </p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="relative">
@@ -495,46 +564,62 @@ export const AdminLayout: React.FC = () => {
                 <ChevronDown className="h-3 w-3 text-muted hidden sm:block" />
               </button>
 
-              {profileOpen && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded-lg bg-surface border border-line shadow-lg py-1 z-40">
-                  <div className="px-3.5 py-2 border-b border-line">
-                    <p className="text-xs font-semibold text-ink truncate">{user?.fullName}</p>
-                    <p className="text-[11px] text-muted truncate">{user?.email}</p>
-                  </div>
-                  <Link
-                    to="/change-password"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-ink hover:bg-ivory transition-colors"
+              <AnimatePresence>
+                {profileOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 mt-1.5 w-56 rounded-lg bg-surface border border-line shadow-lg py-1 z-40"
                   >
-                    <KeyRound className="h-3.5 w-3.5 text-muted" />
-                    Change Password
-                  </Link>
-                  <Link
-                    to="/sessions"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-ink hover:bg-ivory transition-colors"
-                  >
-                    <UserIcon className="h-3.5 w-3.5 text-muted" />
-                    Active Sessions
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-danger hover:bg-danger/5 text-left transition-colors cursor-pointer"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign Out
-                  </button>
-                </div>
-              )}
+                    <div className="px-3.5 py-2 border-b border-line">
+                      <p className="text-xs font-semibold text-ink truncate">{user?.fullName}</p>
+                      <p className="text-[11px] text-muted truncate">{user?.email}</p>
+                    </div>
+                    <Link
+                      to="/change-password"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-ink hover:bg-ivory transition-colors"
+                    >
+                      <KeyRound className="h-3.5 w-3.5 text-muted" />
+                      Change Password
+                    </Link>
+                    <Link
+                      to="/sessions"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-ink hover:bg-ivory transition-colors"
+                    >
+                      <UserIcon className="h-3.5 w-3.5 text-muted" />
+                      Active Sessions
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-danger hover:bg-danger/5 text-left transition-colors cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign Out
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 };

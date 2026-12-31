@@ -19,7 +19,7 @@ export function ExpeditionCard({
   featuredLayout = false,
   className,
 }: ExpeditionCardProps) {
-  const { isSelected, toggle } = useCompare();
+  const { enabled: compareEnabled, isSelected, toggle } = useCompare();
   const compared = isSelected(expedition.slug);
 
   return (
@@ -57,6 +57,7 @@ export function ExpeditionCard({
               </span>
             )}
           </div>
+          {compareEnabled && (
           <button
             type="button"
             onClick={(e) => {
@@ -67,7 +68,7 @@ export function ExpeditionCard({
             aria-pressed={compared}
             aria-label={compared ? `Remove ${expedition.title} from compare` : `Compare ${expedition.title}`}
             className={cn(
-              'shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider border backdrop-blur-xs transition-all cursor-pointer',
+              'shrink-0 inline-flex items-center gap-1 rounded-full min-h-[32px] px-2.5 sm:px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider border backdrop-blur-xs transition-all cursor-pointer',
               compared
                 ? 'bg-[#BE5224] border-[#BE5224] text-white shadow-sm'
                 : 'bg-[#08100D]/72 border-white/25 text-white/90 hover:bg-[#0C1512] hover:border-[#D6A24C]'
@@ -85,6 +86,7 @@ export function ExpeditionCard({
               </>
             )}
           </button>
+          )}
         </div>
         <div className="absolute bottom-3.5 left-4 right-4 text-white">
           <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">

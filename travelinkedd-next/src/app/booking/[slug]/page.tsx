@@ -5,9 +5,10 @@ import { MessageCircle, ShieldCheck, Check, Phone } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { PageBanner } from '@/components/shared/PageBanner';
 import { BookingForm } from '@/components/forms/BookingForm';
+import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { expeditions } from '@/data/expeditions';
 import { getLiveSiteConfig } from '@/lib/live-catalog';
-import { formatWhatsAppUrl } from '@/lib/utils';
+import { formatWhatsAppUrl, isDynamicMediaUrl } from '@/lib/utils';
 
 export function generateStaticParams() {
   return expeditions.map((e) => ({ slug: e.slug }));
@@ -25,10 +26,35 @@ async function BookingBody({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ departureId?: string; date?: string }>;
 }) {
-  const { slug } = await params;
-  const { departureId, date } = await searchParams;
+  const [{ slug }, { departureId, date }, site] = await Promise.all([
+    params,
+    searchParams,
+    getLiveSiteConfig(),
+  ]);
 
-  return <BookingForm defaultSlug={slug} defaultDepartureId={departureId} defaultDate={date} />;
+  if (!site.payments.allowOnlineBooking) {
+    return (
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="p-4 rounded-xl bg-[#EAE3D6]/70 border border-[#E2DAD0] text-sm text-[#121A17]">
+          <p className="font-semibold">Direct Expedition Desk Booking Mode</p>
+          <p className="text-xs text-[#525E58] mt-1">
+            Online reservation requests are currently handled via direct enquiry. Share your preferred dates below and our desk will respond with confirmed availability.
+          </p>
+        </div>
+        <EnquiryForm />
+      </div>
+    );
+  }
+
+  return (
+    <BookingForm
+      defaultSlug={slug}
+      defaultDepartureId={departureId}
+      defaultDate={date}
+      enableWhatsAppHandoff={site.payments.enableWhatsAppBookingHandoff}
+      seatHoldMinutes={site.payments.seatHoldMinutes}
+    />
+  );
 }
 
 async function BookingAssuranceCard() {
@@ -56,11 +82,22 @@ async function BookingAssuranceCard() {
         <ul className="space-y-2.5 text-xs text-white/85 pt-4 border-t border-white/15">
           <li className="flex items-start gap-2">
             <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
-            <span>30% deposit reserves your expedition slot</span>
+            <span>{site.payments.depositPercentage}% deposit reserves your expedition slot</span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
-            <span>100% advance via bank transfer or check prior to departure</span>
+            <span>
+              Accepted modes:{' '}
+              {[
+                site.payments.bankTransfer.enabled ? 'Bank Transfer (NEFT/RTGS/IMPS)' : null,
+                site.payments.cheque.enabled ? 'Cheque / DD' : null,
+                site.payments.upi.enabled ? 'UPI / QR' : null,
+                site.payments.razorpay.enabled ? 'Razorpay' : null,
+                site.payments.stripe.enabled ? 'Stripe Cards' : null,
+              ]
+                .filter(Boolean)
+                .join(' • ') || 'Confirmed by Desk'}
+            </span>
           </li>
           <li className="flex items-start gap-2">
             <Check className="h-4 w-4 text-[#D6A24C] shrink-0 mt-0.5" />
@@ -71,6 +108,49 @@ async function BookingAssuranceCard() {
             <span>{site.brand.legalName} • GST No. {site.brand.gstNumber}</span>
           </li>
         </ul>
+
+        {(site.payments.bankTransfer.enabled && site.payments.bankTransfer.accountNumber) ||
+        (site.payments.upi.enabled && (site.payments.upi.upiId || site.payments.upi.qrImageUrl)) ? (
+          <div className="pt-4 border-t border-white/15 space-y-3 text-xs text-white/80">
+            {site.payments.bankTransfer.enabled && site.payments.bankTransfer.accountNumber && (
+              <div className="bg-white/5 border border-white/10 rounded-xl p-3 space-y-0.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D6A24C]">
+                  Official Bank Details
+                </p>
+                <p className="font-medium text-white">{site.payments.bankTransfer.accountName}</p>
+                {site.payments.bankTransfer.bankName && <p>{site.payments.bankTransfer.bankName}</p>}
+                <p className="font-mono">A/C: {site.payments.bankTransfer.accountNumber}</p>
+                {site.payments.bankTransfer.ifsc && (
+                  <p className="font-mono">IFSC/SWIFT: {site.payments.bankTransfer.ifsc}</p>
+                )}
+              </div>
+            )}
+            {site.payments.upi.enabled && (site.payments.upi.upiId || site.payments.upi.qrImageUrl) && (
+              <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+                {site.payments.upi.qrImageUrl && (
+                  <div className="relative h-16 w-16 rounded-lg overflow-hidden bg-white shrink-0 p-1">
+                    <Image
+                      src={site.payments.upi.qrImageUrl}
+                      alt="UPI Payment QR"
+                      fill
+                      unoptimized={isDynamicMediaUrl(site.payments.upi.qrImageUrl)}
+                      sizes="64px"
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D6A24C]">
+                    UPI Payment
+                  </p>
+                  {site.payments.upi.upiId && (
+                    <p className="font-mono text-white break-all">{site.payments.upi.upiId}</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : null}
 
         <div className="pt-2 flex flex-col gap-2.5">
           <a

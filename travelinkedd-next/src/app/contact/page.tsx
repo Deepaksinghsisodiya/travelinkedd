@@ -126,11 +126,21 @@ async function LiveContactContent() {
                       {brand.contact.phone}
                     </a>
                   </p>
-                  <p className="flex items-center gap-3">
-                    <Mail className="h-4 w-4 text-[#D6A24C] shrink-0" />
-                    <a href={`mailto:${brand.contact.email}`} className="hover:text-white transition-colors break-all">
-                      {brand.contact.email} / {brand.contact.supportEmail}
-                    </a>
+                  <p className="flex items-start gap-3">
+                    <Mail className="h-4 w-4 text-[#D6A24C] shrink-0 mt-1" />
+                    <span className="flex flex-wrap gap-x-2 gap-y-0.5 min-w-0">
+                      <a href={`mailto:${brand.contact.email}`} className="hover:text-white transition-colors break-all">
+                        {brand.contact.email}
+                      </a>
+                      {brand.contact.supportEmail && brand.contact.supportEmail !== brand.contact.email && (
+                        <>
+                          <span className="text-white/40" aria-hidden="true">/</span>
+                          <a href={`mailto:${brand.contact.supportEmail}`} className="hover:text-white transition-colors break-all">
+                            {brand.contact.supportEmail}
+                          </a>
+                        </>
+                      )}
+                    </span>
                   </p>
                   <p className="flex items-start gap-3">
                     <MapPin className="h-4 w-4 text-[#D6A24C] shrink-0 mt-1" />

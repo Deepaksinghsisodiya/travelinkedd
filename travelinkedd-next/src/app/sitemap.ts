@@ -1,10 +1,18 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/config/site';
-import { expeditions } from '@/data/expeditions';
-import { destinations } from '@/data/destinations';
-import { journalPosts } from '@/data/journal';
+import {
+  getLiveDestinations,
+  getLiveExpeditions,
+  getLiveJournalPosts,
+} from '@/lib/live-catalog';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [expeditions, destinations, journalPosts] = await Promise.all([
+    getLiveExpeditions(),
+    getLiveDestinations(),
+    getLiveJournalPosts(),
+  ]);
+
   const staticRoutes = [
     '',
     '/about',

@@ -19,15 +19,18 @@ import { GlimpseDeckModal } from '@/components/sections/home/GlimpseDeckModal';
 import { expeditions as staticExpeditions } from '@/data/expeditions';
 import { getDefaultSiteConfig, type EnrichedExpedition, type LiveSiteData } from '@/lib/site-defaults';
 import { cn, isDynamicMediaUrl, sanitizeCmsHtml } from '@/lib/utils';
+import type { Destination } from '@/types';
 
 const PREFERRED_MOTO_SLUGS = ['ladakh-expedition', 'tibet-expedition', 'upper-mustang-expedition'];
 
 export function HomeSectionsTop({
   liveExpeditions,
   liveSiteData,
+  liveDestinations,
 }: {
   liveExpeditions?: EnrichedExpedition[];
   liveSiteData?: LiveSiteData;
+  liveDestinations?: Destination[];
 }) {
   const [activeInboundFilter, setActiveInboundFilter] = useState<string>('All');
   const [deckOpen, setDeckOpen] = useState(false);
@@ -64,6 +67,7 @@ export function HomeSectionsTop({
   return (
     <>
       {/* Quick Destination Showcase Rail */}
+      {site.features.showStoryStrip && (
       <section className="bg-[#F4F0E8] border-b border-[#E2DAD0] py-3.5 sm:py-4.5">
         <Container>
           <div className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory">
@@ -92,8 +96,10 @@ export function HomeSectionsTop({
           </div>
         </Container>
       </section>
+      )}
 
       {/* Upcoming 2027 Expeditions Interactive Showcase */}
+      {site.features.showUpcomingTrips && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8]">
         <Container className="space-y-6 sm:space-y-8">
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2DAD0]">
@@ -237,11 +243,16 @@ export function HomeSectionsTop({
           </div>
         </Container>
       </section>
+      )}
 
       {/* Signature Interactive Expanding Expedition Categories Showcase */}
-      <ExpeditionCategoriesShowcase />
+      {site.features.showFormatPanels && (
+        <ExpeditionCategoriesShowcase panels={site.formatPanels} />
+      )}
 
       {/* About Travelinkedd + Interactive Expedition Film */}
+      {site.features.showAboutSection && (
+      <>
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#F4F0E8] border-b border-[#E2DAD0]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -379,8 +390,11 @@ export function HomeSectionsTop({
         slides={site.glimpseDeck.slides}
         subtitle={site.glimpseDeck.title}
       />
+      </>
+      )}
 
       {/* Our Motorcycle Expeditions — Asymmetric Editorial Magazine Grid */}
+      {site.features.showMotorcycleGrid && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-[#EAE3D6] bg-topo-light">
         <Container>
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#D8CEC0] mb-5 sm:mb-7">
@@ -491,14 +505,18 @@ export function HomeSectionsTop({
           )}
         </Container>
       </section>
+      )}
 
       {/* Mid-Page Clickable Route Marquee Divider */}
-      <RouteMarquee />
+      {site.features.showRouteMarquee && <RouteMarquee stops={site.routeMarquee} />}
 
       {/* Interactive Topographic Expedition Route Map */}
-      <ExpeditionRouteMap />
+      {site.features.showRouteMap && (
+        <ExpeditionRouteMap liveDestinations={liveDestinations} />
+      )}
 
       {/* Travelinkedd INBOUND Magazine Carousel */}
+      {site.features.showInboundSection && (
       <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white">
         <Container>
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -579,6 +597,7 @@ export function HomeSectionsTop({
           </div>
         </Container>
       </section>
+      )}
     </>
   );
 }

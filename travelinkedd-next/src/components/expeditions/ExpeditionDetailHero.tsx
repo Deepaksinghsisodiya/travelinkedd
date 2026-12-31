@@ -47,7 +47,7 @@ export function ExpeditionDetailHero({
 
   return (
     <>
-      <section className="relative min-h-[44vh] sm:min-h-[52vh] lg:min-h-[58vh] flex items-end pt-24 md:pt-30 pb-7 sm:pb-11 bg-[#08100D] text-white overflow-hidden">
+      <section className="relative min-h-[40svh] sm:min-h-[50svh] lg:min-h-[58vh] flex items-end pt-20 sm:pt-24 md:pt-30 pb-6 sm:pb-10 lg:pb-12 bg-[#08100D] text-white overflow-hidden">
         <ParallaxImage
           src={heroImage}
           alt={title}

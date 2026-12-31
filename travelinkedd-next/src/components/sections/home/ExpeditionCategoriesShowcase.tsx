@@ -8,63 +8,16 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
-import { cn } from '@/lib/utils';
+import { DEFAULT_FORMAT_PANELS, type FormatPanelItemData } from '@/lib/site-defaults';
+import { cn, isDynamicMediaUrl } from '@/lib/utils';
 
-interface CategoryPanel {
-  num: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  image: string;
-  href: string;
-  tag: string;
-}
-
-const CATEGORIES: CategoryPanel[] = [
-  {
-    num: '01',
-    eyebrow: 'Royal Enfield Authorised',
-    title: 'Motorcycle Expeditions',
-    subtitle:
-      'High-altitude Himalayan & trans-border rides across Ladakh, Bhutan, Upper Mustang & Tibet.',
-    image: '/images/expeditions/bhutan.jpg',
-    href: '/expeditions/motorcycle',
-    tag: 'Guided Convoys',
-  },
-  {
-    num: '02',
-    eyebrow: 'Overland Convoys',
-    title: '4WD / AWD Self-Drive',
-    subtitle:
-      'Technical mountain tracks, high passes, and steppe trails in Kyrgyzstan, Zanskar & Spiti.',
-    image: '/images/expeditions/kyrgyzstan.jpg',
-    href: '/expeditions/4wd',
-    tag: 'SUV Expeditions',
-  },
-  {
-    num: '03',
-    eyebrow: 'Curated Small Groups',
-    title: 'Guided Himalayan Tours',
-    subtitle:
-      'Boutique lodges, backup mechanics, medical oxygen & seasoned expedition captains.',
-    image: '/images/expeditions/ladakh.jpg',
-    href: '/expeditions',
-    tag: 'All-Inclusive Support',
-  },
-  {
-    num: '04',
-    eyebrow: 'Bespoke Departures',
-    title: 'Private & Tailor-Made',
-    subtitle:
-      "Custom dates, private convoys, and curated stays built around your group's pace.",
-    image: '/images/expeditions/spiti-drone.jpg',
-    href: '/expeditions/private',
-    tag: 'Custom Routes',
-  },
-];
-
-export function ExpeditionCategoriesShowcase() {
+export function ExpeditionCategoriesShowcase({
+  panels,
+}: {
+  panels?: FormatPanelItemData[];
+}) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const items = panels && panels.length > 0 ? panels : DEFAULT_FORMAT_PANELS;
 
   return (
     <section className="py-8 sm:py-12 lg:py-14 xl:py-16 bg-white border-b border-[#E2DAD0] overflow-hidden">
@@ -89,7 +42,7 @@ export function ExpeditionCategoriesShowcase() {
 
         {/* Desktop Interactive Expanding Flex Photo Panels */}
         <div className="hidden lg:flex h-[450px] gap-3.5">
-          {CATEGORIES.map((item, idx) => {
+          {items.map((item, idx) => {
             const isActive = idx === activeIdx;
             return (
               <Link
@@ -107,6 +60,7 @@ export function ExpeditionCategoriesShowcase() {
                   src={item.image}
                   alt={item.title}
                   fill
+                  unoptimized={isDynamicMediaUrl(item.image)}
                   sizes="(max-width: 1280px) 45vw, 560px"
                   className={cn(
                     'object-cover object-center transition-transform duration-700 ease-out',
@@ -184,7 +138,7 @@ export function ExpeditionCategoriesShowcase() {
 
         {/* Mobile & Tablet Swipeable Snap Photo Cards */}
         <div className="flex lg:hidden gap-3.5 overflow-x-auto pb-2 no-scrollbar snap-x snap-mandatory">
-          {CATEGORIES.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.title}
               href={item.href}
@@ -194,6 +148,7 @@ export function ExpeditionCategoriesShowcase() {
                 src={item.image}
                 alt={item.title}
                 fill
+                unoptimized={isDynamicMediaUrl(item.image)}
                 sizes="(max-width: 640px) 82vw, 46vw"
                 className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
               />

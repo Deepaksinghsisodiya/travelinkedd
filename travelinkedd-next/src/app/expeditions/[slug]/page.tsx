@@ -174,11 +174,13 @@ async function ExpeditionDetailContent({
                     About the Expedition
                   </h2>
                 </Reveal>
-                <ExpeditionShareActions
-                  title={exp.title}
-                  duration={exp.duration}
-                  country={exp.country}
-                />
+                {siteData.features.enableShareAndPdf && (
+                  <ExpeditionShareActions
+                    title={exp.title}
+                    duration={exp.duration}
+                    country={exp.country}
+                  />
+                )}
               </div>
               <Reveal>
                 <p className="text-base text-[#525E58] leading-relaxed">{exp.summary}</p>
@@ -211,12 +213,14 @@ async function ExpeditionDetailContent({
                 </h2>
               </Reveal>
               <div data-no-print="true" className="space-y-5">
-                <ExpeditionElevationProfile
-                  days={exp.itinerary}
-                  maxAltitude={exp.maxAltitude}
-                  duration={exp.duration}
-                  distance={exp.distance}
-                />
+                {siteData.features.enableElevationProfile && (
+                  <ExpeditionElevationProfile
+                    days={exp.itinerary}
+                    maxAltitude={exp.maxAltitude}
+                    duration={exp.duration}
+                    distance={exp.distance}
+                  />
+                )}
                 <ItineraryAccordion days={exp.itinerary} />
               </div>
 
@@ -331,6 +335,8 @@ async function ExpeditionDetailContent({
             liveDepartures={exp.liveDepartures}
             whatsappIndia={siteData.brand.contact.whatsappIndia}
             brandName={siteData.brand.name}
+            showPricesPublicly={siteData.payments.showPricesPublicly}
+            depositPercentage={siteData.payments.depositPercentage}
           />
         </div>
 
@@ -356,7 +362,9 @@ async function ExpeditionDetailContent({
       >
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6A24C] truncate">{exp.duration}</p>
-          <p className="text-xs font-medium truncate">{exp.priceNote}</p>
+          <p className="text-xs font-medium truncate">
+            {siteData.payments.showPricesPublicly ? exp.priceNote : 'Enquire for Confirmed Pricing'}
+          </p>
         </div>
         <Link
           href={`/booking/${exp.slug}`}

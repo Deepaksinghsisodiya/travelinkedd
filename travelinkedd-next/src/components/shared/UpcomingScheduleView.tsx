@@ -84,7 +84,7 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
                 </div>
 
                 <div className="lg:col-span-4 flex items-center gap-3.5 min-w-0">
-                  <div className="relative w-14 h-11 rounded-md overflow-hidden shrink-0 bg-[#0C1512] hidden sm:block">
+                  <div className="relative w-14 h-14 sm:w-14 sm:h-11 rounded-md overflow-hidden shrink-0 bg-[#0C1512]">
                     <Image
                       src={tour.image}
                       alt={tour.title}
@@ -95,7 +95,7 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-display text-sm sm:text-base font-semibold text-[#121A17] truncate">
+                    <p className="font-display text-sm sm:text-base font-semibold text-[#121A17] line-clamp-2 lg:truncate leading-snug">
                       {tour.title}
                     </p>
                     <p className="text-[11px] uppercase tracking-wider text-[#BE5224] font-semibold mt-0.5 flex items-center gap-1">
@@ -116,8 +116,16 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
                   </span>
                 </div>
 
-                <div className="lg:col-span-2 flex flex-col sm:flex-row lg:justify-end gap-2">
-                  <Button href={reserveHref} variant="primary" size="sm" className="w-full sm:w-auto">
+                <div className="lg:col-span-2 grid grid-cols-2 sm:flex items-center lg:justify-end gap-2 w-full lg:w-auto shrink-0">
+                  <Button
+                    href={`/expeditions/${tour.expeditionSlug}`}
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto px-3 sm:px-3.5"
+                  >
+                    Itinerary
+                  </Button>
+                  <Button href={reserveHref} variant="primary" size="sm" className="w-full sm:w-auto px-3 sm:px-3.5">
                     Reserve
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>

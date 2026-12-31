@@ -97,7 +97,7 @@ export function ExpeditionElevationProfile({
   const activePt = profile.pts[safeIdx];
 
   return (
-    <div className="bg-[#0C1512] text-white rounded-lg border border-white/12 p-5 sm:p-6 space-y-4 overflow-hidden">
+    <div className="bg-[#0C1512] text-white rounded-lg border border-white/12 p-4 sm:p-6 space-y-4 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C] flex items-center gap-1.5">
@@ -117,10 +117,13 @@ export function ExpeditionElevationProfile({
         )}
       </div>
 
-      <div className="relative w-full">
+      <div className="relative w-full overflow-x-auto no-scrollbar -mx-1 px-1">
         <svg
           viewBox={`0 0 ${profile.W} ${profile.H}`}
-          className="w-full h-auto overflow-visible"
+          className={cn(
+            'w-full h-auto overflow-visible',
+            profile.pts.length > 7 && 'min-w-[500px] sm:min-w-0'
+          )}
           aria-label="Expedition stage and elevation profile"
         >
           <defs>
@@ -198,7 +201,7 @@ export function ExpeditionElevationProfile({
                   y={profile.H - 12}
                   textAnchor="middle"
                   className={cn(
-                    'text-[10px] font-mono transition-colors',
+                    'text-[11px] sm:text-[10px] font-mono transition-colors',
                     isSelected ? 'fill-[#D6A24C] font-semibold' : 'fill-white/45'
                   )}
                 >
@@ -210,15 +213,43 @@ export function ExpeditionElevationProfile({
         </svg>
       </div>
 
+      {/* Mobile Horizontal Day Pill Scrubber */}
+      <div
+        role="tablist"
+        aria-label="Select expedition day"
+        className="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1"
+      >
+        {profile.pts.map((pt, i) => {
+          const isSelected = i === safeIdx;
+          return (
+            <button
+              key={`pill-${pt.day}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveIdx(i)}
+              className={cn(
+                'min-h-[34px] px-3 rounded-full text-[11px] font-mono font-semibold shrink-0 border transition-colors cursor-pointer',
+                isSelected
+                  ? 'bg-[#BE5224] border-[#BE5224] text-white'
+                  : 'bg-[#F4F0E8]/10 border-white/15 text-white/80 hover:border-[#D6A24C]'
+              )}
+            >
+              D{pt.day}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Selected Day Telemetry Bar */}
-      <div className="bg-white/[0.06] border border-white/10 rounded-md px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="font-mono text-[10px] font-semibold tracking-wider text-[#D6A24C] bg-[#0C1512] border border-white/12 px-2 py-0.5 rounded-sm shrink-0">
+      <div className="bg-white/[0.06] border border-white/10 rounded-md px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+          <span className="font-mono text-[10px] font-semibold tracking-wider text-[#D6A24C] bg-[#0C1512] border border-white/12 px-2 py-0.5 rounded-sm shrink-0 mt-0.5 sm:mt-0">
             DAY {String(activePt.day).padStart(2, '0')}
           </span>
-          <span className="font-medium text-white truncate">{activePt.title}</span>
+          <span className="font-medium text-white line-clamp-2 sm:truncate leading-snug">{activePt.title}</span>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-white/75 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-white/75 shrink-0">
           {activePt.route && (
             <span className="inline-flex items-center gap-1">
               <Compass className="h-3 w-3 text-[#D6A24C]" />

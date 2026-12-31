@@ -39,11 +39,11 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
       </div>
 
       {/* Expedition Trail Timeline */}
-      <div className="relative pl-6 sm:pl-9">
+      <div className="relative pl-5 sm:pl-9">
         {/* Vertical mountain route trail spine */}
         <div
           aria-hidden="true"
-          className="absolute left-[9px] sm:left-[13px] top-5 bottom-5 w-[2px] bg-[#E2DAD0] rounded-full"
+          className="absolute left-[7px] sm:left-[13px] top-5 bottom-5 w-[2px] bg-[#E2DAD0] rounded-full"
         />
 
         <div className="space-y-3">
@@ -55,7 +55,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute -left-[22px] sm:-left-[29px] top-[22px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-300 z-10',
+                    'absolute -left-[19px] sm:-left-[29px] top-[20px] sm:top-[22px] h-3.5 w-3.5 rounded-full border-2 transition-all duration-300 z-10',
                     isOpen
                       ? 'bg-[#BE5224] border-[#F4F0E8] ring-4 ring-[#BE5224]/22 scale-110'
                       : 'bg-white border-[#C8BFB1]'
@@ -74,7 +74,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                     type="button"
                     onClick={() => toggleDay(item.day)}
                     aria-expanded={isOpen}
-                    className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3 sm:gap-4 text-left hover:bg-[#F4F0E8]/70 transition-colors cursor-pointer"
+                    className="w-full px-3.5 sm:px-6 py-3.5 sm:py-5 flex items-center justify-between gap-2.5 sm:gap-4 text-left hover:bg-[#F4F0E8]/70 transition-colors cursor-pointer"
                   >
                     <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
                       <span
@@ -106,7 +106,7 @@ export function ItineraryAccordion({ days }: { days: ItineraryDay[] }) {
                         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-2 text-sm text-[#525E58] leading-relaxed bg-[#F4F0E8]/65 space-y-3 border-t border-[#E2DAD0]/70">
+                        <div className="px-3.5 sm:px-6 pb-4 sm:pb-6 pt-2 text-sm text-[#525E58] leading-relaxed bg-[#F4F0E8]/65 space-y-3 border-t border-[#E2DAD0]/70">
                           <p>{item.description}</p>
                           {(item.route || item.altitude || item.accommodation || item.meals) && (
                             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#121A17]/88 pt-3 border-t border-[#E2DAD0]">

@@ -3,24 +3,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { Compass } from 'lucide-react';
+import { DEFAULT_ROUTE_MARQUEE, type RouteMarqueeStopData } from '@/lib/site-defaults';
 
-const routeStops = [
-  { label: 'KHARDUNG LA • 5,359M', href: '/expeditions/ladakh-expedition' },
-  { label: 'PANGONG TSO • LADAKH', href: '/expeditions/ladakh-expedition' },
-  { label: 'DOCHULA PASS • BHUTAN', href: '/expeditions/bhutan-motorcycle-expedition' },
-  { label: 'LO MANTHANG • UPPER MUSTANG', href: '/expeditions/upper-mustang-expedition' },
-  { label: 'ISSYK-KÖL • KYRGYZSTAN', href: '/expeditions/kyrgyzstan-winter-4x4-expedition' },
-  { label: 'EVEREST BASE CAMP • TIBET', href: '/expeditions/tibet-expedition' },
-  { label: 'GURUDONGMAR LAKE • 5,430M', href: '/expeditions/sikkim-luxury-motorcycle-expedition' },
-  { label: 'ZANSKAR VALLEY • HIMALAYAS', href: '/expeditions/zanskar-4wd-motorcycle-expedition' },
-  { label: 'SPITI VALLEY • WINTER 4×4', href: '/expeditions/spiti-valley-expedition' },
-];
+export function RouteMarquee({ stops }: { stops?: RouteMarqueeStopData[] }) {
+  const items = stops && stops.length > 0 ? stops : DEFAULT_ROUTE_MARQUEE;
 
-export function RouteMarquee() {
   return (
     <div className="bg-[#0C1512] text-[#F4F0E8] border-y border-white/10 py-2.5 sm:py-3 overflow-hidden select-none">
       <div className="animate-marquee">
-        {[...routeStops, ...routeStops].map((stop, idx) => (
+        {[...items, ...items].map((stop, idx) => (
           <Link
             key={`${stop.label}-${idx}`}
             href={stop.href}

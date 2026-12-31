@@ -38,6 +38,10 @@ export function getPublicExpeditionUrl(backendSlug: string): string {
   return `${getPublicWebsiteUrl()}/expeditions/${nextSlug}`;
 }
 
+export function getPublicDestinationUrl(slug: string): string {
+  return `${getPublicWebsiteUrl()}/destinations/${slug.trim().toLowerCase()}`;
+}
+
 /**
  * Triggers Next.js on-demand cache revalidation when CMS or settings change.
  * Never throws or blocks admin mutations if the public frontend isn't running locally.
@@ -45,10 +49,15 @@ export function getPublicExpeditionUrl(backendSlug: string): string {
 export async function triggerWebsiteRevalidate(): Promise<boolean> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2000);
+  const secret = import.meta.env.VITE_REVALIDATE_SECRET?.trim();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (secret) {
+    headers['x-revalidate-secret'] = secret;
+  }
   try {
     const res = await fetch(`${getPublicWebsiteUrl()}/api/revalidate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       signal: controller.signal,
     });
     return res.ok;

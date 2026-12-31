@@ -4,6 +4,7 @@ import { TrustCredentialsBar } from '@/components/shared/TrustCredentialsBar';
 import { HomeSectionsTop } from '@/components/sections/home/HomeSectionsTop';
 import { HomeSectionsBottom } from '@/components/sections/home/HomeSectionsBottom';
 import {
+  getLiveDestinations,
   getLiveExpeditions,
   getLiveSiteConfig,
   getLiveTestimonials,
@@ -19,16 +20,24 @@ async function LiveHero() {
       heroData={siteData.hero}
       youtubeVideoId={siteData.brand.founder.youtubeVideoId}
       expeditions={expeditions}
+      showQuickFinder={siteData.features.showQuickFinder}
     />
   );
 }
 
 async function LiveHomeSectionsTop() {
-  const [liveExpeditions, liveSiteData] = await Promise.all([
+  const [liveExpeditions, liveSiteData, liveDestinations] = await Promise.all([
     getLiveExpeditions(),
     getLiveSiteConfig(),
+    getLiveDestinations(),
   ]);
-  return <HomeSectionsTop liveExpeditions={liveExpeditions} liveSiteData={liveSiteData} />;
+  return (
+    <HomeSectionsTop
+      liveExpeditions={liveExpeditions}
+      liveSiteData={liveSiteData}
+      liveDestinations={liveDestinations}
+    />
+  );
 }
 
 async function LiveHomeSectionsBottom() {
@@ -41,6 +50,7 @@ async function LiveHomeSectionsBottom() {
 
 async function LiveTrustBar() {
   const siteData = await getLiveSiteConfig();
+  if (!siteData.features.showTrustBar) return null;
   return (
     <TrustCredentialsBar
       partnerBadge={siteData.brand.partnerBadge}

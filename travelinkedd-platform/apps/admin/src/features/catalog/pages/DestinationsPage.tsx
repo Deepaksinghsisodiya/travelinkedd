@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Formik, Form } from 'formik';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Edit2, Image as ImageIcon, Plus, Trash2 } from 'lucide-react';
+import { Edit2, ExternalLink, Image as ImageIcon, MapPin, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { DataTable } from '@/components/data-display/DataTable';
@@ -18,7 +18,13 @@ import { MediaPickerModal } from '@/components/cms/MediaPickerModal';
 import { PermissionGuard } from '@/app/guards/RouteGuards';
 import { PERMISSIONS } from '@/constants/permissions';
 import { extractApiError } from '@/utils/apiError';
-import { parseJsonStringList, resolvePublicAssetPreviewUrl, toJsonStringList, triggerWebsiteRevalidate } from '@/utils/websiteSync';
+import {
+  getPublicDestinationUrl,
+  parseJsonStringList,
+  resolvePublicAssetPreviewUrl,
+  toJsonStringList,
+  triggerWebsiteRevalidate,
+} from '@/utils/websiteSync';
 import { destinationSchema } from '@/validations/catalogSchemas';
 import {
   useCreateDestinationMutation,
@@ -58,14 +64,35 @@ export const DestinationsPage: React.FC = () => {
     () => [
       {
         header: 'Destination',
-        cell: ({ row }) => (
-          <div>
-            <p className="font-medium text-ink">{row.original.name}</p>
-            <p className="text-xs text-muted">
-              {row.original.country} {row.original.region ? `• ${row.original.region}` : ''}
-            </p>
-          </div>
-        ),
+        cell: ({ row }) => {
+          const thumb = row.original.featuredImageUrl
+            ? resolvePublicAssetPreviewUrl(row.original.featuredImageUrl)
+            : '';
+          return (
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-12 rounded-md bg-ivory border border-line overflow-hidden shrink-0 flex items-center justify-center">
+                {thumb ? (
+                  <img
+                    src={thumb}
+                    alt={row.original.name}
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <MapPin className="h-4 w-4 text-muted" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-medium text-ink truncate">{row.original.name}</p>
+                <p className="text-xs text-muted truncate">
+                  {row.original.country} {row.original.region ? `• ${row.original.region}` : ''}
+                </p>
+              </div>
+            </div>
+          );
+        },
       },
       {
         header: 'Difficulty',
@@ -90,23 +117,36 @@ export const DestinationsPage: React.FC = () => {
       {
         header: 'Actions',
         cell: ({ row }) => (
-          <PermissionGuard permission={PERMISSIONS.DESTINATIONS_MANAGE}>
-            <div className="flex gap-1.5">
-              <ATMButton
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setEditing(row.original);
-                  setModalOpen(true);
-                }}
+          <div className="flex items-center gap-1">
+            {row.original.status === 1 && (
+              <a
+                href={getPublicDestinationUrl(row.original.slug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Preview Live Destination Page"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-muted hover:text-primary hover:bg-ivory transition-colors"
               >
-                <Edit2 className="h-3.5 w-3.5" />
-              </ATMButton>
-              <ATMButton variant="ghost" size="sm" onClick={() => setDeleting(row.original)}>
-                <Trash2 className="h-3.5 w-3.5 text-danger" />
-              </ATMButton>
-            </div>
-          </PermissionGuard>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <PermissionGuard permission={PERMISSIONS.DESTINATIONS_MANAGE}>
+              <div className="flex gap-1">
+                <ATMButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setEditing(row.original);
+                    setModalOpen(true);
+                  }}
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                </ATMButton>
+                <ATMButton variant="ghost" size="sm" onClick={() => setDeleting(row.original)}>
+                  <Trash2 className="h-3.5 w-3.5 text-danger" />
+                </ATMButton>
+              </div>
+            </PermissionGuard>
+          </div>
         ),
       },
     ],

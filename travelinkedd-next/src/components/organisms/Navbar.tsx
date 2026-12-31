@@ -58,43 +58,45 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
       {/* Slim Scroll-Collapse Utility Dispatch Bar */}
-      <div
-        className={cn(
-          'hidden md:block bg-[#0B1713] text-[#F4F0E8]/80 overflow-hidden transition-all duration-300',
-          scrolled ? 'max-h-0 opacity-0 border-b-0' : 'max-h-10 opacity-100 border-b border-white/10'
-        )}
-      >
-        <Container className="flex items-center justify-between py-1.5 text-[11px] tracking-[0.04em]">
-          <p className="truncate pr-4 text-[#D6A24C] font-medium">
-            {activeBrand.announcementBanner || activeBrand.partnerBadge}
-          </p>
-          <div className="flex items-center gap-5 shrink-0">
-            <a
-              href={`tel:${activeBrand.contact.phone}`}
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <Phone className="h-3 w-3 text-[#D6A24C]" />
-              {activeBrand.contact.phone}
-            </a>
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <MessageCircle className="h-3 w-3 text-[#4ADE80]" />
-              WhatsApp Desk
-            </a>
-            <a
-              href={`mailto:${activeBrand.contact.email}`}
-              className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-            >
-              <Mail className="h-3 w-3 text-[#D6A24C]" />
-              {activeBrand.contact.email}
-            </a>
-          </div>
-        </Container>
-      </div>
+      {resolved.features.showAnnouncementBar && (
+        <div
+          className={cn(
+            'hidden md:block bg-[#0B1713] text-[#F4F0E8]/80 overflow-hidden transition-all duration-300',
+            scrolled ? 'max-h-0 opacity-0 border-b-0' : 'max-h-10 opacity-100 border-b border-white/10'
+          )}
+        >
+          <Container className="flex items-center justify-between py-1.5 text-[11px] tracking-[0.04em]">
+            <p className="truncate pr-4 text-[#D6A24C] font-medium">
+              {activeBrand.announcementBanner || activeBrand.partnerBadge}
+            </p>
+            <div className="flex items-center gap-5 shrink-0">
+              <a
+                href={`tel:${activeBrand.contact.phone}`}
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Phone className="h-3 w-3 text-[#D6A24C]" />
+                {activeBrand.contact.phone}
+              </a>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <MessageCircle className="h-3 w-3 text-[#4ADE80]" />
+                WhatsApp Desk
+              </a>
+              <a
+                href={`mailto:${activeBrand.contact.email}`}
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <Mail className="h-3 w-3 text-[#D6A24C]" />
+                {activeBrand.contact.email}
+              </a>
+            </div>
+          </Container>
+        </div>
+      )}
 
       {/* Main Navigation */}
       <nav
@@ -310,10 +312,10 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
-              href="/booking/kyrgyzstan-winter-4x4-expedition"
+              href={activeBrand.headerCta.href}
               className="group hidden sm:inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-[11px] font-semibold tracking-[0.11em] uppercase shadow-md shadow-[#BE5224]/25 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              Plan Your Trip
+              {activeBrand.headerCta.label}
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
 
@@ -392,7 +394,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                             type="button"
                             onClick={() => setMobileExpanded(isOpen ? null : item.label)}
                             aria-label={`Toggle ${item.label}`}
-                            className="p-2.5 text-[#525E58]"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525E58]"
                           >
                             <ChevronDown
                               className={cn(
@@ -451,11 +453,11 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
 
               <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E2DAD0] space-y-3">
                 <Link
-                  href="/booking/kyrgyzstan-winter-4x4-expedition"
+                  href={activeBrand.headerCta.href}
                   onClick={() => setMobileOpen(false)}
                   className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase shadow-md shadow-[#BE5224]/25 transition-colors"
                 >
-                  Plan Your Trip
+                  {activeBrand.headerCta.label}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <div className="grid grid-cols-2 gap-2.5">

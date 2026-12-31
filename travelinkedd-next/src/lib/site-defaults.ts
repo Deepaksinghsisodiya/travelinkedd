@@ -31,6 +31,21 @@ export interface HeroPillarItem {
   href: string;
 }
 
+export interface FormatPanelItemData {
+  num: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  href: string;
+  tag: string;
+}
+
+export interface RouteMarqueeStopData {
+  label: string;
+  href: string;
+}
+
 export interface HeroSectionData {
   headline: string;
   subtitle: string;
@@ -42,11 +57,13 @@ export interface HeroSectionData {
   backgroundVideoPoster?: string;
   slides: HeroSlideItem[];
   pillars: HeroPillarItem[];
+  formatPanels?: FormatPanelItemData[];
 }
 
 export interface WhyItemData {
   title: string;
   desc: string;
+  image?: string;
 }
 
 export interface GalleryItemData {
@@ -84,7 +101,80 @@ export interface LiveCmsPageContent {
   subtitle?: string | null;
   summary?: string | null;
   bodyHtml?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   metadata?: Record<string, unknown>;
+}
+
+export interface ClosingCtaData {
+  eyebrow: string;
+  title: string;
+  description: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+}
+
+export interface SiteFeatureFlags {
+  showAnnouncementBar: boolean;
+  showQuickFinder: boolean;
+  showTrustBar: boolean;
+  showStoryStrip: boolean;
+  showUpcomingTrips: boolean;
+  showFormatPanels: boolean;
+  showAboutSection: boolean;
+  showMotorcycleGrid: boolean;
+  showRouteMarquee: boolean;
+  showRouteMap: boolean;
+  showInboundSection: boolean;
+  showFounderAndStandards: boolean;
+  showTravelMemories: boolean;
+  showTestimonials: boolean;
+  showAssociates: boolean;
+  showClosingCta: boolean;
+  enableIntroCurtain: boolean;
+  enableWhatsAppButton: boolean;
+  enableCompareFeature: boolean;
+  enableNewsletter: boolean;
+  enableShareAndPdf: boolean;
+  enableElevationProfile: boolean;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+}
+
+export interface SitePaymentConfig {
+  allowOnlineBooking: boolean;
+  showPricesPublicly: boolean;
+  depositPercentage: number;
+  seatHoldMinutes: number;
+  enableWhatsAppBookingHandoff: boolean;
+  bankTransfer: {
+    enabled: boolean;
+    accountName: string;
+    bankName: string;
+    accountNumber: string;
+    ifsc: string;
+    instructions: string;
+  };
+  cheque: {
+    enabled: boolean;
+    payableTo: string;
+    instructions: string;
+  };
+  upi: {
+    enabled: boolean;
+    upiId: string;
+    qrImageUrl: string;
+  };
+  razorpay: {
+    enabled: boolean;
+    mode: string;
+  };
+  stripe: {
+    enabled: boolean;
+    mode: string;
+  };
 }
 
 export interface LiveSiteData {
@@ -98,6 +188,11 @@ export interface LiveSiteData {
     announcementBanner: string;
     logoUrl: string;
     experienceYears: number;
+    copyrightYear: string;
+    headerCta: {
+      label: string;
+      href: string;
+    };
     aboutSectionImage: string;
     aboutVideoPoster: string;
     testimonialsBackdropImage: string;
@@ -119,6 +214,7 @@ export interface LiveSiteData {
       name: string;
       alias: string;
       title: string;
+      quote: string;
       image: string;
       youtubeVideoId: string;
     };
@@ -156,7 +252,125 @@ export interface LiveSiteData {
   };
   pages: Record<string, LiveCmsPageContent>;
   associates: Associate[];
+  formatPanels: FormatPanelItemData[];
+  routeMarquee: RouteMarqueeStopData[];
+  closingCta: ClosingCtaData;
+  features: SiteFeatureFlags;
+  payments: SitePaymentConfig;
 }
+
+export const DEFAULT_SITE_FEATURES: SiteFeatureFlags = {
+  showAnnouncementBar: true,
+  showQuickFinder: true,
+  showTrustBar: true,
+  showStoryStrip: true,
+  showUpcomingTrips: true,
+  showFormatPanels: true,
+  showAboutSection: true,
+  showMotorcycleGrid: true,
+  showRouteMarquee: true,
+  showRouteMap: true,
+  showInboundSection: true,
+  showFounderAndStandards: true,
+  showTravelMemories: true,
+  showTestimonials: true,
+  showAssociates: true,
+  showClosingCta: true,
+  enableIntroCurtain: true,
+  enableWhatsAppButton: true,
+  enableCompareFeature: true,
+  enableNewsletter: true,
+  enableShareAndPdf: true,
+  enableElevationProfile: true,
+  maintenanceMode: false,
+  maintenanceMessage:
+    'We are currently updating our expedition schedules and digital desk. Please reach us directly on WhatsApp or phone for immediate bookings.',
+};
+
+export const DEFAULT_SITE_PAYMENTS: SitePaymentConfig = {
+  allowOnlineBooking: true,
+  showPricesPublicly: true,
+  depositPercentage: 30,
+  seatHoldMinutes: 30,
+  enableWhatsAppBookingHandoff: true,
+  bankTransfer: {
+    enabled: true,
+    accountName: 'Travelinkedd Odysseys LLP',
+    bankName: '',
+    accountNumber: '',
+    ifsc: '',
+    instructions: 'Share transfer UTR / reference number with our expedition desk after payment.',
+  },
+  cheque: {
+    enabled: true,
+    payableTo: 'Travelinkedd Odysseys LLP',
+    instructions: '',
+  },
+  upi: {
+    enabled: false,
+    upiId: '',
+    qrImageUrl: '',
+  },
+  razorpay: {
+    enabled: false,
+    mode: 'test',
+  },
+  stripe: {
+    enabled: false,
+    mode: 'test',
+  },
+};
+
+export const DEFAULT_FORMAT_PANELS: FormatPanelItemData[] = [
+  {
+    num: '01',
+    eyebrow: 'Royal Enfield Authorised',
+    title: 'Motorcycle Expeditions',
+    subtitle: 'High-altitude Himalayan & trans-border rides across Ladakh, Bhutan, Upper Mustang & Tibet.',
+    image: '/images/expeditions/bhutan.jpg',
+    href: '/expeditions/motorcycle',
+    tag: 'Guided Convoys',
+  },
+  {
+    num: '02',
+    eyebrow: 'Overland Convoys',
+    title: '4WD / AWD Self-Drive',
+    subtitle: 'Technical mountain tracks, high passes, and steppe trails in Kyrgyzstan, Zanskar & Spiti.',
+    image: '/images/expeditions/kyrgyzstan.jpg',
+    href: '/expeditions/4wd',
+    tag: 'SUV Expeditions',
+  },
+  {
+    num: '03',
+    eyebrow: 'Curated Small Groups',
+    title: 'Guided Himalayan Tours',
+    subtitle: 'Boutique lodges, backup mechanics, medical oxygen & seasoned expedition captains.',
+    image: '/images/expeditions/ladakh.jpg',
+    href: '/expeditions',
+    tag: 'All-Inclusive Support',
+  },
+  {
+    num: '04',
+    eyebrow: 'Bespoke Departures',
+    title: 'Private & Tailor-Made',
+    subtitle: "Custom dates, private convoys, and curated stays built around your group's pace.",
+    image: '/images/expeditions/spiti-drone.jpg',
+    href: '/expeditions/private',
+    tag: 'Custom Routes',
+  },
+];
+
+export const DEFAULT_ROUTE_MARQUEE: RouteMarqueeStopData[] = [
+  { label: 'KHARDUNG LA • 5,359M', href: '/expeditions/ladakh-expedition' },
+  { label: 'PANGONG TSO • LADAKH', href: '/expeditions/ladakh-expedition' },
+  { label: 'DOCHULA PASS • BHUTAN', href: '/expeditions/bhutan-motorcycle-expedition' },
+  { label: 'LO MANTHANG • UPPER MUSTANG', href: '/expeditions/upper-mustang-expedition' },
+  { label: 'ISSYK-KÖL • KYRGYZSTAN', href: '/expeditions/kyrgyzstan-winter-4x4-expedition' },
+  { label: 'EVEREST BASE CAMP • TIBET', href: '/expeditions/tibet-expedition' },
+  { label: 'GURUDONGMAR LAKE • 5,430M', href: '/expeditions/sikkim-luxury-motorcycle-expedition' },
+  { label: 'ZANSKAR VALLEY • HIMALAYAS', href: '/expeditions/zanskar-4wd-motorcycle-expedition' },
+  { label: 'SPITI VALLEY • WINTER 4×4', href: '/expeditions/spiti-valley-expedition' },
+];
 
 export const DEFAULT_STORY_STRIP: StoryStripItemData[] = [
   { name: 'Ladakh', img: '/images/expeditions/ladakh.jpg', href: '/expeditions/ladakh-expedition' },
@@ -265,6 +479,11 @@ export function getDefaultSiteConfig(): LiveSiteData {
       announcementBanner: siteConfig.partnerBadge,
       logoUrl: '/images/logo/logo-travelinkedd.svg',
       experienceYears: siteConfig.founder.corporateYears,
+      copyrightYear: '2026',
+      headerCta: {
+        label: 'Plan Your Trip',
+        href: '/booking/kyrgyzstan-winter-4x4-expedition',
+      },
       aboutSectionImage: '/images/hero/intro-expeditions.png',
       aboutVideoPoster: '/images/hero/himalaya-trek.jpg',
       testimonialsBackdropImage: '/images/expeditions/pangong.jpg',
@@ -274,6 +493,8 @@ export function getDefaultSiteConfig(): LiveSiteData {
         name: siteConfig.founder.name,
         alias: siteConfig.founder.alias,
         title: siteConfig.founder.title,
+        quote:
+          'It’s not just about the destination—it’s about the premium experience, safety, and camaraderie of getting there.',
         image: siteConfig.founder.image,
         youtubeVideoId: siteConfig.founder.youtubeVideoId,
       },
@@ -311,5 +532,26 @@ export function getDefaultSiteConfig(): LiveSiteData {
     },
     pages: {},
     associates: staticAssociates,
+    formatPanels: DEFAULT_FORMAT_PANELS,
+    routeMarquee: DEFAULT_ROUTE_MARQUEE,
+    closingCta: {
+      eyebrow: 'Begin Your Journey',
+      title: 'Your Next Great Expedition Starts Here.',
+      description:
+        'Join our small-group motorcycle and 4WD self-drive convoys or let our expedition desk design a private departure tailored to your dates.',
+      primaryLabel: 'Explore Expeditions',
+      primaryHref: '/expeditions',
+      secondaryLabel: 'Plan Your Journey',
+      secondaryHref: '/contact',
+    },
+    features: { ...DEFAULT_SITE_FEATURES },
+    payments: {
+      ...DEFAULT_SITE_PAYMENTS,
+      bankTransfer: { ...DEFAULT_SITE_PAYMENTS.bankTransfer },
+      cheque: { ...DEFAULT_SITE_PAYMENTS.cheque },
+      upi: { ...DEFAULT_SITE_PAYMENTS.upi },
+      razorpay: { ...DEFAULT_SITE_PAYMENTS.razorpay },
+      stripe: { ...DEFAULT_SITE_PAYMENTS.stripe },
+    },
   };
 }

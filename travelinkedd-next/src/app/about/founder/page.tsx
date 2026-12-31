@@ -8,11 +8,17 @@ import { getLiveSiteConfig } from '@/lib/live-catalog';
 import { getDefaultSiteConfig } from '@/lib/site-defaults';
 import { sanitizeCmsHtml, isDynamicMediaUrl } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'Founder — Arpan Dasgupta (ADG)',
-  description:
-    'Meet Arpan Dasgupta, popularly known as ADG, Founder & Curator-In-Chief of Travelinkedd Expeditions.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getLiveSiteConfig();
+  const cmsPage = site.pages['founder-story'];
+  return {
+    title: cmsPage?.seoTitle || `Founder — ${site.brand.founder.name} (${site.brand.founder.alias})`,
+    description:
+      cmsPage?.seoDescription ||
+      cmsPage?.summary ||
+      `Meet ${site.brand.founder.name}, popularly known as ${site.brand.founder.alias}, ${site.brand.founder.title} of ${site.brand.name} Expeditions.`,
+  };
+}
 
 async function LiveFounderContent() {
   const site = await getLiveSiteConfig();
@@ -63,7 +69,7 @@ async function LiveFounderContent() {
 
             <div className="lg:col-span-7 space-y-6">
               <blockquote className="font-editorial italic text-xl sm:text-2xl lg:text-[28px] text-[#0C1512] leading-snug border-l-2 border-[#BE5224] pl-5">
-                “It’s not just about the destination—it’s about the premium experience, safety, and camaraderie of getting there.”
+                “{site.brand.founder.quote}”
               </blockquote>
 
               {cmsPage?.bodyHtml ? (

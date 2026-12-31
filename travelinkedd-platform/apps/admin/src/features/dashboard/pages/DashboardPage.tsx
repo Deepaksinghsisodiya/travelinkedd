@@ -9,11 +9,22 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { motion } from 'framer-motion';
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
+  CalendarClock,
+  CheckCircle2,
+  Compass,
+  FileCheck2,
+  Globe,
+  MessageSquareMore,
   Plus,
+  SlidersHorizontal,
+  TicketCheck,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { ATMSkeleton } from '@/components/atoms/ATMSkeleton';
@@ -21,7 +32,7 @@ import { ATMBadge } from '@/components/atoms/ATMBadge';
 import { ATMSelectField } from '@/components/atoms/ATMSelectField';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useAppSelector } from '@/redux/hooks';
-import { useGetDashboardSummaryQuery } from '@/redux/services/cmsOperationsSystemApi';
+import { useGetDashboardSummaryQuery, useGetSettingsQuery } from '@/redux/services/cmsOperationsSystemApi';
 import { useGetDeparturesQuery, useGetExpeditionsQuery } from '@/redux/services/catalogApi';
 import { useGetBookingsQuery, useGetEnquiriesQuery } from '@/redux/services/bookingFinanceApi';
 import { BOOKING_STATUS_LABELS, ENQUIRY_STAGE_LABELS } from '@/types/bookingFinance';
@@ -35,11 +46,13 @@ export const DashboardPage: React.FC = () => {
 
   const canViewBookings = permissions.includes(PERMISSIONS.BOOKINGS_VIEW);
   const canViewEnquiries = permissions.includes(PERMISSIONS.ENQUIRIES_MANAGE);
+  const canManageSettings = permissions.includes(PERMISSIONS.SETTINGS_MANAGE);
 
   const { data: expRes } = useGetExpeditionsQuery({ page: 1, pageSize: 100 });
   const { data: depRes } = useGetDeparturesQuery({ page: 1, pageSize: 6 });
   const { data: bookingsRes } = useGetBookingsQuery({ page: 1, pageSize: 5 }, { skip: !canViewBookings });
   const { data: enquiriesRes } = useGetEnquiriesQuery({ page: 1, pageSize: 5 }, { skip: !canViewEnquiries });
+  const { data: settingsRes } = useGetSettingsQuery({}, { skip: !canManageSettings });
   const { data, isLoading } = useGetDashboardSummaryQuery({
     expeditionId: expeditionId || undefined,
     currency: currency || undefined,
@@ -47,6 +60,33 @@ export const DashboardPage: React.FC = () => {
 
   const summary = data?.data;
   const maxTopCount = Math.max(1, ...(summary?.topExpeditions.map((e) => e.bookingsCount) ?? [1]));
+
+  const settingsMap = new Map<string, string>();
+  for (const s of settingsRes?.data ?? []) {
+    if (!s.isSecret) settingsMap.set(s.key, s.value);
+  }
+  const emailConfigured =
+    settingsMap.get('EmailSendingEnabled') === 'true' && Boolean(settingsMap.get('SmtpHost')?.trim());
+  const maintenanceActive = settingsMap.get('MaintenanceMode') === 'true';
+
+  const attentionItems: Array<{ label: string; to: string; cta: string; tone: 'warning' | 'danger' | 'accent' }> = [];
+  if (summary) {
+    if (maintenanceActive) {
+      attentionItems.push({ label: 'Website Maintenance Mode is currently ON', to: '/configuration', cta: 'Turn OFF', tone: 'danger' });
+    }
+    if (summary.newEnquiries > 0) {
+      attentionItems.push({ label: `${summary.newEnquiries} new enquiry lead(s) waiting for reply`, to: '/enquiries', cta: 'Open CRM', tone: 'accent' });
+    }
+    if (summary.pendingBookings > 0) {
+      attentionItems.push({ label: `${summary.pendingBookings} booking(s) pending confirmation`, to: '/bookings', cta: 'Review', tone: 'warning' });
+    }
+    if (summary.pendingDocuments > 0) {
+      attentionItems.push({ label: `${summary.pendingDocuments} traveller document(s) pending review`, to: '/documents', cta: 'Verify', tone: 'warning' });
+    }
+    if (canManageSettings && !emailConfigured) {
+      attentionItems.push({ label: 'Email service is paused — add SMTP to send auto-receipts', to: '/configuration?tab=email', cta: 'Setup Email', tone: 'warning' });
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -102,91 +142,174 @@ export const DashboardPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Unified 4-Column Executive Metrics Ledger */}
-          <div className="saas-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line overflow-hidden">
-            <Link
-              to="/bookings"
-              className="group p-4 sm:p-5 hover:bg-ivory/60 transition-colors flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <span>Total Bookings</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-opacity" />
-              </div>
-              <p className="text-2xl sm:text-3xl font-display font-semibold text-ink tabular-nums">
-                {summary.totalBookings}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted">
-                <ATMBadge variant="success" dot>{summary.confirmedBookings} Confirmed</ATMBadge>
-                <span>{summary.pendingBookings} Pending</span>
-              </div>
-            </Link>
-
-            <Link
-              to="/enquiries"
-              className="group p-4 sm:p-5 hover:bg-ivory/60 transition-colors flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <span>CRM &amp; Travellers</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-opacity" />
-              </div>
-              <p className="text-2xl sm:text-3xl font-display font-semibold text-ink tabular-nums">
-                {summary.totalCustomers}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted">
-                <ATMBadge variant="accent">{summary.newEnquiries} New Leads</ATMBadge>
-                <span>Active pipeline</span>
-              </div>
-            </Link>
-
-            <Link
-              to="/departures"
-              className="group p-4 sm:p-5 hover:bg-ivory/60 transition-colors flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <span>Upcoming Batches</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-opacity" />
-              </div>
-              <p className="text-2xl sm:text-3xl font-display font-semibold text-ink tabular-nums">
-                {summary.upcomingDepartures}
-              </p>
-              <div className="flex items-center gap-2 text-xs text-muted">
-                <ATMBadge variant="info">{summary.availableSeats} Open Seats</ATMBadge>
-                <span>Live inventory</span>
-              </div>
-            </Link>
-
-            <Link
-              to="/documents"
-              className="group p-4 sm:p-5 hover:bg-ivory/60 transition-colors flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted">
-                <span>Pending Documents</span>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-opacity" />
-              </div>
-              <p className="text-2xl sm:text-3xl font-display font-semibold text-ink tabular-nums">
-                {summary.pendingDocuments}
-              </p>
-              <p className="text-xs text-muted">Passport, visa &amp; waiver queue</p>
-            </Link>
+          {/* 4 Vibrant Color-Coded Animated KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                to: '/bookings',
+                label: 'Total Bookings',
+                value: summary.totalBookings,
+                icon: TicketCheck,
+                gradient: 'from-[#174233] to-[#235C48]',
+                topBar: 'from-[#174233] via-[#235C48] to-[#D6A24C]',
+                shadow: 'shadow-emerald-950/20',
+                footer: (
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <ATMBadge variant="success" dot>{summary.confirmedBookings} Confirmed</ATMBadge>
+                    <span>{summary.pendingBookings} Pending</span>
+                  </div>
+                ),
+              },
+              {
+                to: '/enquiries',
+                label: 'CRM & Travellers',
+                value: summary.totalCustomers,
+                icon: Users,
+                gradient: 'from-[#BE5224] to-[#D96B38]',
+                topBar: 'from-[#BE5224] via-[#D46233] to-[#D6A24C]',
+                shadow: 'shadow-[#BE5224]/25',
+                footer: (
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <ATMBadge variant="accent">{summary.newEnquiries} New Leads</ATMBadge>
+                    <span>Active pipeline</span>
+                  </div>
+                ),
+              },
+              {
+                to: '/departures',
+                label: 'Upcoming Batches',
+                value: summary.upcomingDepartures,
+                icon: CalendarClock,
+                gradient: 'from-[#B8862D] to-[#D6A24C]',
+                topBar: 'from-[#B8862D] via-[#D6A24C] to-[#E5B964]',
+                shadow: 'shadow-amber-900/20',
+                footer: (
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <ATMBadge variant="warning">{summary.availableSeats} Open Seats</ATMBadge>
+                    <span>Live inventory</span>
+                  </div>
+                ),
+              },
+              {
+                to: '/documents',
+                label: 'Pending Documents',
+                value: summary.pendingDocuments,
+                icon: FileCheck2,
+                gradient: 'from-[#9E352B] to-[#C94B3E]',
+                topBar: 'from-[#9E352B] via-[#C94B3E] to-[#BE5224]',
+                shadow: 'shadow-red-900/20',
+                footer: <p className="text-xs text-muted">Passport, visa &amp; waiver queue</p>,
+              },
+            ].map((kpi, idx) => {
+              const Icon = kpi.icon;
+              return (
+                <motion.div
+                  key={kpi.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -3 }}
+                >
+                  <Link
+                    to={kpi.to}
+                    className="saas-card saas-card-hover group relative overflow-hidden p-5 flex flex-col justify-between gap-3 h-full"
+                  >
+                    <span className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${kpi.topBar}`} />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                        {kpi.label}
+                      </span>
+                      <span
+                        className={`h-9 w-9 rounded-xl bg-gradient-to-br ${kpi.gradient} text-white flex items-center justify-center shadow-md ${kpi.shadow} transition-transform duration-200 group-hover:scale-105`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                    </div>
+                    <p className="text-3xl font-display font-bold text-ink tabular-nums">
+                      {kpi.value}
+                    </p>
+                    {kpi.footer}
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
 
-          {/* Compact Workspace Quick Links Strip */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Needs Your Attention Today Inbox */}
+          <div className="saas-card p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink flex items-center gap-2">
+                {attentionItems.length > 0 ? (
+                  <AlertCircle className="h-4 w-4 text-accent" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                )}
+                Needs Your Attention Today
+              </p>
+              <span className="text-[11px] text-muted">
+                {attentionItems.length > 0 ? `${attentionItems.length} action item(s)` : 'All clear'}
+              </span>
+            </div>
+            {attentionItems.length === 0 ? (
+              <p className="text-xs text-muted">
+                All caught up — no pending bookings, unverified documents, or setup blockers right now.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {attentionItems.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-xs transition-colors ${
+                      item.tone === 'danger'
+                        ? 'border-danger/35 bg-danger/[0.04] hover:bg-danger/[0.08]'
+                        : item.tone === 'accent'
+                          ? 'border-accent/30 bg-accent/[0.04] hover:bg-accent/[0.08]'
+                          : 'border-line bg-ivory/60 hover:border-primary/40'
+                    }`}
+                  >
+                    <span className="font-medium text-ink truncate">{item.label}</span>
+                    <span className="font-semibold text-primary inline-flex items-center gap-1 shrink-0">
+                      {item.cta}
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 6-Tile Fast Tasks Launchpad */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
-              { to: '/website-builder', label: 'Website Studio' },
-              { to: '/expeditions', label: 'Expeditions & Itineraries' },
-              { to: '/departures', label: 'Batch Departures' },
-              { to: '/enquiries', label: 'CRM & Leads' },
-            ].map((q) => (
-              <Link
-                key={q.to}
-                to={q.to}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface border border-line hover:border-primary/50 text-xs font-medium text-ink transition-colors"
-              >
-                <span>{q.label}</span>
-                <ArrowRight className="h-3 w-3 text-muted" />
-              </Link>
-            ))}
+              { to: '/bookings?new=1', label: 'New Booking', sub: 'Reserve seats', icon: TicketCheck, tile: 'from-[#174233] to-[#235C48]', show: permissions.includes(PERMISSIONS.BOOKINGS_CREATE) },
+              { to: '/enquiries', label: 'CRM Leads', sub: 'Reply to enquiries', icon: MessageSquareMore, tile: 'from-[#BE5224] to-[#D96B38]', show: canViewEnquiries },
+              { to: '/expeditions', label: 'Expeditions', sub: 'Edit itineraries', icon: Compass, tile: 'from-[#2D6A5F] to-[#3B8577]', show: permissions.includes(PERMISSIONS.EXPEDITIONS_VIEW) },
+              { to: '/departures', label: 'Batches', sub: 'Dates & seats', icon: CalendarClock, tile: 'from-[#B8862D] to-[#D6A24C]', show: permissions.includes(PERMISSIONS.DEPARTURES_MANAGE) },
+              { to: '/website-builder', label: 'Website Studio', sub: 'Hero & pages', icon: Globe, tile: 'from-[#0C1512] to-[#1F3A2F]', show: permissions.includes(PERMISSIONS.CMS_PUBLISH) },
+              { to: '/configuration', label: 'Setup & Config', sub: 'ON/OFF switches', icon: SlidersHorizontal, tile: 'from-[#9E352B] to-[#BE5224]', show: canManageSettings },
+            ]
+              .filter((q) => q.show)
+              .map((q) => {
+                const Icon = q.icon;
+                return (
+                  <Link
+                    key={q.to}
+                    to={q.to}
+                    className="saas-card saas-card-hover p-3.5 flex items-center gap-3 group"
+                  >
+                    <span
+                      className={`h-9 w-9 rounded-xl bg-gradient-to-br ${q.tile} text-white flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105`}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-ink truncate">{q.label}</p>
+                      <p className="text-[10px] text-muted truncate">{q.sub}</p>
+                    </div>
+                  </Link>
+                );
+              })}
           </div>
 
           {/* Multi-Currency Collection Progress */}
@@ -208,9 +331,9 @@ export const DashboardPage: React.FC = () => {
                     <p className="text-2xl font-display font-semibold text-ink tabular-nums">
                       {f.currency} {f.collectedRevenue.toLocaleString()}
                     </p>
-                    <div className="h-1.5 rounded bg-ivory overflow-hidden border border-line">
+                    <div className="h-2 rounded-full bg-[#EAE3D6] overflow-hidden">
                       <div
-                        className="h-full bg-primary transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-[#174233] to-[#2A755B] transition-all duration-500"
                         style={{ width: `${ratio}%` }}
                       />
                     </div>
@@ -269,17 +392,18 @@ export const DashboardPage: React.FC = () => {
                     <AreaChart data={summary.monthlySeries}>
                       <defs>
                         <linearGradient id="tlkMetricGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#1B4D3E" stopOpacity={0.22} />
-                          <stop offset="95%" stopColor="#1B4D3E" stopOpacity={0.01} />
+                          <stop offset="5%" stopColor="#BE5224" stopOpacity={0.30} />
+                          <stop offset="95%" stopColor="#BE5224" stopOpacity={0.02} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E0" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2DAD0" vertical={false} />
                       <XAxis dataKey="month" fontSize={11} tickLine={false} axisLine={false} />
                       <YAxis fontSize={11} tickLine={false} axisLine={false} />
                       <Tooltip
                         contentStyle={{
-                          borderRadius: '0.5rem',
-                          borderColor: '#E4E4E0',
+                          borderRadius: '0.75rem',
+                          borderColor: '#E2DAD0',
+                          boxShadow: '0 8px 24px -8px rgba(12,21,18,0.16)',
                           fontSize: '12px',
                         }}
                       />
@@ -287,8 +411,8 @@ export const DashboardPage: React.FC = () => {
                         type="monotone"
                         dataKey={chartMetric}
                         name={chartMetric === 'bookingsCount' ? 'Bookings' : 'Collected Revenue'}
-                        stroke="#1B4D3E"
-                        strokeWidth={2}
+                        stroke="#BE5224"
+                        strokeWidth={2.5}
                         fill="url(#tlkMetricGrad)"
                       />
                     </AreaChart>
@@ -319,9 +443,9 @@ export const DashboardPage: React.FC = () => {
                               {e.bookingsCount}
                             </span>
                           </div>
-                          <div className="h-1.5 rounded bg-ivory overflow-hidden">
+                          <div className="h-2 rounded-full bg-[#EAE3D6] overflow-hidden">
                             <div
-                              className="h-full bg-accent transition-all duration-500"
+                              className="h-full rounded-full bg-gradient-to-r from-[#BE5224] to-[#D6A24C] transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>

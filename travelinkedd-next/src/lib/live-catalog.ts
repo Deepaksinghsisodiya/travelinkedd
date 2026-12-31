@@ -21,6 +21,7 @@ import {
   getDefaultSiteConfig,
   type DeckSlideItemData,
   type EnrichedExpedition,
+  type FormatPanelItemData,
   type GalleryItemData,
   type HeroSectionData,
   type InboundTourItemData,
@@ -28,6 +29,7 @@ import {
   type LiveDepartureSlot,
   type LiveSiteData,
   type PastMemoryItemData,
+  type RouteMarqueeStopData,
   type StoryStripItemData,
   type WhyItemData,
 } from '@/lib/site-defaults';
@@ -61,6 +63,19 @@ function safeJson<T>(raw?: string | null): T | null {
   }
 }
 
+function parseBool(raw: string | undefined, fallback: boolean): boolean {
+  if (!raw) return fallback;
+  const v = raw.trim().toLowerCase();
+  if (v === 'true' || v === '1') return true;
+  if (v === 'false' || v === '0') return false;
+  return fallback;
+}
+
+function parsePositiveInt(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : fallback;
+}
+
 export async function getLiveSiteConfig(): Promise<LiveSiteData> {
   'use cache';
   cacheLife({ revalidate: 15 });
@@ -79,6 +94,7 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
   const inboundCms = sections.find((x) => x.slug === 'home-inbound-tours');
   const deckCms = sections.find((x) => x.slug === 'home-glimpse-deck');
   const memoriesCms = sections.find((x) => x.slug === 'home-travel-memories');
+  const marqueeCms = sections.find((x) => x.slug === 'home-route-marquee');
   const primaryNavCms = (dto.navigation ?? []).find((x) => x.slug === 'primary-nav');
 
   const heroMeta = safeJson<Partial<HeroSectionData>>(heroCms?.metadataJson);
@@ -88,6 +104,7 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
   const inboundMeta = safeJson<InboundTourItemData[]>(inboundCms?.metadataJson);
   const deckMeta = safeJson<DeckSlideItemData[]>(deckCms?.metadataJson);
   const memoriesMeta = safeJson<PastMemoryItemData[]>(memoriesCms?.metadataJson);
+  const marqueeMeta = safeJson<RouteMarqueeStopData[]>(marqueeCms?.metadataJson);
   const navMeta = safeJson<NavItem[]>(primaryNavCms?.metadataJson);
 
   const pagesMap: Record<string, LiveCmsPageContent> = {};
@@ -98,6 +115,8 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
       subtitle: p.subtitle,
       summary: p.summary,
       bodyHtml: p.bodyHtml,
+      seoTitle: p.seoTitle,
+      seoDescription: p.seoDescription,
       metadata: safeJson<Record<string, unknown>>(p.metadataJson) ?? undefined,
     };
   }
@@ -131,6 +150,11 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
       announcementBanner: s.AnnouncementBanner || s.PartnerBadge || base.brand.announcementBanner,
       logoUrl: s.BrandLogoUrl || base.brand.logoUrl,
       experienceYears: Number.isFinite(parsedExpYears) && parsedExpYears > 0 ? parsedExpYears : base.brand.experienceYears,
+      copyrightYear: s.CopyrightYear || base.brand.copyrightYear,
+      headerCta: {
+        label: s.HeaderCtaLabel || base.brand.headerCta.label,
+        href: s.HeaderCtaHref || base.brand.headerCta.href,
+      },
       aboutSectionImage: s.AboutSectionImage || base.brand.aboutSectionImage,
       aboutVideoPoster: s.AboutVideoPoster || base.brand.aboutVideoPoster,
       testimonialsBackdropImage: s.TestimonialsBackdropImage || base.brand.testimonialsBackdropImage,
@@ -152,6 +176,7 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
         name: s.FounderName || base.brand.founder.name,
         alias: s.FounderAlias || base.brand.founder.alias,
         title: s.FounderTitle || base.brand.founder.title,
+        quote: s.FounderQuote || base.brand.founder.quote,
         image: s.FounderImage || base.brand.founder.image,
         youtubeVideoId: s.FounderYoutubeId || base.brand.founder.youtubeVideoId,
       },
@@ -200,6 +225,80 @@ export async function getLiveSiteConfig(): Promise<LiveSiteData> {
     },
     pages: pagesMap,
     associates: mappedAssociates,
+    formatPanels:
+      heroMeta?.formatPanels && heroMeta.formatPanels.length > 0
+        ? (heroMeta.formatPanels as FormatPanelItemData[])
+        : base.formatPanels,
+    routeMarquee:
+      marqueeMeta && marqueeMeta.length > 0 ? marqueeMeta : base.routeMarquee,
+    closingCta: {
+      eyebrow: s.ClosingCtaEyebrow || base.closingCta.eyebrow,
+      title: s.ClosingCtaTitle || base.closingCta.title,
+      description: s.ClosingCtaDescription || base.closingCta.description,
+      primaryLabel: s.ClosingCtaPrimaryLabel || base.closingCta.primaryLabel,
+      primaryHref: s.ClosingCtaPrimaryHref || base.closingCta.primaryHref,
+      secondaryLabel: s.ClosingCtaSecondaryLabel || base.closingCta.secondaryLabel,
+      secondaryHref: s.ClosingCtaSecondaryHref || base.closingCta.secondaryHref,
+    },
+    features: {
+      showAnnouncementBar: parseBool(s.ShowAnnouncementBar, base.features.showAnnouncementBar),
+      showQuickFinder: parseBool(s.ShowQuickFinder, base.features.showQuickFinder),
+      showTrustBar: parseBool(s.ShowTrustBar, base.features.showTrustBar),
+      showStoryStrip: parseBool(s.ShowStoryStrip, base.features.showStoryStrip),
+      showUpcomingTrips: parseBool(s.ShowUpcomingTrips, base.features.showUpcomingTrips),
+      showFormatPanels: parseBool(s.ShowFormatPanels, base.features.showFormatPanels),
+      showAboutSection: parseBool(s.ShowAboutSection, base.features.showAboutSection),
+      showMotorcycleGrid: parseBool(s.ShowMotorcycleGrid, base.features.showMotorcycleGrid),
+      showRouteMarquee: parseBool(s.ShowRouteMarquee, base.features.showRouteMarquee),
+      showRouteMap: parseBool(s.ShowRouteMap, base.features.showRouteMap),
+      showInboundSection: parseBool(s.ShowInboundSection, base.features.showInboundSection),
+      showFounderAndStandards: parseBool(s.ShowFounderAndStandards, base.features.showFounderAndStandards),
+      showTravelMemories: parseBool(s.ShowTravelMemories, base.features.showTravelMemories),
+      showTestimonials: parseBool(s.ShowTestimonials, base.features.showTestimonials),
+      showAssociates: parseBool(s.ShowAssociates, base.features.showAssociates),
+      showClosingCta: parseBool(s.ShowClosingCta, base.features.showClosingCta),
+      enableIntroCurtain: parseBool(s.EnableIntroCurtain, base.features.enableIntroCurtain),
+      enableWhatsAppButton: parseBool(s.EnableWhatsAppButton, base.features.enableWhatsAppButton),
+      enableCompareFeature: parseBool(s.EnableCompareFeature, base.features.enableCompareFeature),
+      enableNewsletter: parseBool(s.EnableNewsletter, base.features.enableNewsletter),
+      enableShareAndPdf: parseBool(s.EnableShareAndPdf, base.features.enableShareAndPdf),
+      enableElevationProfile: parseBool(s.EnableElevationProfile, base.features.enableElevationProfile),
+      maintenanceMode: parseBool(s.MaintenanceMode, base.features.maintenanceMode),
+      maintenanceMessage: s.MaintenanceMessage || base.features.maintenanceMessage,
+    },
+    payments: {
+      allowOnlineBooking: parseBool(s.AllowOnlineBooking, base.payments.allowOnlineBooking),
+      showPricesPublicly: parseBool(s.ShowPricesPublicly, base.payments.showPricesPublicly),
+      depositPercentage: parsePositiveInt(s.DepositPercentage, base.payments.depositPercentage),
+      seatHoldMinutes: parsePositiveInt(s.SeatHoldMinutes, base.payments.seatHoldMinutes),
+      enableWhatsAppBookingHandoff: parseBool(s.EnableWhatsAppBookingHandoff, base.payments.enableWhatsAppBookingHandoff),
+      bankTransfer: {
+        enabled: parseBool(s.PaymentBankTransferEnabled, base.payments.bankTransfer.enabled),
+        accountName: s.PaymentBankAccountName || base.payments.bankTransfer.accountName,
+        bankName: s.PaymentBankName || '',
+        accountNumber: s.PaymentBankAccountNumber || '',
+        ifsc: s.PaymentBankIfsc || '',
+        instructions: s.PaymentBankInstructions || base.payments.bankTransfer.instructions,
+      },
+      cheque: {
+        enabled: parseBool(s.PaymentChequeEnabled, base.payments.cheque.enabled),
+        payableTo: s.PaymentChequePayableTo || base.payments.cheque.payableTo,
+        instructions: s.PaymentChequeInstructions || '',
+      },
+      upi: {
+        enabled: parseBool(s.PaymentUpiEnabled, base.payments.upi.enabled),
+        upiId: s.PaymentUpiId || '',
+        qrImageUrl: s.PaymentUpiQrUrl || '',
+      },
+      razorpay: {
+        enabled: parseBool(s.PaymentRazorpayEnabled, base.payments.razorpay.enabled),
+        mode: s.PaymentRazorpayMode || 'test',
+      },
+      stripe: {
+        enabled: parseBool(s.PaymentStripeEnabled, base.payments.stripe.enabled),
+        mode: s.PaymentStripeMode || 'test',
+      },
+    },
   };
 }
 
