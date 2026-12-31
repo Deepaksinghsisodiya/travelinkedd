@@ -11,7 +11,7 @@ import { Reveal } from '@/components/animations/Reveal';
 import { ImageReveal } from '@/components/animations/ImageReveal';
 import { StaggerGrid } from '@/components/animations/StaggerGrid';
 import { AnimatedCounter } from '@/components/animations/AnimatedCounter';
-import { ExpeditionCarousel } from '@/components/shared/ExpeditionCarousel';
+import { ContinuousGlideCarousel } from '@/components/shared/ContinuousGlideCarousel';
 import { RouteMarquee } from '@/components/shared/RouteMarquee';
 import { ExpeditionCategoriesShowcase } from '@/components/sections/home/ExpeditionCategoriesShowcase';
 import { ExpeditionRouteMap } from '@/components/sections/home/ExpeditionRouteMap';
@@ -76,14 +76,6 @@ export function HomeSectionsTop({
           onTouchCancel={() => setStoryTouchPaused(false)}
         >
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F4F0E8] to-transparent z-10"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#F4F0E8] to-transparent z-10"
-          />
-          <div
             className={shouldLoopStories ? 'animate-rail-slow py-1' : 'flex items-stretch justify-center gap-3 py-1'}
             style={storyTouchPaused ? { animationPlayState: 'paused' } : undefined}
           >
@@ -137,10 +129,9 @@ export function HomeSectionsTop({
             </Button>
           </Reveal>
 
-          <ExpeditionCarousel
-            autoPlayInterval={3600}
-            fadeColorClass="from-[#F4F0E8]/90"
-            slideClassName="flex-[0_0_88%] min-[420px]:flex-[0_0_82%] sm:flex-[0_0_66%] md:flex-[0_0_50%] lg:flex-[0_0_44%] xl:flex-[0_0_38%]"
+          <ContinuousGlideCarousel
+            durationSec={38}
+            itemClassName="mr-4 sm:mr-5 w-[84vw] max-w-[340px] sm:w-[360px] lg:w-[400px] xl:w-[420px]"
           >
             {upcomingHighlights.map((exp) => (
               <article
@@ -206,7 +197,7 @@ export function HomeSectionsTop({
                 </div>
               </article>
             ))}
-          </ExpeditionCarousel>
+          </ContinuousGlideCarousel>
         </Container>
       </section>
       )}
@@ -527,10 +518,10 @@ export function HomeSectionsTop({
           </Reveal>
 
           <div className="mt-8">
-            <ExpeditionCarousel
-              resetKey={activeInboundFilter}
-              autoPlayInterval={3400}
-              slideClassName="flex-[0_0_80%] min-[400px]:flex-[0_0_72%] sm:flex-[0_0_48%] md:flex-[0_0_34%] lg:flex-[0_0_24%]"
+            <ContinuousGlideCarousel
+              key={activeInboundFilter}
+              durationSec={44}
+              itemClassName="mr-4 sm:mr-5 w-[76vw] max-w-[300px] sm:w-[270px] lg:w-[285px] xl:w-[300px]"
             >
               {filteredInbound.map((item) => (
                 <Link
@@ -563,7 +554,7 @@ export function HomeSectionsTop({
                   </div>
                 </Link>
               ))}
-            </ExpeditionCarousel>
+            </ContinuousGlideCarousel>
           </div>
         </Container>
       </section>

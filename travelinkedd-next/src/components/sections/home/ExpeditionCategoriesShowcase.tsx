@@ -1,34 +1,22 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
 import { Button } from '@/components/atoms/Button';
 import { Reveal } from '@/components/animations/Reveal';
-import { ExpeditionCarousel } from '@/components/shared/ExpeditionCarousel';
+import { ContinuousGlideCarousel } from '@/components/shared/ContinuousGlideCarousel';
 import { DEFAULT_FORMAT_PANELS, type FormatPanelItemData } from '@/lib/site-defaults';
-import { cn, isDynamicMediaUrl } from '@/lib/utils';
+import { isDynamicMediaUrl } from '@/lib/utils';
 
 export function ExpeditionCategoriesShowcase({
   panels,
 }: {
   panels?: FormatPanelItemData[];
 }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const items = panels && panels.length > 0 ? panels : DEFAULT_FORMAT_PANELS;
-
-  useEffect(() => {
-    if (isPaused || items.length <= 1) return;
-
-    const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % items.length);
-    }, 4800);
-    return () => window.clearInterval(timer);
-  }, [isPaused, items.length, activeIdx]);
 
   return (
     <section className="section-py bg-white border-b border-[#E2DAD0] overflow-hidden">
@@ -51,162 +39,54 @@ export function ExpeditionCategoriesShowcase({
           </Button>
         </Reveal>
 
-        {/* Desktop Interactive Expanding Flex Photo Panels */}
-        <div
-          className="hidden lg:flex h-[450px] gap-3.5"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocusCapture={() => setIsPaused(true)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              setIsPaused(false);
-            }
-          }}
+        <ContinuousGlideCarousel
+          durationSec={36}
+          itemClassName="mr-4 sm:mr-5 w-[82vw] max-w-[330px] sm:w-[320px] lg:w-[350px] xl:w-[370px]"
         >
-          {items.map((item, idx) => {
-            const isActive = idx === activeIdx;
-            return (
-              <Link
-                key={item.title}
-                href={item.href}
-                data-cursor="EXPLORE"
-                onMouseEnter={() => setActiveIdx(idx)}
-                onFocus={() => setActiveIdx(idx)}
-                className={cn(
-                  'relative rounded-lg overflow-hidden bg-[#0C1512] border border-white/10 shadow-[0_20px_50px_-20px_rgba(12,21,18,0.45)] transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between p-6 min-w-0',
-                  isActive ? 'flex-[2.6]' : 'flex-[1]'
-                )}
-              >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  unoptimized={isDynamicMediaUrl(item.image)}
-                  sizes="(max-width: 1280px) 45vw, 560px"
-                  className={cn(
-                    'object-cover object-center transition-transform duration-700 ease-out',
-                    isActive ? 'scale-105' : 'scale-100'
-                  )}
-                />
-                <div
-                  className={cn(
-                    'absolute inset-0 transition-opacity duration-500 pointer-events-none',
-                    isActive
-                      ? 'bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/35 to-black/15 opacity-100'
-                      : 'bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/55 to-[#08100D]/30 opacity-100'
-                  )}
-                />
+          {items.map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              data-cursor="EXPLORE"
+              className="group relative aspect-[4/5] sm:aspect-[3/4] rounded-2xl overflow-hidden bg-[#0C1512] border border-[#E2DAD0] shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] hover:shadow-[0_24px_48px_-16px_rgba(14,28,23,0.45)] flex flex-col justify-between p-5 sm:p-6 transition-shadow duration-300"
+            >
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                unoptimized={isDynamicMediaUrl(item.image)}
+                sizes="(max-width: 640px) 82vw, (max-width: 1024px) 320px, 370px"
+                className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/94 via-[#08100D]/36 to-black/15 pointer-events-none" />
 
-                {/* Top row: number & tag pill */}
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
-                    {item.num}
-                  </span>
-                  <span
-                    className={cn(
-                      'rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap transition-all duration-300',
-                      isActive ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'
-                    )}
-                  >
-                    {item.tag}
-                  </span>
-                </div>
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
+                  {item.num}
+                </span>
+                <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+                  {item.tag}
+                </span>
+              </div>
 
-                {/* Bottom copy */}
-                <div className="relative z-10 flex flex-col items-start">
-                  <p
-                    className={cn(
-                      'text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C] transition-all duration-300 whitespace-nowrap overflow-hidden',
-                      isActive ? 'opacity-100 max-h-6 mb-1.5' : 'opacity-0 max-h-0 mb-0'
-                    )}
-                  >
-                    {item.eyebrow}
-                  </p>
-                  <h3
-                    className={cn(
-                      'font-display font-semibold text-white leading-tight transition-all duration-300',
-                      isActive ? 'text-3xl' : 'text-lg'
-                    )}
-                  >
-                    {item.title}
-                  </h3>
-
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      opacity: isActive ? 1 : 0,
-                      y: isActive ? 0 : 12,
-                    }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      'overflow-hidden transition-[max-height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                      isActive ? 'max-h-40 mt-2.5' : 'max-h-0 mt-0 pointer-events-none'
-                    )}
-                  >
-                    <p className="text-sm text-white/85 max-w-md leading-relaxed">
-                      {item.subtitle}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors">
-                      Explore Format
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </motion.div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Mobile & Tablet Auto-Sliding Photo Cards */}
-        <div className="lg:hidden">
-          <ExpeditionCarousel
-            autoPlayInterval={4200}
-            slideClassName="flex-[0_0_84%] min-[400px]:flex-[0_0_78%] sm:flex-[0_0_48%]"
-          >
-            {items.map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#0C1512] border border-[#E2DAD0] shadow-[0_14px_34px_-16px_rgba(14,28,23,0.3)] flex flex-col justify-between p-5"
-              >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  unoptimized={isDynamicMediaUrl(item.image)}
-                  sizes="(max-width: 640px) 84vw, 48vw"
-                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/32 to-black/15 pointer-events-none" />
-
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold tracking-[0.2em] text-[#D6A24C]">
-                    {item.num}
-                  </span>
-                  <span className="rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
-                    {item.tag}
-                  </span>
-                </div>
-
-                <div className="relative z-10 space-y-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
-                    {item.eyebrow}
-                  </p>
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-white/82 leading-relaxed break-words">
-                    {item.subtitle}
-                  </p>
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
-                    Explore
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </ExpeditionCarousel>
-        </div>
+              <div className="relative z-10 space-y-2.5 transition-transform duration-300 group-hover:-translate-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
+                  {item.eyebrow}
+                </p>
+                <h3 className="font-display text-xl sm:text-2xl font-semibold text-white group-hover:text-[#D6A24C] transition-colors leading-tight break-words">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-white/84 leading-relaxed break-words">
+                  {item.subtitle}
+                </p>
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] group-hover:bg-[#9E421B] text-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.13em] transition-colors">
+                  Explore Format
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </ContinuousGlideCarousel>
       </Container>
     </section>
   );

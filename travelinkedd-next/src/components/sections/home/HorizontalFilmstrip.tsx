@@ -30,16 +30,6 @@ export function HorizontalFilmstrip({
       onTouchEnd={() => setTouchPaused(false)}
       onTouchCancel={() => setTouchPaused(false)}
     >
-      {/* Soft Edge Fade Masks */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-[#F4F0E8] to-transparent z-10"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-[#F4F0E8] to-transparent z-10"
-      />
-
       <div
         className={shouldLoop ? 'animate-filmstrip' : 'flex gap-4'}
         style={touchPaused ? { animationPlayState: 'paused' } : undefined}

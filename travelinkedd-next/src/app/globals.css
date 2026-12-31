@@ -148,10 +148,19 @@ h1, h2, .font-display {
   will-change: transform;
 }
 
+.animate-glide-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+
 .animate-rail-slow:hover,
 .animate-rail-slow:focus-within,
 .animate-filmstrip:hover,
-.animate-filmstrip:focus-within {
+.animate-filmstrip:focus-within,
+.animate-glide-track:hover,
+.animate-glide-track:focus-within {
   animation-play-state: paused;
 }
 

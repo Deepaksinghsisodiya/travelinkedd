@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ChevronDown, Phone, Mail, ArrowRight, MessageCircle } from 'lucide-react';
+import { Menu, X, ChevronDown, Phone, Mail, ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react';
 import { mainNav } from '@/data/navigation';
 import { getDefaultSiteConfig, type LiveSiteData } from '@/lib/site-defaults';
 import { cn, formatWhatsAppUrl, isDynamicMediaUrl } from '@/lib/utils';
@@ -28,11 +28,55 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
     image?: string;
   } | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const [menuBox, setMenuBox] = useState<{ left: number; width: number } | null>(null);
+  const navRowRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false
   );
+
+  const cancelCloseMenu = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleCloseMenu = () => {
+    cancelCloseMenu();
+    closeTimerRef.current = window.setTimeout(() => {
+      setActiveMenu(null);
+      setHoveredSub(null);
+    }, 120);
+  };
+
+  const openMenuFor = (label: string, triggerEl: HTMLElement | null) => {
+    cancelCloseMenu();
+    if (activeMenu !== label) setHoveredSub(null);
+    if (navRowRef.current && triggerEl) {
+      const rowRect = navRowRef.current.getBoundingClientRect();
+      const triggerRect = triggerEl.getBoundingClientRect();
+      setMenuBox({
+        left: Math.max(0, Math.round(triggerRect.left - rowRect.left)),
+        width: Math.max(320, Math.round(rowRect.right - triggerRect.left)),
+      });
+    }
+    setActiveMenu(label);
+  };
+
+  useEffect(() => {
+    const onResize = () => {
+      setActiveMenu(null);
+      setHoveredSub(null);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      cancelCloseMenu();
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -145,7 +189,8 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
             : 'bg-gradient-to-b from-[#08100D]/80 via-[#08100D]/38 to-transparent text-white'
         )}
       >
-        <Container className="flex items-center justify-between h-15 sm:h-16 md:h-[72px] gap-3 sm:gap-4">
+        <Container>
+          <div ref={navRowRef} className="relative flex items-center justify-between h-15 sm:h-16 md:h-[72px] gap-3 sm:gap-4">
           <Link href="/" className="flex items-center shrink-0 group" aria-label={`${activeBrand.name} Home`}>
             <div className="relative h-7 w-28 min-[375px]:h-8 min-[375px]:w-32 sm:h-9 sm:w-36 lg:w-32 xl:w-40 transition-transform duration-200 group-hover:scale-[1.02]">
               <Image
@@ -168,21 +213,24 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={() => {
+                  onMouseEnter={(e) => {
                     if (hasChildren) {
-                      if (activeMenu !== item.label) setHoveredSub(null);
-                      setActiveMenu(item.label);
+                      openMenuFor(item.label, e.currentTarget);
                     }
                   }}
                   onMouseLeave={() => {
                     if (hasChildren) {
-                      setActiveMenu(null);
-                      setHoveredSub(null);
+                      scheduleCloseMenu();
                     }
                   }}
                 >
                   <Link
                     href={item.href}
+                    onFocus={(e) => {
+                      if (hasChildren) {
+                        openMenuFor(item.label, e.currentTarget.parentElement);
+                      }
+                    }}
                     className={cn(
                       'relative inline-flex items-center gap-1 py-2 text-[11.5px] xl:text-[12.5px] font-medium tracking-[0.025em] transition-colors whitespace-nowrap',
                       isActive
@@ -209,139 +257,6 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                       />
                     )}
                   </Link>
-
-                  <AnimatePresence>
-                    {hasChildren && activeMenu === item.label && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute top-full left-1/2 -translate-x-1/2 pt-3 z-50 w-[min(740px,calc(100vw-3rem))]"
-                      >
-                        <div className="bg-white text-[#121A17] rounded-2xl border border-[#E2DAD0] shadow-[0_24px_56px_-18px_rgba(14,28,23,0.28)] overflow-hidden">
-                          <div className="grid grid-cols-12 gap-3 p-3.5">
-                            {(() => {
-                              const previewItem =
-                                hoveredSub ?? item.children?.find((c) => Boolean(c.image)) ?? null;
-                              return (
-                                <div className="col-span-4 relative overflow-hidden bg-[#0C1512] text-white rounded-xl p-5 flex flex-col justify-between gap-4 min-h-[220px]">
-                                  {previewItem?.image && (
-                                    <AnimatePresence mode="wait">
-                                      <motion.div
-                                        key={previewItem.image}
-                                        initial={{ opacity: 0, scale: 1.06 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                                        className="absolute inset-0"
-                                      >
-                                        <Image
-                                          src={previewItem.image}
-                                          alt={previewItem.label}
-                                          fill
-                                          unoptimized={isDynamicMediaUrl(previewItem.image)}
-                                          sizes="260px"
-                                          className="object-cover"
-                                        />
-                                      </motion.div>
-                                    </AnimatePresence>
-                                  )}
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/92 via-[#08100D]/68 to-[#08100D]/40 pointer-events-none" />
-                                  <div className="relative z-10 space-y-2">
-                                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D6A24C]">
-                                      Curated Expeditions
-                                    </p>
-                                    <p className="font-display text-lg font-semibold leading-snug text-white">
-                                      {previewItem?.label ?? item.label}
-                                    </p>
-                                    <p className="text-xs text-white/80 leading-relaxed break-words">
-                                      {previewItem?.description ||
-                                        'Speak directly with our New Delhi expedition desk for 2027 batches & private convoys.'}
-                                    </p>
-                                  </div>
-                                  <Link
-                                    href={previewItem?.href || item.href || '/expeditions'}
-                                    onClick={() => {
-                                      setActiveMenu(null);
-                                      setHoveredSub(null);
-                                    }}
-                                    className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D6A24C] hover:text-white transition-colors"
-                                  >
-                                    Explore {previewItem ? previewItem.label : 'All'}
-                                    <ArrowRight className="h-3.5 w-3.5" />
-                                  </Link>
-                                </div>
-                              );
-                            })()}
-
-                            <div className="col-span-8 grid grid-cols-2 gap-1.5 content-start">
-                              {item.children!.map((sub) => (
-                                <Link
-                                  key={sub.href}
-                                  href={sub.href}
-                                  onMouseEnter={() => setHoveredSub(sub)}
-                                  onFocus={() => setHoveredSub(sub)}
-                                  onClick={() => {
-                                    setActiveMenu(null);
-                                    setHoveredSub(null);
-                                  }}
-                                  className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F4F0E8] transition-colors group"
-                                >
-                                  {sub.image && (
-                                    <div className="relative w-14 h-11 rounded-lg shrink-0 overflow-hidden bg-[#0C1512]">
-                                      <Image
-                                        src={sub.image}
-                                        alt={sub.label}
-                                        fill
-                                        unoptimized={isDynamicMediaUrl(sub.image)}
-                                        sizes="56px"
-                                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                      />
-                                    </div>
-                                  )}
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors break-words leading-snug">
-                                      {sub.label}
-                                    </p>
-                                    {sub.description && (
-                                      <p className="text-[11px] text-[#525E58] break-words leading-snug mt-0.5">
-                                        {sub.description}
-                                      </p>
-                                    )}
-                                  </div>
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="px-4 py-2.5 bg-[#F4F0E8] border-t border-[#E2DAD0] flex items-center justify-between text-[11px] text-[#525E58]">
-                            <span className="font-medium text-[#0C1512]">
-                              {activeBrand.partnerBadge}
-                            </span>
-                            <div className="flex items-center gap-4">
-                              <a
-                                href={`tel:${activeBrand.contact.phone}`}
-                                className="inline-flex items-center gap-1 hover:text-[#BE5224] font-medium"
-                              >
-                                <Phone className="h-3 w-3 text-[#BE5224]" />
-                                {activeBrand.contact.phone}
-                              </a>
-                              <a
-                                href={waUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[#156336] hover:underline font-medium"
-                              >
-                                <MessageCircle className="h-3 w-3" />
-                                WhatsApp
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
               );
             })}
@@ -369,6 +284,210 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
             >
               <Menu className="h-5 w-5" />
             </button>
+          </div>
+
+          <AnimatePresence>
+            {(() => {
+              const activeItem = activeNav.find((n) => n.label === activeMenu && n.children?.length);
+              if (!activeItem || !menuBox) return null;
+              const previewItem =
+                hoveredSub ?? activeItem.children?.find((c) => Boolean(c.image)) ?? null;
+              return (
+                <motion.div
+                  key={activeItem.label}
+                  initial={{ opacity: 0, y: 10, scale: 0.99 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.99 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  onMouseEnter={cancelCloseMenu}
+                  onMouseLeave={scheduleCloseMenu}
+                  style={{ left: menuBox.left, width: menuBox.width }}
+                  className="hidden lg:block absolute top-full z-50"
+                >
+                  <div className="bg-white text-[#121A17] rounded-b-2xl rounded-t-none border-x border-b border-t-0 border-[#E2DAD0] shadow-[0_28px_64px_-18px_rgba(12,21,18,0.32)] overflow-hidden">
+                    {/* Brand Accent Top Seam */}
+                    <div
+                      aria-hidden="true"
+                      className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+                    />
+
+                    <div className="grid grid-cols-12 gap-4 p-4">
+                      {/* Left Editorial Spotlight Card */}
+                      <div className="col-span-4 relative overflow-hidden bg-[#0C1512] text-white rounded-xl p-5 flex flex-col justify-between gap-4 min-h-[300px] ring-1 ring-inset ring-white/10 shadow-inner">
+                        {previewItem?.image && (
+                          <AnimatePresence mode="wait">
+                            <motion.div
+                              key={previewItem.image}
+                              initial={{ opacity: 0, scale: 1.07 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                              className="absolute inset-0"
+                            >
+                              <Image
+                                src={previewItem.image}
+                                alt={previewItem.label}
+                                fill
+                                unoptimized={isDynamicMediaUrl(previewItem.image)}
+                                sizes="300px"
+                                className="object-cover"
+                              />
+                            </motion.div>
+                          </AnimatePresence>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/95 via-[#08100D]/48 to-[#08100D]/28 pointer-events-none" />
+
+                        <div className="relative z-10 flex items-start justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#08100D]/65 backdrop-blur-md border border-[#D6A24C]/35 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D6A24C]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#BE5224]" />
+                            Curated Route
+                          </span>
+                        </div>
+
+                        <div className="relative z-10 space-y-3">
+                          <div className="space-y-1.5">
+                            <p className="font-display text-xl font-semibold leading-snug text-white break-words">
+                              {previewItem?.label ?? activeItem.label}
+                            </p>
+                            <p className="text-xs text-white/84 leading-relaxed break-words">
+                              {previewItem?.description ||
+                                'Speak directly with our New Delhi expedition desk for 2027 batches & private convoys.'}
+                            </p>
+                          </div>
+                          <Link
+                            href={previewItem?.href || activeItem.href || '/expeditions'}
+                            onClick={() => {
+                              setActiveMenu(null);
+                              setHoveredSub(null);
+                            }}
+                            className="btn-sheen inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] hover:bg-[#9E421B] text-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.13em] shadow-md shadow-black/25 transition-colors"
+                          >
+                            Explore {previewItem ? previewItem.label : 'All'}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Right Structured Destination Grid */}
+                      <div className="col-span-8 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between gap-3 pb-2.5 mb-2.5 border-b border-[#E2DAD0]/80">
+                            <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#525E58]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#BE5224]" />
+                              Explore {activeItem.children!.length} Regions
+                            </p>
+                            <Link
+                              href={activeItem.href || '/expeditions'}
+                              onClick={() => {
+                                setActiveMenu(null);
+                                setHoveredSub(null);
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BE5224] hover:text-[#121A17] transition-colors"
+                            >
+                              View All Expeditions
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 content-start">
+                            {activeItem.children!.map((sub) => {
+                              const isHighlighted = previewItem?.href === sub.href;
+                              return (
+                                <Link
+                                  key={sub.href}
+                                  href={sub.href}
+                                  onMouseEnter={() => setHoveredSub(sub)}
+                                  onFocus={() => setHoveredSub(sub)}
+                                  onClick={() => {
+                                    setActiveMenu(null);
+                                    setHoveredSub(null);
+                                  }}
+                                  className={cn(
+                                    'flex items-center justify-between gap-2.5 p-2 rounded-xl border transition-all duration-200 group',
+                                    isHighlighted
+                                      ? 'bg-[#F4F0E8] border-[#BE5224]/40 shadow-[0_8px_20px_-14px_rgba(190,82,36,0.3)]'
+                                      : 'bg-white border-transparent hover:border-[#E2DAD0] hover:bg-[#F4F0E8]/70'
+                                  )}
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    {sub.image && (
+                                      <div className="relative w-14 h-12 rounded-lg shrink-0 overflow-hidden bg-[#0C1512] ring-1 ring-black/10">
+                                        <Image
+                                          src={sub.image}
+                                          alt={sub.label}
+                                          fill
+                                          unoptimized={isDynamicMediaUrl(sub.image)}
+                                          sizes="56px"
+                                          className={cn(
+                                            'object-cover transition-transform duration-500 ease-out',
+                                            isHighlighted ? 'scale-108' : 'group-hover:scale-110'
+                                          )}
+                                        />
+                                      </div>
+                                    )}
+                                    <div className="min-w-0">
+                                      <p
+                                        className={cn(
+                                          'font-display text-[13px] font-semibold transition-colors break-words leading-snug',
+                                          isHighlighted
+                                            ? 'text-[#BE5224]'
+                                            : 'text-[#121A17] group-hover:text-[#BE5224]'
+                                        )}
+                                      >
+                                        {sub.label}
+                                      </p>
+                                      {sub.description && (
+                                        <p className="text-[11px] text-[#525E58] break-words leading-snug mt-0.5">
+                                          {sub.description}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <ArrowUpRight
+                                    className={cn(
+                                      'h-4 w-4 shrink-0 transition-all duration-200',
+                                      isHighlighted
+                                        ? 'text-[#BE5224] translate-x-0.5 -translate-y-0.5 opacity-100'
+                                        : 'text-[#525E58]/40 opacity-60 group-hover:text-[#BE5224] group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
+                                    )}
+                                  />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Concierge Bar */}
+                    <div className="px-5 py-3 bg-[#F4F0E8] border-t border-[#E2DAD0] flex items-center justify-between gap-4 text-[11px]">
+                      <span className="font-semibold text-[#0C1512] tracking-[0.02em]">
+                        {activeBrand.partnerBadge}
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a
+                          href={`tel:${activeBrand.contact.phone}`}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E2DAD0] hover:border-[#BE5224] px-3 py-1 text-[#121A17] hover:text-[#BE5224] font-semibold transition-colors"
+                        >
+                          <Phone className="h-3 w-3 text-[#BE5224]" />
+                          {activeBrand.contact.phone}
+                        </a>
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#1B7A43]/10 border border-[#1B7A43]/30 hover:bg-[#1B7A43] px-3 py-1 text-[#156336] hover:text-white font-semibold transition-colors"
+                        >
+                          <MessageCircle className="h-3 w-3" />
+                          WhatsApp Desk
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>
           </div>
         </Container>
       </nav>

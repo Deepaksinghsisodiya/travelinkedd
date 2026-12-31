@@ -12,7 +12,6 @@ interface ExpeditionCarouselProps {
   autoPlayInterval?: number;
   resetKey?: string | number;
   slideClassName?: string;
-  fadeColorClass?: string;
 }
 
 export function ExpeditionCarousel({
@@ -22,7 +21,6 @@ export function ExpeditionCarousel({
   autoPlayInterval = 3600,
   resetKey,
   slideClassName = 'flex-[0_0_82%] min-[400px]:flex-[0_0_76%] sm:flex-[0_0_48%] md:flex-[0_0_38%] lg:flex-[0_0_24%]',
-  fadeColorClass = 'from-white/85',
 }: ExpeditionCarouselProps) {
   const canLoop = children.length > 2;
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -162,24 +160,6 @@ export function ExpeditionCarousel({
             ))}
           </div>
         </div>
-        {(canPrev || canLoop) && (
-          <div
-            aria-hidden="true"
-            className={cn(
-              'hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r to-transparent',
-              fadeColorClass
-            )}
-          />
-        )}
-        {(canNext || canLoop) && (
-          <div
-            aria-hidden="true"
-            className={cn(
-              'hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l to-transparent',
-              fadeColorClass
-            )}
-          />
-        )}
       </div>
     </div>
   );
