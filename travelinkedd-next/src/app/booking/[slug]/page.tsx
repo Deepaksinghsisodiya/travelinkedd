@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import Image from 'next/image';
 import { MessageCircle, ShieldCheck, Check, Phone } from 'lucide-react';
 import { Container } from '@/components/atoms/Container';
+import { Reveal } from '@/components/animations/Reveal';
 import { PageBanner } from '@/components/shared/PageBanner';
 import { BookingForm } from '@/components/forms/BookingForm';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
@@ -65,9 +66,15 @@ async function BookingAssuranceCard() {
   );
 
   return (
-    <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-      <div className="bg-[#0C1512] text-white rounded-2xl p-6 space-y-5">
-        <div>
+    <Reveal className="lg:col-span-4 lg:sticky lg:top-28">
+      <aside className="space-y-5">
+        <div className="relative bg-[#0C1512] bg-topo-dark border border-white/10 text-white rounded-2xl overflow-hidden shadow-[0_18px_42px_-20px_rgba(12,21,18,0.44)]">
+          <div
+            aria-hidden="true"
+            className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+          />
+          <div className="p-6 space-y-5">
+            <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
             Reservation Assurance
           </p>
@@ -170,9 +177,10 @@ async function BookingAssuranceCard() {
             {site.brand.contact.phone}
           </a>
         </div>
+        </div>
       </div>
 
-      <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 flex items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl p-5 flex items-center justify-between gap-4 shadow-[0_10px_26px_-16px_rgba(14,28,23,0.12)]">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
             Trusted by Travellers
@@ -191,7 +199,8 @@ async function BookingAssuranceCard() {
           />
         </div>
       </div>
-    </aside>
+      </aside>
+    </Reveal>
   );
 }
 
@@ -217,10 +226,10 @@ export default function BookingPage({
         ]}
       />
 
-      <section className="section-py">
+      <section className="section-py bg-topo-light">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-            <div className="lg:col-span-8">
+            <Reveal className="lg:col-span-8">
               <Suspense
                 fallback={
                   <div className="p-8 bg-white border border-[#E2DAD0] rounded-2xl text-sm text-[#525E58]">
@@ -230,7 +239,7 @@ export default function BookingPage({
               >
                 <BookingBody params={params} searchParams={searchParams} />
               </Suspense>
-            </div>
+            </Reveal>
             <Suspense fallback={null}>
               <BookingAssuranceCard />
             </Suspense>

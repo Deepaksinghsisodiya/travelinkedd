@@ -106,7 +106,7 @@ async function ExpeditionDetailContent({
   }));
 
   return (
-    <div className="bg-[#F4F0E8] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16 print:pb-0 print:bg-white">
+    <div className="bg-[#F4F0E8] bg-topo-light pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16 print:pb-0 print:bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(tripSchema) }}
@@ -190,16 +190,24 @@ async function ExpeditionDetailContent({
                 <p className="text-base text-[#525E58] leading-relaxed">{exp.summary}</p>
                 <p className="mt-3 text-base text-[#525E58] leading-relaxed">{exp.aboutDestination}</p>
               </Reveal>
-              <Reveal delay={0.06} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 mt-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <h3 className="font-display text-xl font-semibold text-[#121A17] mb-4">Tour Highlights</h3>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#121A17]">
-                  {exp.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2.5">
-                      <Check className="h-4 w-4 text-[#BE5224] shrink-0 mt-0.5" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+              <Reveal delay={0.06} className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden mt-6 shadow-[0_12px_30px_-16px_rgba(14,28,23,0.12)]">
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+                />
+                <div className="p-5 sm:p-6">
+                  <h3 className="font-display text-xl font-semibold text-[#121A17] mb-4">Tour Highlights</h3>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#121A17]">
+                    {exp.highlights.map((h) => (
+                      <li key={h} className="flex items-start gap-2.5">
+                        <span className="h-5 w-5 rounded-full bg-[#BE5224]/12 text-[#BE5224] flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span className="leading-snug break-words">{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </Reveal>
               <Reveal delay={0.1} className="bg-[#EAE3D6] border border-[#E2DAD0] rounded-2xl p-4 sm:p-5 text-sm text-[#121A17]">
                 <span className="font-semibold uppercase tracking-wider text-xs text-[#BE5224]">
@@ -255,48 +263,82 @@ async function ExpeditionDetailContent({
 
             {/* Accommodation & Meals */}
             <section id="stays" className="scroll-mt-32 sm:scroll-mt-36 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
-                  <BedDouble className="h-4 w-4" /> Accommodation
-                </p>
-                <p className="text-sm text-[#525E58] leading-relaxed">{exp.accommodation}</p>
+              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden shadow-[0_12px_30px_-16px_rgba(14,28,23,0.12)]">
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+                />
+                <div className="p-5 sm:p-6 space-y-2">
+                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
+                    <span className="h-7 w-7 rounded-full bg-[#BE5224]/12 text-[#BE5224] inline-flex items-center justify-center shrink-0">
+                      <BedDouble className="h-3.5 w-3.5" />
+                    </span>
+                    Accommodation
+                  </p>
+                  <p className="text-sm text-[#525E58] leading-relaxed">{exp.accommodation}</p>
+                </div>
               </Reveal>
-              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 space-y-2 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
-                  <Utensils className="h-4 w-4" /> Meals
-                </p>
-                <p className="text-sm text-[#525E58] leading-relaxed">{exp.meals}</p>
+              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden shadow-[0_12px_30px_-16px_rgba(14,28,23,0.12)]">
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+                />
+                <div className="p-5 sm:p-6 space-y-2">
+                  <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#BE5224] flex items-center gap-2">
+                    <span className="h-7 w-7 rounded-full bg-[#BE5224]/12 text-[#BE5224] inline-flex items-center justify-center shrink-0">
+                      <Utensils className="h-3.5 w-3.5" />
+                    </span>
+                    Meals
+                  </p>
+                  <p className="text-sm text-[#525E58] leading-relaxed">{exp.meals}</p>
+                </div>
               </Reveal>
             </section>
 
             {/* Inclusions & Exclusions */}
             <section id="inclusions" className="scroll-mt-32 sm:scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <h3 className="font-display text-xl font-semibold mb-4 text-[#0C1512]">
-                  Included Services
-                </h3>
-                <ul className="space-y-2.5 text-sm text-[#525E58]">
-                  {exp.inclusions.map((inc) => (
-                    <li key={inc} className="flex items-start gap-2.5">
-                      <Check className="h-4 w-4 text-[#0C1512] shrink-0 mt-0.5" />
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
+              <Reveal className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden shadow-[0_12px_30px_-16px_rgba(14,28,23,0.12)]">
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-[#174233] via-[#D6A24C] to-[#BE5224]"
+                />
+                <div className="p-5 sm:p-6">
+                  <h3 className="font-display text-xl font-semibold mb-4 text-[#0C1512]">
+                    Included Services
+                  </h3>
+                  <ul className="space-y-2.5 text-sm text-[#525E58]">
+                    {exp.inclusions.map((inc) => (
+                      <li key={inc} className="flex items-start gap-2.5">
+                        <span className="h-5 w-5 rounded-full bg-[#174233]/12 text-[#174233] flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span className="leading-snug break-words">{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </Reveal>
 
-              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl p-5 sm:p-6 shadow-[0_8px_24px_-16px_rgba(14,28,23,0.1)]">
-                <h3 className="font-display text-xl font-semibold mb-4 text-[#BE5224]">
-                  Excluded Services
-                </h3>
-                <ul className="space-y-2.5 text-sm text-[#525E58]">
-                  {exp.exclusions.map((exc) => (
-                    <li key={exc} className="flex items-start gap-2.5">
-                      <XIcon className="h-4 w-4 text-[#BE5224] shrink-0 mt-0.5" />
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
+              <Reveal delay={0.08} className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden shadow-[0_12px_30px_-16px_rgba(14,28,23,0.12)]">
+                <div
+                  aria-hidden="true"
+                  className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+                />
+                <div className="p-5 sm:p-6">
+                  <h3 className="font-display text-xl font-semibold mb-4 text-[#BE5224]">
+                    Excluded Services
+                  </h3>
+                  <ul className="space-y-2.5 text-sm text-[#525E58]">
+                    {exp.exclusions.map((exc) => (
+                      <li key={exc} className="flex items-start gap-2.5">
+                        <span className="h-5 w-5 rounded-full bg-[#BE5224]/12 text-[#BE5224] flex items-center justify-center shrink-0 mt-0.5">
+                          <XIcon className="h-3 w-3" />
+                        </span>
+                        <span className="leading-snug break-words">{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </Reveal>
             </section>
 

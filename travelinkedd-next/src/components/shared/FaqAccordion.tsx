@@ -50,64 +50,103 @@ export function FaqAccordion({
                   setOpenId(nextFirst ?? null);
                 }}
                 className={cn(
-                  'shrink-0 px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer min-h-[38px]',
+                  'relative shrink-0 px-4 py-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer min-h-[38px]',
                   active
-                    ? 'bg-[#0C1512] text-white border-[#0C1512]'
+                    ? 'text-white border-[#0C1512]'
                     : 'bg-white text-[#121A17] border-[#E2DAD0] hover:border-[#BE5224]'
                 )}
               >
-                {cat}
+                {active && (
+                  <motion.span
+                    layoutId="faq-cat-pill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0C1512]"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
               </button>
             );
           })}
         </div>
       )}
 
-      <div className="bg-white border border-[#E2DAD0] rounded-2xl divide-y divide-[#E2DAD0] overflow-hidden shadow-[0_8px_24px_-14px_rgba(14,28,23,0.1)]">
-        {filtered.map((faq) => {
-          const isOpen = openId === faq.id;
-          return (
-            <div key={faq.id}>
-              <button
-                type="button"
-                onClick={() => setOpenId(isOpen ? null : faq.id)}
-                aria-expanded={isOpen}
-                className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-[#F4F0E8] transition-colors cursor-pointer"
-              >
-                <div className="space-y-1 min-w-0">
-                  <span className="inline-block text-[10px] font-semibold tracking-[0.16em] uppercase text-[#BE5224]">
-                    {faq.category}
-                  </span>
-                  <h2 className="font-display text-base sm:text-lg font-semibold text-[#121A17] leading-snug">
-                    {faq.question}
-                  </h2>
-                </div>
-                <ChevronDown
+      <div className="bg-white border border-[#E2DAD0] rounded-2xl overflow-hidden shadow-[0_12px_30px_-16px_rgba(14,28,23,0.14)]">
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+        />
+        <div className="divide-y divide-[#E2DAD0]">
+          {filtered.map((faq, idx) => {
+            const isOpen = openId === faq.id;
+            return (
+              <div key={faq.id}>
+                <button
+                  type="button"
+                  onClick={() => setOpenId(isOpen ? null : faq.id)}
+                  aria-expanded={isOpen}
                   className={cn(
-                    'h-5 w-5 text-[#525E58] shrink-0 mt-1 sm:mt-0 transition-transform duration-300',
-                    isOpen && 'rotate-180 text-[#BE5224]'
+                    'w-full px-4 sm:px-6 py-4 sm:py-5 flex items-start sm:items-center justify-between gap-3 sm:gap-4 text-left transition-colors cursor-pointer',
+                    isOpen ? 'bg-[#FAF7F1]' : 'hover:bg-[#FAF7F1]/70'
                   )}
-                />
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="overflow-hidden"
+                >
+                  <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+                    <span
+                      className={cn(
+                        'h-8 w-8 rounded-full border text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5 transition-colors',
+                        isOpen
+                          ? 'bg-[#BE5224] text-white border-[#BE5224]'
+                          : 'bg-[#F4F0E8] text-[#BE5224] border-[#E2DAD0]'
+                      )}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="space-y-1 min-w-0">
+                      <span className="inline-block text-[10px] font-semibold tracking-[0.16em] uppercase text-[#BE5224]">
+                        {faq.category}
+                      </span>
+                      <h2 className="font-display text-base sm:text-lg font-semibold text-[#121A17] leading-snug break-words">
+                        {faq.question}
+                      </h2>
+                    </div>
+                  </div>
+                  <span
+                    className={cn(
+                      'h-8 w-8 rounded-full border flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 transition-colors',
+                      isOpen
+                        ? 'bg-[#0C1512] border-[#0C1512] text-white'
+                        : 'bg-[#FAF7F1] border-[#E2DAD0] text-[#525E58]'
+                    )}
                   >
-                    <p className="px-4 sm:px-6 pb-5 pt-1 text-sm text-[#525E58] leading-relaxed bg-[#F4F0E8]/60">
-                      {faq.answer}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+                    <ChevronDown
+                      className={cn(
+                        'h-4 w-4 transition-transform duration-300',
+                        isOpen && 'rotate-180'
+                      )}
+                    />
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 sm:px-6 pb-5 pt-1 bg-[#FAF7F1]">
+                        <p className="border-l-2 border-[#BE5224]/70 pl-4 ml-1 sm:ml-11 text-sm text-[#525E58] leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

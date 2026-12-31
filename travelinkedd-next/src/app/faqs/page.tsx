@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Metadata } from 'next';
 import { Container } from '@/components/atoms/Container';
+import { Reveal } from '@/components/animations/Reveal';
 import { PageBanner } from '@/components/shared/PageBanner';
 import { FaqAccordion } from '@/components/shared/FaqAccordion';
 import { Button } from '@/components/atoms/Button';
@@ -29,7 +30,7 @@ export default function FAQsPage() {
         breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'FAQs' }]}
       />
 
-      <section className="section-py">
+      <section className="section-py bg-topo-light">
         <Container className="max-w-4xl space-y-8 sm:space-y-10">
           <Suspense
             fallback={
@@ -41,17 +42,28 @@ export default function FAQsPage() {
             <LiveFaqsList />
           </Suspense>
 
-          <div className="bg-[#0C1512] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div>
-              <h3 className="font-display text-2xl font-semibold">Still have a question?</h3>
-              <p className="text-sm text-white/75 mt-1">
-                Our New Delhi expedition desk is happy to help with custom routes, permits, and dates.
-              </p>
+          <Reveal>
+            <div className="relative bg-[#0C1512] bg-topo-dark text-white rounded-2xl border border-[#D6A24C]/25 overflow-hidden shadow-[0_18px_42px_-20px_rgba(12,21,18,0.44)]">
+              <div
+                aria-hidden="true"
+                className="h-[2px] w-full bg-gradient-to-r from-[#BE5224] via-[#D6A24C] to-[#174233]"
+              />
+              <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
+                    Direct Expedition Desk
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold mt-1">Still have a question?</h3>
+                  <p className="text-sm text-white/75 mt-1">
+                    Our New Delhi expedition desk is happy to help with custom routes, permits, and dates.
+                  </p>
+                </div>
+                <Button href="/contact" variant="primary" className="w-full sm:w-auto shrink-0">
+                  Contact Desk
+                </Button>
+              </div>
             </div>
-            <Button href="/contact" variant="primary" className="w-full sm:w-auto shrink-0">
-              Contact Desk
-            </Button>
-          </div>
+          </Reveal>
         </Container>
       </section>
     </div>
