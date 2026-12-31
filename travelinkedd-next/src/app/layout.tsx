@@ -179,11 +179,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${sora.variable} ${inter.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${sora.variable} ${inter.variable} ${cormorant.variable} min-h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#F4F0E8] text-[#121A17] selection:bg-[#BE5224]/20 selection:text-[#121A17]"
+        className="min-h-[100dvh] flex flex-col bg-[#F4F0E8] text-[#121A17] selection:bg-[#BE5224]/20 selection:text-[#121A17]"
       >
         <Suspense fallback={null}>
           <LiveOrgSchema />

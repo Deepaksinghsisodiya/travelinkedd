@@ -247,7 +247,7 @@ export function ExpeditionElevationProfile({
           <span className="font-mono text-[10px] font-semibold tracking-wider text-[#D6A24C] bg-[#0C1512] border border-white/12 px-2 py-0.5 rounded-sm shrink-0 mt-0.5 sm:mt-0">
             DAY {String(activePt.day).padStart(2, '0')}
           </span>
-          <span className="font-medium text-white line-clamp-2 sm:truncate leading-snug">{activePt.title}</span>
+          <span className="font-medium text-white break-words leading-snug">{activePt.title}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[11px] text-white/75 shrink-0">
           {activePt.route && (

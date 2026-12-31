@@ -157,11 +157,11 @@ export function CompareProvider({
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D6A24C] flex items-center gap-1 whitespace-nowrap">
                     <GitCompareArrows className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate max-w-[96px] sm:max-w-[130px]">
+                    <span className="break-words leading-snug">
                       Compare ({items.length}/{MAX_COMPARE})
                     </span>
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-white/70 truncate">
+                  <p className="text-[10px] sm:text-[11px] text-white/70 break-words leading-snug">
                     {items.length < 2
                       ? 'Pick 1 more trip'
                       : 'Side-by-side ready'}
@@ -219,7 +219,7 @@ export function CompareProvider({
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D6A24C]">
                     Side-by-Side Comparison
                   </p>
-                  <h2 className="font-display text-base sm:text-xl font-semibold truncate">
+                  <h2 className="font-display text-base sm:text-xl font-semibold break-words leading-snug">
                     Compare Expeditions ({items.length})
                   </h2>
                 </div>
@@ -269,7 +269,7 @@ export function CompareProvider({
                           <p className="text-[10px] font-semibold uppercase tracking-wider text-[#BE5224]">
                             {exp.country}
                           </p>
-                          <p className="font-display text-xs font-semibold text-[#121A17] leading-snug mt-0.5 line-clamp-2">
+                          <p className="font-display text-xs font-semibold text-[#121A17] leading-snug mt-0.5 break-words">
                             {exp.title}
                           </p>
                         </div>
@@ -315,7 +315,7 @@ export function CompareProvider({
                       >
                         {items.map((exp) => (
                           <div key={`mob-${row.label}-${exp.slug}`} className="min-w-0">
-                            <p className="text-[10px] font-semibold text-[#BE5224] truncate">
+                            <p className="text-[10px] font-semibold text-[#BE5224] break-words leading-snug">
                               {exp.title}
                             </p>
                             <p className="text-xs text-[#121A17] leading-snug mt-0.5 break-words">

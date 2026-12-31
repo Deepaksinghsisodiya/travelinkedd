@@ -195,7 +195,7 @@ export function ExpeditionCategoriesShowcase({
                   <h3 className="font-display text-xl sm:text-2xl font-semibold text-white leading-tight">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-white/82 leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-white/82 leading-relaxed break-words">
                     {item.subtitle}
                   </p>
                   <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#BE5224] text-white px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.14em]">

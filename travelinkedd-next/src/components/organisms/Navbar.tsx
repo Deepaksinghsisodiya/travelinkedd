@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -27,6 +28,11 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
     image?: string;
   } | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -37,15 +43,46 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const scrollY = window.scrollY;
+    const html = document.documentElement;
+    const body = document.body;
+
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPosition = body.style.position;
+    const prevBodyTop = body.style.top;
+    const prevBodyLeft = body.style.left;
+    const prevBodyRight = body.style.right;
+    const prevBodyWidth = body.style.width;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.position = prevBodyPosition;
+      body.style.top = prevBodyTop;
+      body.style.left = prevBodyLeft;
+      body.style.right = prevBodyRight;
+      body.style.width = prevBodyWidth;
+      body.style.overscrollBehavior = prevBodyOverscroll;
       window.removeEventListener('keydown', onKey);
+      window.scrollTo({ top: scrollY, behavior: 'instant' as ScrollBehavior });
     };
   }, [mobileOpen]);
 
@@ -66,7 +103,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
           )}
         >
           <Container className="flex items-center justify-between py-1.5 text-[11px] tracking-[0.04em]">
-            <p className="truncate pr-4 text-[#D6A24C] font-medium">
+            <p className="pr-4 text-[#D6A24C] font-medium leading-snug break-words">
               {activeBrand.announcementBanner || activeBrand.partnerBadge}
             </p>
             <div className="flex items-center gap-3.5 lg:gap-5 shrink-0">
@@ -218,7 +255,7 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                     <p className="font-display text-lg font-semibold leading-snug text-white">
                                       {previewItem?.label ?? item.label}
                                     </p>
-                                    <p className="text-xs text-white/80 leading-relaxed line-clamp-3">
+                                    <p className="text-xs text-white/80 leading-relaxed break-words">
                                       {previewItem?.description ||
                                         'Speak directly with our New Delhi expedition desk for 2027 batches & private convoys.'}
                                     </p>
@@ -264,11 +301,11 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
                                     </div>
                                   )}
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors truncate">
+                                    <p className="text-xs font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors break-words leading-snug">
                                       {sub.label}
                                     </p>
                                     {sub.description && (
-                                      <p className="text-[11px] text-[#525E58] line-clamp-1 mt-0.5">
+                                      <p className="text-[11px] text-[#525E58] break-words leading-snug mt-0.5">
                                         {sub.description}
                                       </p>
                                     )}
@@ -336,154 +373,162 @@ export function Navbar({ siteData }: { siteData?: LiveSiteData }) {
         </Container>
       </nav>
 
-      {/* Animated Tablet & Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 bg-[#08100D]/70 backdrop-blur-xs"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-              className="fixed top-0 right-0 bottom-0 w-[90%] max-w-sm sm:max-w-md bg-[#F4F0E8] text-[#121A17] shadow-2xl border-l border-[#E2DAD0] flex flex-col overflow-y-auto"
-            >
-              <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-[#E2DAD0]">
-                <div className="relative h-8 w-36">
-                  <Image
-                    src={activeBrand.logoUrl || '/images/logo/logo-travelinkedd.svg'}
-                    alt={activeBrand.name}
-                    fill
-                    unoptimized={isDynamicMediaUrl(activeBrand.logoUrl)}
-                    className="object-contain object-left"
-                  />
-                </div>
-                <button
-                  type="button"
+      {/* Animated Tablet & Mobile Drawer (Portaled to body for true full-viewport anchoring) */}
+      {isClient &&
+        createPortal(
+          <AnimatePresence>
+            {mobileOpen && (
+              <div
+                data-lenis-prevent
+                className="fixed inset-0 z-[70] lg:hidden"
+              >
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="fixed inset-0 w-full h-[100lvh] bg-[#08100D]/70 backdrop-blur-xs touch-none"
                   onClick={() => setMobileOpen(false)}
-                  aria-label="Close menu"
-                  className="p-2 rounded-full text-[#121A17] border border-[#E2DAD0] hover:bg-[#EAE3D6] min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
+                />
+                <motion.div
+                  data-lenis-prevent
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+                  className="fixed top-0 right-0 w-[90%] max-w-sm sm:max-w-md h-[100dvh] max-h-[100dvh] bg-[#F4F0E8] text-[#121A17] shadow-2xl border-l border-[#E2DAD0] flex flex-col overflow-hidden overscroll-contain"
                 >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-
-              <div className="flex-1 px-5 py-4 flex flex-col divide-y divide-[#E2DAD0]">
-                {activeNav.map((item) => {
-                  const hasChildren = Boolean(item.children?.length);
-                  const isOpen = mobileExpanded === item.label;
-                  return (
-                    <div key={item.label} className="py-1.5">
-                      <div className="flex items-center justify-between">
-                        <Link
-                          href={item.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="py-2.5 text-sm font-semibold text-[#121A17] hover:text-[#BE5224] transition-colors flex-1"
-                        >
-                          {item.label}
-                        </Link>
-                        {hasChildren && (
-                          <button
-                            type="button"
-                            onClick={() => setMobileExpanded(isOpen ? null : item.label)}
-                            aria-label={`Toggle ${item.label}`}
-                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525E58]"
-                          >
-                            <ChevronDown
-                              className={cn(
-                                'h-4 w-4 transition-transform duration-200',
-                                isOpen && 'rotate-180 text-[#BE5224]'
-                              )}
-                            />
-                          </button>
-                        )}
-                      </div>
-                      <AnimatePresence initial={false}>
-                        {hasChildren && isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                            className="overflow-hidden"
-                          >
-                            <div className="pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {item.children!.map((sub) => (
-                                <Link
-                                  key={sub.href}
-                                  href={sub.href}
-                                  onClick={() => setMobileOpen(false)}
-                                  className="flex items-center gap-3 p-2.5 bg-white border border-[#E2DAD0] rounded-xl hover:border-[#BE5224] transition-colors"
-                                >
-                                  {sub.image && (
-                                    <div className="relative w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-[#0C1512]">
-                                      <Image
-                                        src={sub.image}
-                                        alt={sub.label}
-                                        fill
-                                        unoptimized={isDynamicMediaUrl(sub.image)}
-                                        sizes="48px"
-                                        className="object-cover"
-                                      />
-                                    </div>
-                                  )}
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-[#121A17] truncate">{sub.label}</p>
-                                    {sub.description && (
-                                      <p className="text-[11px] text-[#525E58] truncate">{sub.description}</p>
-                                    )}
-                                  </div>
-                                </Link>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                  <div className="shrink-0 flex items-center justify-between px-5 py-4 bg-white border-b border-[#E2DAD0]">
+                    <div className="relative h-8 w-36">
+                      <Image
+                        src={activeBrand.logoUrl || '/images/logo/logo-travelinkedd.svg'}
+                        alt={activeBrand.name}
+                        fill
+                        unoptimized={isDynamicMediaUrl(activeBrand.logoUrl)}
+                        className="object-contain object-left"
+                      />
                     </div>
-                  );
-                })}
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileOpen(false)}
+                      aria-label="Close menu"
+                      className="p-2 rounded-full text-[#121A17] border border-[#E2DAD0] hover:bg-[#EAE3D6] min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
 
-              <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E2DAD0] space-y-3">
-                <Link
-                  href={activeBrand.headerCta.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase shadow-md shadow-[#BE5224]/25 transition-colors"
-                >
-                  {activeBrand.headerCta.label}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <a
-                    href={`tel:${activeBrand.contact.phone}`}
-                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] text-xs font-semibold rounded-full"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-[#BE5224]" />
-                    Call Desk
-                  </a>
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#1B7A43]/30 bg-[#1B7A43]/10 text-[#156336] text-xs font-semibold rounded-full"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    WhatsApp
-                  </a>
-                </div>
-                <p className="text-[11px] text-[#525E58] text-center truncate">{activeBrand.contact.email}</p>
+                  <div className="flex-1 min-h-0 px-5 py-4 flex flex-col divide-y divide-[#E2DAD0] overflow-y-auto overscroll-contain">
+                    {activeNav.map((item) => {
+                      const hasChildren = Boolean(item.children?.length);
+                      const isOpen = mobileExpanded === item.label;
+                      return (
+                        <div key={item.label} className="py-1.5 shrink-0">
+                          <div className="flex items-center justify-between">
+                            <Link
+                              href={item.href}
+                              onClick={() => setMobileOpen(false)}
+                              className="py-2.5 text-sm font-semibold text-[#121A17] hover:text-[#BE5224] transition-colors flex-1"
+                            >
+                              {item.label}
+                            </Link>
+                            {hasChildren && (
+                              <button
+                                type="button"
+                                onClick={() => setMobileExpanded(isOpen ? null : item.label)}
+                                aria-label={`Toggle ${item.label}`}
+                                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525E58]"
+                              >
+                                <ChevronDown
+                                  className={cn(
+                                    'h-4 w-4 transition-transform duration-200',
+                                    isOpen && 'rotate-180 text-[#BE5224]'
+                                  )}
+                                />
+                              </button>
+                            )}
+                          </div>
+                          <AnimatePresence initial={false}>
+                            {hasChildren && isOpen && (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                                className="overflow-hidden"
+                              >
+                                <div className="pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  {item.children!.map((sub) => (
+                                    <Link
+                                      key={sub.href}
+                                      href={sub.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="flex items-center gap-3 p-2.5 bg-white border border-[#E2DAD0] rounded-xl hover:border-[#BE5224] transition-colors"
+                                    >
+                                      {sub.image && (
+                                        <div className="relative w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-[#0C1512]">
+                                          <Image
+                                            src={sub.image}
+                                            alt={sub.label}
+                                            fill
+                                            unoptimized={isDynamicMediaUrl(sub.image)}
+                                            sizes="48px"
+                                            className="object-cover"
+                                          />
+                                        </div>
+                                      )}
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-semibold text-[#121A17] break-words leading-snug">{sub.label}</p>
+                                        {sub.description && (
+                                          <p className="text-[11px] text-[#525E58] break-words leading-snug">{sub.description}</p>
+                                        )}
+                                      </div>
+                                    </Link>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="shrink-0 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-white border-t border-[#E2DAD0] space-y-3">
+                    <Link
+                      href={activeBrand.headerCta.href}
+                      onClick={() => setMobileOpen(false)}
+                      className="w-full min-h-[44px] rounded-full inline-flex items-center justify-center gap-2 bg-[#BE5224] hover:bg-[#9E421B] text-white px-5 py-3 text-xs font-semibold tracking-[0.12em] uppercase shadow-md shadow-[#BE5224]/25 transition-colors"
+                    >
+                      {activeBrand.headerCta.label}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <a
+                        href={`tel:${activeBrand.contact.phone}`}
+                        className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#E2DAD0] bg-[#F4F0E8] text-[#121A17] text-xs font-semibold rounded-full"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#BE5224]" />
+                        Call Desk
+                      </a>
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[42px] inline-flex items-center justify-center gap-1.5 border border-[#1B7A43]/30 bg-[#1B7A43]/10 text-[#156336] text-xs font-semibold rounded-full"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        WhatsApp
+                      </a>
+                    </div>
+                    <p className="text-[11px] text-[#525E58] text-center break-all">{activeBrand.contact.email}</p>
+                  </div>
+                </motion.div>
               </div>
-            </motion.div>
-          </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </header>
   );
 }

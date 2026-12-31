@@ -93,7 +93,7 @@ async function LiveJournalList() {
                   <h2 className="font-display text-lg sm:text-xl font-semibold mt-2 text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug">
                     <Link href={`/journal/${post.slug}`}>{post.title}</Link>
                   </h2>
-                  <p className="mt-2.5 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+                  <p className="mt-2.5 text-sm text-[#525E58] break-words leading-relaxed">
                     {post.excerpt}
                   </p>
                 </div>

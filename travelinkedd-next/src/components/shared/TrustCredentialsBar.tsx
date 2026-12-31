@@ -94,7 +94,7 @@ export function TrustCredentialsBar({
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525E58] truncate">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525E58] break-words leading-snug">
                     {item.eyebrow}
                   </p>
                   {item.content}

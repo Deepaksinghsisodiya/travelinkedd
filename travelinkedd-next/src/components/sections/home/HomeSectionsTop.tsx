@@ -104,7 +104,7 @@ export function HomeSectionsTop({
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                 </div>
-                <span className="px-2.5 py-2 text-[11px] font-semibold tracking-wide text-[#121A17] group-hover:text-[#BE5224] transition-colors truncate text-center">
+                <span className="px-2.5 py-2 text-[11px] font-semibold tracking-wide text-[#121A17] group-hover:text-[#BE5224] transition-colors break-words leading-snug text-center">
                   {dest.name}
                 </span>
               </Link>
@@ -185,12 +185,12 @@ export function HomeSectionsTop({
                     </div>
 
                     <Link href={`/expeditions/${exp.slug}`} className="block">
-                      <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug line-clamp-2">
+                      <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug break-words">
                         {exp.title}
                       </h3>
                     </Link>
 
-                    <p className="text-xs sm:text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#525E58] break-words leading-relaxed">
                       {exp.summary}
                     </p>
                   </div>
@@ -308,10 +308,10 @@ export function HomeSectionsTop({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#08100D]/85 via-black/20 to-transparent flex flex-col justify-between p-3.5 sm:p-6">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="hidden sm:flex items-center gap-2 bg-[#08100D]/75 backdrop-blur-md border border-white/20 text-white px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full truncate">
+                        <span className="hidden sm:flex items-center gap-2 bg-[#08100D]/75 backdrop-blur-md border border-white/20 text-white px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase rounded-full leading-snug">
                           Tailor-Made Experiences
                         </span>
-                        <span className="sm:hidden border border-white/25 bg-[#08100D]/65 backdrop-blur-xs text-white px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] uppercase rounded-full truncate">
+                        <span className="sm:hidden border border-white/25 bg-[#08100D]/65 backdrop-blur-xs text-white px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] uppercase rounded-full leading-snug">
                           Tailor-Made
                         </span>
                         <div className="relative h-6 w-20 sm:h-7 sm:w-24 bg-white rounded-md px-2 shadow-sm shrink-0">
@@ -407,7 +407,7 @@ export function HomeSectionsTop({
                   <h3 className="font-display text-2xl sm:text-4xl font-semibold text-white group-hover:text-[#D6A24C] transition-colors leading-tight">
                     {motoHighlights[0].title}
                   </h3>
-                  <p className="text-sm text-white/84 line-clamp-2 max-w-xl leading-relaxed">
+                  <p className="text-sm text-white/84 max-w-xl leading-relaxed break-words">
                     {motoHighlights[0].summary}
                   </p>
                   <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs text-white/85">

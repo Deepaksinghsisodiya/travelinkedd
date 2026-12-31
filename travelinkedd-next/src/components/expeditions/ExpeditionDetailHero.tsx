@@ -117,7 +117,7 @@ export function ExpeditionDetailHero({
               >
                 <p className="text-[#D6A24C] uppercase tracking-[0.14em] flex items-center gap-1.5 text-[10px] font-semibold">
                   <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{spec.label}</span>
+                  <span className="break-words leading-snug">{spec.label}</span>
                 </p>
                 <p className="mt-1 font-medium text-xs sm:text-sm text-white/95 break-words leading-snug">
                   {spec.value}

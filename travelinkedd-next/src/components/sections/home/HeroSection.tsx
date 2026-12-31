@@ -157,7 +157,7 @@ export function HeroSection({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.25 }}
-                        className="truncate max-w-[180px] sm:max-w-[260px]"
+                        className="break-words leading-snug"
                       >
                         {currentSlide.label}
                       </motion.span>
@@ -289,7 +289,7 @@ export function HeroSection({
                       <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C]">
                         {String(currentIdx + 1).padStart(2, '0')} / {String(heroSlides.length).padStart(2, '0')}
                       </p>
-                      <p className="text-xs sm:text-sm font-medium text-white/95 mt-0.5 truncate">
+                      <p className="text-xs sm:text-sm font-medium text-white/95 mt-0.5 break-words leading-snug">
                         {currentSlide.label}
                       </p>
                     </div>

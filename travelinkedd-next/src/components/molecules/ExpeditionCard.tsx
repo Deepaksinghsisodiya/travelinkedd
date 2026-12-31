@@ -104,20 +104,20 @@ export function ExpeditionCard({
           <h3 className="font-display text-lg sm:text-xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors leading-snug">
             <Link href={`/expeditions/${expedition.slug}`}>{expedition.title}</Link>
           </h3>
-          <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+          <p className="mt-2 text-sm text-[#525E58] break-words leading-relaxed">
             {expedition.summary}
           </p>
         </div>
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-y-2 gap-x-2 sm:gap-x-3 pt-4 border-t border-[#E2DAD0] text-[11px] sm:text-xs text-[#525E58]">
-            <span className="inline-flex items-center gap-1.5 min-w-0">
-              <Clock className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
-              <span className="truncate">{expedition.duration}</span>
+            <span className="inline-flex items-start gap-1.5 min-w-0">
+              <Clock className="h-3.5 w-3.5 text-[#BE5224] shrink-0 mt-0.5" />
+              <span className="break-words leading-snug">{expedition.duration}</span>
             </span>
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 min-w-0 font-semibold',
+                'inline-flex items-start gap-1.5 min-w-0 font-semibold',
                 expedition.difficulty === 'Extreme'
                   ? 'text-[#BE5224]'
                   : expedition.difficulty === 'Challenging'
@@ -125,25 +125,25 @@ export function ExpeditionCard({
                     : 'text-[#174233]'
               )}
             >
-              <Gauge className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{expedition.difficulty}</span>
+              <Gauge className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <span className="break-words leading-snug">{expedition.difficulty}</span>
             </span>
             {expedition.distance && (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Compass className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
-                <span className="truncate">{expedition.distance}</span>
+              <span className="inline-flex items-start gap-1.5 min-w-0">
+                <Compass className="h-3.5 w-3.5 text-[#BE5224] shrink-0 mt-0.5" />
+                <span className="break-words leading-snug">{expedition.distance}</span>
               </span>
             )}
             {expedition.departureDates[0] && (
-              <span className="inline-flex items-center gap-1.5 min-w-0">
-                <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
-                <span className="truncate">{expedition.departureDates[0]}</span>
+              <span className="inline-flex items-start gap-1.5 min-w-0">
+                <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0 mt-0.5" />
+                <span className="break-words leading-snug">{expedition.departureDates[0]}</span>
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3 border-t border-[#E2DAD0]/60">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C1512] truncate">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0C1512] break-words leading-snug">
               {expedition.priceNote}
             </span>
             <Link

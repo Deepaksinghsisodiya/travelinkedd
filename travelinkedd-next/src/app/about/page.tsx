@@ -129,7 +129,7 @@ async function LiveAboutContent() {
                   )}
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <p className="font-display text-base font-semibold text-white truncate">{person.name}</p>
+                  <p className="font-display text-base font-semibold text-white break-words leading-snug">{person.name}</p>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#D6A24C] leading-snug">
                     {person.role}
                   </p>

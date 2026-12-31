@@ -292,7 +292,7 @@ export function BookingForm({
               <span className="block text-[10px] font-mono uppercase tracking-wider opacity-75">
                 0{idx + 1}
               </span>
-              <span className="block mt-0.5 truncate">{label}</span>
+              <span className="block mt-0.5 break-words leading-snug">{label}</span>
             </div>
           ))}
         </div>
@@ -513,7 +513,7 @@ export function BookingForm({
                         <Icon className="h-4.5 w-4.5" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#121A17] leading-snug truncate">{opt.label}</p>
+                        <p className="text-sm font-semibold text-[#121A17] leading-snug break-words">{opt.label}</p>
                         <p className="text-[11px] text-[#525E58] mt-0.5 leading-snug">{opt.note}</p>
                       </div>
                     </button>

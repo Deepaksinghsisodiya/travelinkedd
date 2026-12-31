@@ -95,12 +95,12 @@ export function UpcomingScheduleView({ tours }: { tours: UpcomingTourItem[] }) {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-display text-sm sm:text-base font-semibold text-[#121A17] line-clamp-2 lg:truncate leading-snug">
+                    <p className="font-display text-sm sm:text-base font-semibold text-[#121A17] break-words leading-snug">
                       {tour.title}
                     </p>
-                    <p className="text-[11px] uppercase tracking-wider text-[#BE5224] font-semibold mt-0.5 flex items-center gap-1">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{tour.country} • {tour.destination}</span>
+                    <p className="text-[11px] uppercase tracking-wider text-[#BE5224] font-semibold mt-0.5 flex items-start gap-1">
+                      <MapPin className="h-3 w-3 shrink-0 mt-0.5" />
+                      <span className="break-words leading-snug">{tour.country} • {tour.destination}</span>
                     </p>
                   </div>
                 </div>

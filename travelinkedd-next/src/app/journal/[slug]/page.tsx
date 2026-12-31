@@ -59,7 +59,7 @@ async function JournalArticleContent({
             <li><ChevronRight className="h-3 w-3 opacity-60" /></li>
             <li><Link href="/journal" className="hover:text-[#121A17]">Journal</Link></li>
             <li><ChevronRight className="h-3 w-3 opacity-60" /></li>
-            <li className="text-[#BE5224] truncate max-w-[200px] sm:max-w-xs">{post.category}</li>
+            <li className="text-[#BE5224] break-words">{post.category}</li>
           </ol>
         </nav>
 

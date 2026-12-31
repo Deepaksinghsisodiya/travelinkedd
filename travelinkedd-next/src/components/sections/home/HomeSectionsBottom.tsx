@@ -219,7 +219,7 @@ export function HomeSectionsBottom({
             onClick={() => setLightboxIdx(null)}
           >
             <div className="w-full max-w-5xl flex items-center justify-between text-white mb-4">
-              <p className="text-xs sm:text-sm font-medium text-white/85 truncate pr-4">
+              <p className="text-xs sm:text-sm font-medium text-white/85 break-words leading-snug pr-4">
                 <span className="text-[#D6A24C] font-mono mr-2">
                   {String((lightboxIdx % galleryImages.length) + 1).padStart(2, '0')} / {String(galleryImages.length).padStart(2, '0')}
                 </span>
@@ -468,10 +468,10 @@ export function HomeSectionsBottom({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-display text-base font-semibold text-[#121A17] truncate leading-tight">
+                    <h3 className="font-display text-base font-semibold text-[#121A17] break-words leading-tight">
                       {person.name}
                     </h3>
-                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#BE5224] font-semibold mt-0.5 truncate">
+                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#BE5224] font-semibold mt-0.5 break-words leading-snug">
                       {person.city}, {person.country}
                     </p>
                   </div>

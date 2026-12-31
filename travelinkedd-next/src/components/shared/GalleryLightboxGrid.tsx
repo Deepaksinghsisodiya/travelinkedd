@@ -78,7 +78,7 @@ export function GalleryLightboxGrid({
                 Inspect
               </span>
             </button>
-            <figcaption className="px-4 py-3 text-xs font-semibold tracking-[0.06em] text-[#121A17] truncate">
+            <figcaption className="px-4 py-3 text-xs font-semibold tracking-[0.06em] text-[#121A17] break-words leading-snug">
               {photo.caption}
             </figcaption>
           </motion.figure>
@@ -96,7 +96,7 @@ export function GalleryLightboxGrid({
             onClick={() => setLightboxIdx(null)}
           >
             <div className="w-full max-w-5xl flex items-center justify-between text-white mb-3.5 gap-3">
-              <p className="text-xs sm:text-sm font-medium text-white/90 truncate">
+              <p className="text-xs sm:text-sm font-medium text-white/90 break-words leading-snug">
                 <span className="text-[#D6A24C] font-mono mr-2">
                   {String((lightboxIdx % photos.length) + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
                 </span>

@@ -64,7 +64,7 @@ export function HorizontalFilmstrip({
               />
               <span className="sr-only">Open {img.caption}</span>
               <div className="flex items-end p-3.5 sm:p-4 absolute inset-0 bg-gradient-to-t from-[#08100D]/85 via-transparent to-transparent opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300">
-                <p className="text-xs font-medium text-white text-left line-clamp-1 lg:translate-y-2 lg:group-hover:translate-y-0 transition-transform duration-300">
+                <p className="text-xs font-medium text-white text-left break-words leading-snug lg:translate-y-2 lg:group-hover:translate-y-0 transition-transform duration-300">
                   {img.caption}
                 </p>
               </div>

@@ -129,7 +129,7 @@ export function StickyBookingCard({
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold truncate">{dep.departureName}</span>
+                      <span className="text-xs font-semibold break-words leading-snug">{dep.departureName}</span>
                       <span
                         className={cn(
                           'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0',

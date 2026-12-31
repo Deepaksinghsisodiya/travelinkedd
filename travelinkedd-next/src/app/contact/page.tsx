@@ -48,7 +48,7 @@ async function LiveContactContent() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
                 New Delhi Desk
               </p>
-              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] truncate">
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] break-words leading-snug">
                 {brand.contact.phone}
               </p>
             </div>
@@ -67,7 +67,7 @@ async function LiveContactContent() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
                 WhatsApp Support
               </p>
-              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#156336] truncate">
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#156336] break-words leading-snug">
                 Chat Directly on WhatsApp
               </p>
             </div>
@@ -84,7 +84,7 @@ async function LiveContactContent() {
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#525E58]">
                 Email Desk
               </p>
-              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] truncate">
+              <p className="text-sm font-semibold text-[#121A17] group-hover:text-[#BE5224] break-all leading-snug">
                 {brand.contact.email}
               </p>
             </div>
@@ -184,7 +184,7 @@ async function LiveContactContent() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#121A17] truncate">{a.name}</p>
+                          <p className="font-semibold text-[#121A17] break-words leading-snug">{a.name}</p>
                           <p className="text-xs text-[#525E58]">
                             {[a.city, a.country].filter(Boolean).join(', ')}
                           </p>

@@ -47,14 +47,14 @@ async function LiveDestinationsGrid() {
               <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#121A17] group-hover:text-[#BE5224] transition-colors">
                 {dest.name}
               </h2>
-              <p className="mt-2 text-sm text-[#525E58] line-clamp-2 leading-relaxed">
+              <p className="mt-2 text-sm text-[#525E58] break-words leading-relaxed">
                 {dest.description}
               </p>
             </div>
             <div className="pt-3 border-t border-[#E2DAD0] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-[#525E58] truncate max-w-[65%]">
-                <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0" />
-                <span className="truncate">{dest.bestSeason}</span>
+              <span className="inline-flex items-start gap-1.5 text-[#525E58] min-w-0">
+                <Calendar className="h-3.5 w-3.5 text-[#BE5224] shrink-0 mt-0.5" />
+                <span className="break-words leading-snug">{dest.bestSeason}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#BE5224] shrink-0">
                 Explore <ArrowUpRight className="h-4 w-4" />

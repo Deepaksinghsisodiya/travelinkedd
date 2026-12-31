@@ -57,10 +57,10 @@ export function GlimpseDeckModal({
           >
             <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/10 text-white">
               <div className="min-w-0 pr-3">
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C] truncate">
+                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#D6A24C] break-words leading-snug">
                   {subtitle} · {String((idx % deckSlides.length) + 1).padStart(2, '0')} / {String(deckSlides.length).padStart(2, '0')}
                 </p>
-                <h3 className="font-display text-base sm:text-lg font-semibold mt-0.5 truncate">{slide.title}</h3>
+                <h3 className="font-display text-base sm:text-lg font-semibold mt-0.5 break-words leading-snug">{slide.title}</h3>
               </div>
               <button
                 type="button"

@@ -108,7 +108,7 @@ export function ExpeditionSectionNav({
                 className="hidden lg:flex items-center gap-3 shrink-0"
               >
                 {expeditionTitle && (
-                  <span className="text-xs font-semibold text-[#121A17] max-w-[200px] truncate hidden xl:inline">
+                  <span className="text-xs font-semibold text-[#121A17] leading-snug hidden xl:inline">
                     {expeditionTitle}
                   </span>
                 )}

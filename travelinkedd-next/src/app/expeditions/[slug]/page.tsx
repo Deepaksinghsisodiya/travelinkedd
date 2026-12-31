@@ -365,8 +365,8 @@ async function ExpeditionDetailContent({
         className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-[#0C1512] text-white border-t border-white/15 px-3.5 sm:px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3 shadow-[0_-8px_24px_-8px_rgba(0,0,0,0.35)]"
       >
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6A24C] truncate">{exp.duration}</p>
-          <p className="text-xs font-medium truncate">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#D6A24C] break-words leading-snug">{exp.duration}</p>
+          <p className="text-xs font-medium break-words leading-snug">
             {siteData.payments.showPricesPublicly ? exp.priceNote : 'Enquire for Confirmed Pricing'}
           </p>
         </div>
